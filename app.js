@@ -210,14 +210,13 @@ function iniciarRegistro() {
   $("#reg-form").addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const f = ev.target, msg = $("#reg-mensaje"), boton = $("button[type=submit]", f);
-    const datos = { nombre: f.nombre.value.trim(), barrio: selB.value === "__otro" ? otro.value.trim() : selB.value, clave: f.clave.value.trim() };
+    const datos = { nombre: f.nombre.value.trim(), barrio: selB.value === "__otro" ? otro.value.trim() : selB.value };
     msg.textContent = "";
     if (CONFIG.ENDPOINT) {
       boton.disabled = true; msg.textContent = "Revisando…";
       try {
         const r = await llamarNube({ accion: "cargar", libro: CONFIG.CAPACITACION, ...datos });
         window._planNuevo = r && r.plan;
-        if (!r.ok && r.error === "clave") { msg.textContent = "Ese nombre ya está registrado en este barrio con otra clave. Escribe tu clave de siempre, o pídele ayuda a tu maestra."; boton.disabled = false; return; }
         if (r.ok && r.existe && r.estado) {
           localStorage.setItem(CLAVE, JSON.stringify({ ...r.estado, consejero: datos, plan: r.plan || null, irAlPlan: true }));
           location.reload();
@@ -233,7 +232,7 @@ function iniciarRegistro() {
   });
   $("#reg-cambiar").addEventListener("click", () => {
     const c = estado.consejero, f = $("#reg-form");
-    f.nombre.value = c.nombre; f.clave.value = c.clave || ""; selB.value = c.barrio;
+    f.nombre.value = c.nombre; selB.value = c.barrio;
     if (selB.value !== c.barrio) { selB.value = "__otro"; verOtro(true); otro.value = c.barrio; } else verOtro(false);
     delete estado.consejero; guardar(); pintar();
   });
@@ -608,7 +607,7 @@ function iniciarTraspaso() {
 }
 
 /* ---------- Guardar en la planilla de Google (Agu, 11 dic) ---------- */
-// Cada cambio se manda a la planilla a los pocos segundos. Con nombre, barrio y clave
+// Cada cambio se manda a la planilla a los pocos segundos. Con nombre y barrio
 // el alumno puede seguir desde otro computador o celular.
 let _nubeTimer = null;
 function respuestasPlanas() {
@@ -633,10 +632,10 @@ async function llamarNube(cuerpo) {
 }
 function subirNube() {
   const c = estado.consejero;
-  if (!CONFIG.ENDPOINT || !c || !c.clave) return;
+  if (!CONFIG.ENDPOINT || !c || !c.nombre) return;
   const lecciones = $$(".m-leccion");
   const cuerpo = {
-    accion: "guardar", libro: CONFIG.CAPACITACION, nombre: c.nombre, barrio: c.barrio, clave: c.clave, estado,
+    accion: "guardar", libro: CONFIG.CAPACITACION, nombre: c.nombre, barrio: c.barrio, estado,
     clases: Math.min(clasesDe(document), metaClases()), total: metaClases(),
     diario: Object.values(estado.diario || {}).filter(Boolean).length, terminado: !!estado.finalizado,
     respuestas: respuestasPlanas()
@@ -662,7 +661,7 @@ function iniciarNube() {
   document.addEventListener("change", programarNube);
   window.addEventListener("online", programarNube);
   document.addEventListener("click", (ev) => { if (ev.target.closest("#final-enviar")) setTimeout(subirNube, 600); });
-  if (estado.consejero?.clave) programarNube();
+  if (estado.consejero?.nombre) programarNube();
 }
 
 /* ---------- Plan personal según la planilla S4 (Agu, 11 dic) ----------
@@ -758,8 +757,8 @@ function iniciarPlan() {
   }
   // Revisar si la planilla cambió (por ejemplo, la maestra marcó más clases)
   const c = estado.consejero;
-  if (!CONFIG.ENDPOINT || !c || !c.clave) return;
-  llamarNube({ accion: "plan", libro: CONFIG.CAPACITACION, nombre: c.nombre, barrio: c.barrio, clave: c.clave })
+  if (!CONFIG.ENDPOINT || !c || !c.nombre) return;
+  llamarNube({ accion: "plan", libro: CONFIG.CAPACITACION, nombre: c.nombre, barrio: c.barrio })
     .then((r) => {
       if (!r || !r.ok) return;
       if (JSON.stringify(r.plan || null) !== JSON.stringify(estado.plan || null)) { estado.plan = r.plan || null; guardar(); location.reload(); }

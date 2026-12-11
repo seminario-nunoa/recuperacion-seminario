@@ -33,14 +33,13 @@
     <!-- Registro -->
     <section class="registro" id="registro">
       <h2>Antes de empezar</h2>
-      <p>Completa tus datos. Tu avance se guarda solo y tu maestra lo va viendo. Si quieres seguir en otro computador o celular, entra con el <b>mismo nombre, barrio y clave</b>.</p>
+      <p>Completa tus datos. Tu avance se guarda solo y tu maestra lo va viendo. Si quieres seguir en otro computador o celular, entra con el <b>mismo nombre y barrio</b>.</p>
       <form id="reg-form">
         <div class="campos">
           <label>Nombre y apellido<input name="nombre" required autocomplete="name"></label>
           <label>Barrio<select name="barrio" id="reg-barrio" required>
             <option value="">Elige tu barrio</option><option>Grecia</option><option>Los Plátanos</option><option>Macul 2</option><option>Ñuñoa 1</option><option>Ñuñoa 2</option><option value="__otro">Otro barrio</option>
           </select></label>
-          <label>Clave de 4 números (invéntala y no la olvides)<input name="clave" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></label>
           <label class="campo-ancho" id="reg-barrio-otro-campo" hidden>Escribe el nombre de tu barrio<input name="barrioOtro" id="reg-barrio-otro"></label>
         </div>
         <button class="boton-rojo" type="submit">Comenzar</button>
