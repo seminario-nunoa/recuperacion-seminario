@@ -226,6 +226,7 @@ function iniciarRegistro() {
     }
     Object.keys(estado).forEach((k) => delete estado[k]); // nombre nuevo: empieza de cero en este aparato
     estado.consejero = datos; estado.plan = window._planNuevo || null;
+    document.body.classList.remove("sin-registro");
     if (window._planNuevo && window._planNuevo.encontrado) { estado.plan = window._planNuevo; estado.irAlPlan = true; guardar(); if (typeof subirNube === "function") subirNube(); setTimeout(() => location.reload(), 600); return; }
     guardar(); pintar(); pintarSegunSesion();
     if (typeof subirNube === "function") subirNube();
@@ -695,6 +696,8 @@ function pasajesDelPlan() {
   return todos.filter((s) => elegidos.has(s));
 }
 function aplicarPlan() {
+  // Antes de escribir el nombre no se muestra nada más (Agu, 11 dic)
+  document.body.classList.toggle("sin-registro", !estado.consejero);
   const p = estado.plan, todos = pasajesTodos();
   // Deshacer marcas de un plan anterior
   (estado.planMarcadas || []).forEach((id) => { delete estado.secciones[id]; });
@@ -707,18 +710,28 @@ function aplicarPlan() {
   modulos().forEach((m) => {
     const k = $$("[data-seccion]", m).filter((s) => s.id.startsWith("dd-") && !s.classList.contains("no-necesita")).length;
     m.dataset.ndias = Math.ceil(k / 2) + 1;
-    if (!k) {
-      m.classList.add("modulo--libre");
-      $$("[data-seccion]", m).forEach(marcar);
-      const aviso = document.createElement("p");
-      aviso.className = "plan-libre";
-      aviso.textContent = "✓ Esta semana no la necesitas: según la planilla de tu barrio ya está cubierta.";
-      $(".modulo__cabecera", m).after(aviso);
+    if (!k) { m.classList.add("modulo--libre"); $$("[data-seccion]", m).forEach(marcar); return; }
+    // Repaso solo de sus pasajes (Agu, 11 dic)
+    const grupo = $$("[data-seccion]", m).filter((s) => s.id.startsWith("dd-") && !s.classList.contains("no-necesita"));
+    if (grupo.length < 6) {
+      const rep = $(`#semana-${m.dataset.modulo}-repaso`), ref = (s) => ($("h2", s)?.textContent || "").trim();
+      const hs = rep ? $$("h3", rep) : [], memo = hs.find((h) => /Memoriza/.test(h.textContent));
+      if (memo) {
+        let el = hs[0];
+        while (el && el !== memo) { const sig = el.nextElementSibling; el.classList.add("no-necesita"); el = sig; }
+        memo.textContent = k === 1 ? "Memoriza la frase clave" : `Memoriza las ${k} frases clave`;
+        const ul = memo.nextElementSibling;
+        if (ul && ul.tagName === "UL") ul.innerHTML = grupo.map((s) => `<li><b>${esc(ref(s))}:</b> ${esc(($("blockquote", s)?.textContent || "").replace(/\s*\([^)]*\)\.?\s*$/, ""))}</li>`).join("");
+        const act = ul && ul.nextElementSibling;
+        if (act && /recita/.test(act.textContent)) act.innerHTML = `<b>ACTIVIDAD:</b> recita ${k === 1 ? "la frase clave" : `las ${k} frases clave`} con su referencia a tu maestra, a tu familia o a un amigo.`;
+      }
+      const quiz = $(".repaso[data-modulo-repaso]", m);
+      if (quiz) quiz.classList.add("no-necesita");
     }
   });
   document.body.classList.add("con-plan");
   if (!mios.size) document.body.classList.add("plan-cero");
-  guardar();
+  guardar();  setTimeout(actualizarProgreso, 0);
 }
 function primerPendienteDelPlan() { return pasajesDelPlan().find((s) => !$$(".m-leccion", s).every(bloqueHecho)); }
 function pintarPlan() {
@@ -774,6 +787,23 @@ function iniciarPlan() {
     }).catch(() => {});
 }
 document.addEventListener("change", () => setTimeout(pintarPlan, 120));
+
+// El conteo de secciones solo mira lo que el joven tiene que hacer
+function actualizarProgreso() {
+  const vale = (s) => !s.classList.contains("no-necesita") && !s.closest(".modulo--libre");
+  const secciones = $$("[data-seccion]").filter(vale);
+  $$("[data-seccion]").forEach((s) => { const i = $(".completar:not(.casilla) input", s); if (i) i.checked = !!estado.secciones[s.id]; });
+  if (!secciones.length) return;
+  const n = secciones.filter((s) => estado.secciones[s.id]).length;
+  modulos().forEach((m) => {
+    const ss = $$("[data-seccion]", m).filter(vale), h = ss.filter((s) => estado.secciones[s.id]).length;
+    const b = $(`.modbtn[data-modulo="${m.dataset.modulo}"]`);
+    if (b && ss.length) { $(".modbtn__p", b).textContent = h === ss.length ? "✓ Completado" : `${h} de ${ss.length}`; b.classList.toggle("hecho", h === ss.length); }
+  });
+  const t = $("#progreso-texto"), br = $("#progreso-barra");
+  if (t) t.textContent = `${n} de ${secciones.length} partes`;
+  if (br) br.style.width = (100 * n / secciones.length) + "%";
+}
 
 /* ---------- Terminar la capacitación ---------- */
 function resumenAvance() {

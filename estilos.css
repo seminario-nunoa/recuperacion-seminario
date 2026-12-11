@@ -436,3 +436,5 @@ select, input { background-color: #fff; color: var(--texto); }
 .m-leccion textarea{display:block;width:100%;min-height:92px;margin-top:6px;padding:10px 12px;border:1px solid #c9cdd2;border-radius:6px;font:inherit;font-size:1rem;resize:vertical;background:#fff;color:var(--texto)}
 .m-leccion textarea:focus{outline:2px solid var(--poster,#157493);border-color:transparent}
 .m-tip,.m-tip p,.m-tip li{font-size:1rem}
+
+.sin-registro .indice,.sin-registro .modulo,.sin-registro #reunion-maestra,.sin-registro #recursos,.sin-registro #avance,.sin-registro #finalizar,.sin-registro .meta,.sin-registro #plan-aviso,.sin-registro #indice-modulos,.sin-registro .progreso{display:none!important}
