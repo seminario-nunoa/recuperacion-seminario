@@ -472,6 +472,10 @@ function pintarAvance(celebrar) {
     const bs = $$(".m-leccion", sec);
     if (!bs.length) return;
     bs.forEach((b) => b.classList.toggle("m-hecho", bloqueHecho(b)));
+    if (sec.id.includes("dd-") && !sec.classList.contains("no-necesita")) {
+      const listo = bs.every(bloqueHecho);
+      if (!!estado.secciones[sec.id] !== listo) { estado.secciones[sec.id] = listo; guardar(); if (typeof actualizarProgreso === "function") actualizarProgreso(); }
+    }
     if (!sec.id.includes("dd-")) return;
     let c = $(".clases-badge", sec);
     if (!c) { c = document.createElement("p"); c.className = "clases-badge"; const h = $("h2", sec); h.parentNode.insertBefore(c, h.nextSibling); }

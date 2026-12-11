@@ -430,3 +430,5 @@ select, input { background-color: #fff; color: var(--texto); }
 
 .plan-cero .bienvenida,.plan-cero .meta,.plan-cero .modulo,.plan-cero .indice,.plan-cero .plan-libre{display:none!important}
 .plan-cero #registro > h2,.plan-cero #registro > p:not(.registro__saludo){display:none!important}
+.casilla-auto{pointer-events:none;opacity:.85}
+.casilla-auto input{accent-color:#2e7d32}
