@@ -437,11 +437,13 @@ function pintarAvance(celebrar) {
   if (!bloques.length) return;
   crearBarraAvance();
   const hechos = bloques.filter(bloqueHecho);
-  // Porcentaje: preguntas respondidas + secciones marcadas
-  const tas = $$("textarea[data-resp]"), secs = $$("[data-seccion]");
+  // La barra de arriba muestra la semana que el alumno está viendo (Agu, 11 dic)
+  const sem = $(".modulo.activo") || modulos()[0];
+  const bSem = $$(".m-leccion", sem), hSem = bSem.filter(bloqueHecho);
+  const tas = $$("textarea[data-resp]", sem), secs = $$("[data-seccion]", sem);
   const r = tas.filter((t) => t.value.trim() || t.closest(".diario-si")).length + secs.filter((s) => estado.secciones[s.id]).length;
-  const pct = Math.round(100 * r / (tas.length + secs.length));
-  $("#avance .avance__clases").innerHTML = `<b>${hechos.length}</b> de ${bloques.length} clases recuperadas`;
+  const pct = Math.round(100 * r / Math.max(1, tas.length + secs.length));
+  $("#avance .avance__clases").innerHTML = `Semana ${sem.dataset.modulo}: <b>${hSem.length}</b> de ${bSem.length} clases recuperadas <small>· libro: ${hechos.length} de ${bloques.length}</small>`;
   $("#avance .avance__pct").textContent = pct + "%";
   $("#avance .avance__barra span").style.width = pct + "%";
   // Contador en cada pasaje
@@ -467,11 +469,12 @@ function pintarAvance(celebrar) {
   const antes = estado.clasesHechas || 0;
   if (celebrar && hechos.length > antes) {
     const t = $("#avance-toast");
-    t.innerHTML = `🎉 <b>¡Una clase más recuperada!</b><br>Llevas ${hechos.length} de ${bloques.length}.`;
+    t.innerHTML = `🎉 <b>¡Una clase más recuperada!</b><br>Esta semana llevas ${hSem.length} de ${bSem.length}.`;
     t.classList.add("ver"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("ver"), 3200);
   }
   if (hechos.length !== antes) { estado.clasesHechas = hechos.length; guardar(); }
 }
+window.addEventListener("hashchange", () => setTimeout(() => pintarAvance(false), 60));
 ["input", "change"].forEach((ev) => document.addEventListener(ev, (e) => {
   if (!e.target.matches("textarea[data-resp], input[type=checkbox]")) return;
   clearTimeout(_avanceT); _avanceT = setTimeout(() => pintarAvance(true), ev === "input" ? 900 : 50);
@@ -480,12 +483,17 @@ function pintarAvance(celebrar) {
 /* ---------- Cada semana separada por día (Agu, 11 dic) ---------- */
 // Día 1 = introducción + pasajes 1 y 2 · Día 2 = pasajes 3 y 4 · Día 3 = pasajes 5 y 6 · Día 4 = repaso y proyecto
 const DIAS = 4;
-function diaDeSeccion(i, total) { return i === total - 1 ? 4 : i <= 2 ? 1 : i <= 4 ? 2 : 3; }
+
 function iniciarDias() {
   estado.dias ||= {};
   modulos().forEach((m) => {
     const n = m.dataset.modulo, ss = $$("[data-seccion]", m);
-    ss.forEach((s, i) => { s.dataset.dia = diaDeSeccion(i, ss.length); });
+    // intro → día 1; pasajes de a 2 por día; repaso, reunión y recursos → día 4
+    let j = 0;
+    ss.forEach((s) => {
+      if (s.id.startsWith("dd-")) { s.dataset.dia = Math.floor(j / 2) + 1; j++; }
+      else s.dataset.dia = s.id.endsWith("-intro") ? 1 : DIAS;
+    });
     [".repaso", "#finalizar"].forEach((q) => { const el = $(q, m); if (el) el.dataset.dia = 4; });
     const tabs = document.createElement("div");
     tabs.className = "dias";

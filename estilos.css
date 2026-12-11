@@ -413,3 +413,4 @@ select, input { background-color: #fff; color: var(--texto); }
 .nube{display:block;font-size:.75rem;margin-top:2px;color:#5b6b73}
 .nube--ok{color:#2e7d4f}.nube--error{color:#b23b3b}
 .reg-mensaje{margin:.5rem 0 0;color:#b23b3b;font-weight:600}
+#avance .avance__clases small{color:#6b7a82;font-size:.8em;white-space:nowrap}
