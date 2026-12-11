@@ -438,3 +438,4 @@ select, input { background-color: #fff; color: var(--texto); }
 .m-tip,.m-tip p,.m-tip li{font-size:1rem}
 
 .sin-registro .indice,.sin-registro .modulo,.sin-registro #reunion-maestra,.sin-registro #avance,.sin-registro #finalizar,.sin-registro .meta,.sin-registro #plan-aviso,.sin-registro #indice-modulos,.sin-registro .progreso{display:none!important}
+.ir-plan{margin:1rem 0 0}

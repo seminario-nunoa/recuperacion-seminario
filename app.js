@@ -747,28 +747,12 @@ function pintarPlan() {
     caja.innerHTML = `<h2>🎉 ¡No debes clases ${libro}!</h2><p>Abajo tienes recursos adicionales, por si quieres repasar.</p>`;
     return;
   }
-  const mios = pasajesDelPlan(), todos = pasajesTodos();
-  if (mios.length >= todos.length) {
-    caja.innerHTML = `<h2>Tu plan</h2><p>Te tocan los <b>${todos.length} pasajes</b>, en 4 semanas.</p>`;
-    return;
-  }
-  const porSemana = {};
-  mios.forEach((s) => { const m = s.closest(".modulo"); const d = s.dataset.dia; ((porSemana[m.dataset.modulo] ||= {})[d] ||= []).push(s); });
+  // Sin lista de plan (Agu, 11 dic): las semanas del índice muestran el avance; debajo va el botón
+  caja.hidden = true;
   const sig = primerPendienteDelPlan();
-  const hecho = (s) => $$(".m-leccion", s).every(bloqueHecho);
-  const listos = mios.filter(hecho).length;
-  const lista = Object.entries(porSemana).map(([n, dias]) => {
-    const items = Object.entries(dias).map(([d, ss]) => {
-      const ok = ss.every(hecho);
-      const nombres = ss.map((s) => `<a href="#${s.id}">${esc(($("h2", s)?.textContent || s.id).trim())}</a>`).join(", ");
-      return `<li class="${ok ? "ok" : ""}">Día ${d}: ${nombres}${ok ? " ✓" : ""}</li>`;
-    }).join("");
-    return `<li><b>Semana ${n}</b><ul>${items}</ul></li>`;
-  }).join("");
-  caja.innerHTML = `<h2>Tu plan personal</h2>
-    <p>Llevas <b>${listos} de ${mios.length} pasajes</b>.</p>
-    <ul class="plan-lista">${lista}</ul>
-    ${sig ? `<p><a class="boton-rojo" href="#${sig.id}">Ir a lo que me toca ahora →</a></p>` : `<p><b>¡Terminaste tu plan! 🎉</b> Avísale a tu maestra.</p>`}`;
+  let ir = $("#ir-plan");
+  if (!ir) { ir = document.createElement("p"); ir.id = "ir-plan"; ir.className = "ir-plan"; $("#indice-modulos").after(ir); }
+  ir.innerHTML = sig ? `<a class="boton-rojo" href="#${sig.id}">Ir a lo que me toca ahora →</a>` : `<b>¡Terminaste! 🎉</b> Avísale a tu maestra.`;
 }
 function iniciarPlan() {
   pintarPlan();
@@ -788,21 +772,23 @@ function iniciarPlan() {
 }
 document.addEventListener("change", () => setTimeout(pintarPlan, 120));
 
-// El conteo de secciones solo mira lo que el joven tiene que hacer
+// El índice cuenta pasajes terminados de lo que le toca (Agu, 11 dic)
 function actualizarProgreso() {
-  const vale = (s) => !s.classList.contains("no-necesita") && !s.closest(".modulo--libre");
-  const secciones = $$("[data-seccion]").filter(vale);
   $$("[data-seccion]").forEach((s) => { const i = $(".completar:not(.casilla) input", s); if (i) i.checked = !!estado.secciones[s.id]; });
-  if (!secciones.length) return;
-  const n = secciones.filter((s) => estado.secciones[s.id]).length;
+  const vale = (m) => !m.classList.contains("modulo--libre");
+  const todos = modulos().filter(vale).flatMap((m) => pasajes(m));
+  if (!todos.length) return;
+  const n = todos.filter(pasajeHecho).length;
   modulos().forEach((m) => {
-    const ss = $$("[data-seccion]", m).filter(vale), h = ss.filter((s) => estado.secciones[s.id]).length;
+    const ps = pasajes(m), h = ps.filter(pasajeHecho).length;
     const b = $(`.modbtn[data-modulo="${m.dataset.modulo}"]`);
-    if (b && ss.length) { $(".modbtn__p", b).textContent = h === ss.length ? "✓ Completado" : `${h} de ${ss.length}`; b.classList.toggle("hecho", h === ss.length); }
+    if (b && ps.length) { $(".modbtn__p", b).textContent = h === ps.length ? `✓ ${h} de ${ps.length} pasajes` : `${h} de ${ps.length} pasajes`; b.classList.toggle("hecho", h === ps.length); }
   });
   const t = $("#progreso-texto"), br = $("#progreso-barra");
-  if (t) t.textContent = `${n} de ${secciones.length} partes`;
-  if (br) br.style.width = (100 * n / secciones.length) + "%";
+  if (t) t.textContent = `${n} de ${todos.length} pasajes`;
+  if (br) br.style.width = (100 * n / todos.length) + "%";
+  const ir = $("#ir-plan"), barra = br && br.parentElement;
+  if (ir && barra && ir.previousElementSibling !== barra) barra.after(ir);
 }
 
 /* ---------- Terminar la capacitación ---------- */
