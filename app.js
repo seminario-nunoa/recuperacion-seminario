@@ -225,6 +225,7 @@ function iniciarRegistro() {
       boton.disabled = false; msg.textContent = "";
     }
     estado.consejero = datos; estado.plan = window._planNuevo || null;
+    document.body.classList.remove("sin-registro");
     if (window._planNuevo && window._planNuevo.encontrado) { estado.plan = window._planNuevo; estado.irAlPlan = true; guardar(); if (typeof subirNube === "function") subirNube(); setTimeout(() => location.reload(), 600); return; }
     guardar(); pintar(); pintarSegunSesion();
     if (typeof subirNube === "function") subirNube();
@@ -696,6 +697,8 @@ function pasajesDelPlan() {
 }
 // Deja en cada semana (por tema) SOLO los pasajes que debe, 2 por día, y el último día el repaso de esos pasajes
 function aplicarPlan() {
+  // Antes de escribir el nombre no se muestra nada más (Agu, 11 dic)
+  document.body.classList.toggle("sin-registro", !estado.consejero);
   const p = estado.plan, todos = pasajesTodos();
   (estado.planMarcadas || []).forEach((id) => { delete estado.secciones[id]; });
   estado.planMarcadas = [];
