@@ -204,19 +204,18 @@ function iniciarRegistro() {
     reg.classList.toggle("registro--ok", !!c);
     if (c) $("#reg-nombre-saludo").textContent = [c.nombre, c.barrio].filter(Boolean).join(" · ");
   };
-  const selB = $("#reg-barrio"), otro = $("#reg-barrio-otro");
-  const verOtro = (si) => { $("#reg-barrio-otro-campo").hidden = !si; otro.required = si; if (!si) otro.value = ""; };
-  selB.addEventListener("change", () => verOtro(selB.value === "__otro"));
   $("#reg-form").addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const f = ev.target, msg = $("#reg-mensaje"), boton = $("button[type=submit]", f);
-    const datos = { nombre: f.nombre.value.trim(), barrio: selB.value === "__otro" ? otro.value.trim() : selB.value };
+    const datos = { nombre: f.nombre.value.trim(), barrio: "" };
     msg.textContent = "";
     if (CONFIG.ENDPOINT) {
       boton.disabled = true; msg.textContent = "Revisando…";
       try {
         const r = await llamarNube({ accion: "cargar", libro: CONFIG.CAPACITACION, ...datos });
+        if (!r.ok && r.error === "noencontrado") { msg.textContent = "No encontramos ese nombre. Escribe tu primer nombre y tu primer apellido. Si sigue sin aparecer, habla con tu maestra."; boton.disabled = false; return; }
         window._planNuevo = r && r.plan;
+        datos.barrio = r.barrio || "";
         if (r.ok && r.existe && r.estado) {
           localStorage.setItem(CLAVE, JSON.stringify({ ...r.estado, consejero: datos, plan: r.plan || null, irAlPlan: true }));
           location.reload();
@@ -225,16 +224,15 @@ function iniciarRegistro() {
       } catch (e) { /* sin internet: sigue solo en este aparato */ }
       boton.disabled = false; msg.textContent = "";
     }
-    estado.consejero = datos;
+    estado.consejero = datos; estado.plan = window._planNuevo || null;
     if (window._planNuevo && window._planNuevo.encontrado) { estado.plan = window._planNuevo; estado.irAlPlan = true; guardar(); if (typeof subirNube === "function") subirNube(); setTimeout(() => location.reload(), 600); return; }
     guardar(); pintar(); pintarSegunSesion();
     if (typeof subirNube === "function") subirNube();
   });
   $("#reg-cambiar").addEventListener("click", () => {
     const c = estado.consejero, f = $("#reg-form");
-    f.nombre.value = c.nombre; selB.value = c.barrio;
-    if (selB.value !== c.barrio) { selB.value = "__otro"; verOtro(true); otro.value = c.barrio; } else verOtro(false);
-    delete estado.consejero; guardar(); pintar();
+    f.nombre.value = c.nombre;
+    delete estado.consejero; delete estado.plan; guardar(); location.reload();
   });
   pintar();
 }
