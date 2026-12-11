@@ -461,6 +461,102 @@ function pintarAvance(celebrar) {
   clearTimeout(_avanceT); _avanceT = setTimeout(() => pintarAvance(true), ev === "input" ? 900 : 50);
 }));
 
+/* ---------- Cada semana separada por día (Agu, 11 dic) ---------- */
+// Día 1 = introducción + pasajes 1 y 2 · Día 2 = pasajes 3 y 4 · Día 3 = pasajes 5 y 6 · Día 4 = repaso y proyecto
+const DIAS = 4;
+function diaDeSeccion(i, total) { return i === total - 1 ? 4 : i <= 2 ? 1 : i <= 4 ? 2 : 3; }
+function iniciarDias() {
+  estado.dias ||= {};
+  modulos().forEach((m) => {
+    const n = m.dataset.modulo, ss = $$("[data-seccion]", m);
+    ss.forEach((s, i) => { s.dataset.dia = diaDeSeccion(i, ss.length); });
+    [".repaso", "#finalizar"].forEach((q) => { const el = $(q, m); if (el) el.dataset.dia = 4; });
+    const tabs = document.createElement("div");
+    tabs.className = "dias";
+    tabs.innerHTML = Array.from({ length: DIAS }, (_, k) => `<button type="button" class="dias__btn" data-dia="${k + 1}">Día ${k + 1}<small></small></button>`).join("");
+    $(".modulo__cabecera", m).after(tabs);
+    const pie = document.createElement("div");
+    pie.className = "dias__pie";
+    $(".modulo__nav", m).before(pie);
+    tabs.addEventListener("click", (ev) => { const b = ev.target.closest(".dias__btn"); if (b) { verDia(m, +b.dataset.dia); m.scrollIntoView({ behavior: "smooth" }); } });
+    pie.addEventListener("click", (ev) => { const b = ev.target.closest("[data-ir-dia]"); if (b) { verDia(m, +b.dataset.irDia); m.scrollIntoView({ behavior: "smooth" }); } });
+    verDia(m, estado.dias[n] || primerDiaPendiente(m));
+  });
+  window.addEventListener("hashchange", diaSegunHash);
+  diaSegunHash();
+}
+function diaHecho(m, d) { return $$(`[data-seccion][data-dia="${d}"]`, m).every((s) => estado.secciones[s.id]); }
+function primerDiaPendiente(m) { for (let d = 1; d <= DIAS; d++) if (!diaHecho(m, d)) return d; return 1; }
+function pintarDias(m) {
+  $$(".dias__btn", m).forEach((b) => {
+    const k = +b.dataset.dia;
+    b.classList.toggle("hecho", diaHecho(m, k));
+    $("small", b).textContent = diaHecho(m, k) ? " ✓" : "";
+  });
+}
+function verDia(m, d) {
+  const n = m.dataset.modulo;
+  estado.dias[n] = d; guardar();
+  $$("[data-dia]", m).forEach((el) => { if (!el.classList.contains("dias__btn")) el.hidden = +el.dataset.dia !== d; });
+  $$(".dias__btn", m).forEach((b) => b.classList.toggle("activo", +b.dataset.dia === d));
+  pintarDias(m);
+  // La navegación entre semanas solo aparece el último día
+  $(".modulo__nav", m).hidden = d !== DIAS;
+  $(".dias__pie", m).innerHTML = (d > 1 ? `<button type="button" class="boton-borde" data-ir-dia="${d - 1}">← Día ${d - 1}</button>` : "<span></span>") +
+    (d < DIAS ? `<button type="button" class="boton-rojo" data-ir-dia="${d + 1}">Siguiente: Día ${d + 1} →</button>` : "<span></span>");
+}
+function diaSegunHash() {
+  const id = decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id);
+  const conDia = el && el.closest("[data-dia]:not(.dias__btn)");
+  const m = el && el.closest(".modulo");
+  if (conDia && m && conDia.hidden) verDia(m, +conDia.dataset.dia);
+}
+document.addEventListener("change", () => setTimeout(() => modulos().forEach(pintarDias), 80));
+
+/* ---------- Videos del manual: solo la parte citada ---------- */
+document.addEventListener("play", (ev) => {
+  const v = ev.target;
+  if (!(v instanceof HTMLVideoElement) || !v.dataset.ini) return;
+  const a = +v.dataset.ini, b = +v.dataset.fin;
+  if (v.currentTime < a - 1 || v.currentTime >= b - 0.3) v.currentTime = a;
+}, true);
+document.addEventListener("timeupdate", (ev) => {
+  const v = ev.target;
+  if (!(v instanceof HTMLVideoElement) || !v.dataset.fin) return;
+  if (v.currentTime >= +v.dataset.fin) { v.pause(); v.currentTime = +v.dataset.ini; }
+}, true);
+
+/* ---------- Llevar el avance a otro computador ---------- */
+function iniciarTraspaso() {
+  const caja = document.createElement("div");
+  caja.className = "traspaso";
+  caja.innerHTML = `<b>¿Vas a seguir en otro computador o celular?</b>
+    <span>Tu avance se guarda solo en este aparato. Descárgalo aquí y cárgalo en el otro.</span>
+    <span class="traspaso__botones"><button type="button" class="boton-borde" id="avance-bajar">Descargar mi avance</button>
+    <label class="boton-borde">Cargar mi avance<input type="file" accept=".json,application/json" id="avance-subir" hidden></label></span>`;
+  const ancla = $("#indice-modulos") || $(".modulo");
+  ancla.parentNode.insertBefore(caja, ancla);
+  $("#avance-bajar").addEventListener("click", () => {
+    guardar();
+    const nombre = (estado.consejero?.nombre || "alumno").replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g, "-");
+    const blob = new Blob([JSON.stringify({ clave: CLAVE, estado })], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `avance-seminario-${CONFIG.CAPACITACION}-${nombre}.json`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  });
+  $("#avance-subir").addEventListener("change", async (ev) => {
+    const f = ev.target.files[0];
+    if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (d.clave !== CLAVE || !d.estado) throw new Error("otro libro");
+      localStorage.setItem(CLAVE, JSON.stringify(d.estado));
+      location.reload();
+    } catch (e) { alert("Ese archivo no es un avance de este libro."); }
+  });
+}
+
 /* ---------- Terminar la capacitación ---------- */
 function resumenAvance() {
   return modulos().map((m) => {
@@ -528,4 +624,6 @@ function iniciarFinal() {
   iniciarFinal();
   pintarSegunSesion();
   pintarAvance(false);
+  iniciarDias();
+  iniciarTraspaso();
 })();

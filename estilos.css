@@ -399,3 +399,14 @@ select, input { background-color: #fff; color: var(--texto); }
 .m-leccion.m-hecho .m-fuente::after { content: " ✓ Clase recuperada"; color: #1b7a4b; font-weight: 700; text-transform: none; }
 #avance-toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 140%); background: #1b7a4b; color: #fff; padding: 12px 20px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.25); z-index: 60; text-align: center; transition: transform .35s ease; font-size: 15px; }
 #avance-toast.ver { transform: translate(-50%, 0); }
+
+/* Días de cada semana */
+.dias{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0 1.25rem}
+.dias__btn{flex:1 1 0;min-width:4.5rem;padding:.7rem .5rem;border:2px solid #1f5f7f;border-radius:10px;background:#fff;color:#1f5f7f;font:inherit;font-weight:700;cursor:pointer}
+.dias__btn.activo{background:#1f5f7f;color:#fff}
+.dias__btn.hecho:not(.activo){background:#e8f5ec;border-color:#2e7d4f;color:#2e7d4f}
+.dias__pie{display:flex;justify-content:space-between;gap:.75rem;margin:1.5rem 0}
+.dias__pie button{font:inherit;cursor:pointer}
+.traspaso{display:flex;flex-direction:column;gap:.35rem;margin:1rem 0;padding:.9rem 1rem;border:1px dashed #9bb;border-radius:10px;background:#f7fafb;font-size:.95rem}
+.traspaso__botones{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.3rem}
+.traspaso__botones label,.traspaso__botones button{cursor:pointer;font:inherit}
