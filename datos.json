@@ -513,6 +513,294 @@
    ],
    "correcta": 2,
    "explicacion": "El Padre Celestial quiere que oremos siempre. Cuando lo hacemos, Él consagra nuestros esfuerzos para nuestro bien."
+  },
+  {
+   "modulo": "AT-1",
+   "pregunta": "¿Qué pasaje dice: “Esta es mi obra y mi gloria: Llevar a cabo la inmortalidad y la vida eterna del hombre”?",
+   "opciones": [
+    "Proverbios 3:5–6",
+    "Isaías 53:3–5",
+    "Moisés 1:39",
+    "Isaías 1:18"
+   ],
+   "correcta": 2,
+   "explicacion": "Toda la obra del Padre Celestial tiene un propósito: que Sus hijos vivan para siempre y lleguen a ser como Él, gracias a Jesucristo."
+  },
+  {
+   "modulo": "AT-1",
+   "pregunta": "¿Qué pasaje dice: “¿Quién estará en su lugar santo? El limpio de manos y puro de corazón”?",
+   "opciones": [
+    "Salmos 24:3–4",
+    "Isaías 58:6–7",
+    "Isaías 1:18",
+    "Moisés 1:39"
+   ],
+   "correcta": 0,
+   "explicacion": "Para estar en lugares santos, como el templo, necesitamos manos limpias y un corazón puro, algo que Jesucristo hace posible."
+  },
+  {
+   "modulo": "AT-1",
+   "pregunta": "¿Qué pasaje dice: “Confía en Jehová con todo tu corazón […] y él enderezará tus veredas”?",
+   "opciones": [
+    "Moisés 1:39",
+    "Proverbios 3:5–6",
+    "Isaías 53:3–5",
+    "Isaías 58:6–7"
+   ],
+   "correcta": 1,
+   "explicacion": "Cuando confiamos en el Señor más que en nuestra propia prudencia y lo reconocemos en todo, Él dirige nuestro camino."
+  },
+  {
+   "modulo": "AT-1",
+   "pregunta": "¿Qué pasaje dice: “Aunque vuestros pecados sean como la grana, como la nieve serán emblanquecidos”?",
+   "opciones": [
+    "Isaías 1:18",
+    "Isaías 58:6–7",
+    "Isaías 53:3–5",
+    "Moisés 1:39"
+   ],
+   "correcta": 0,
+   "explicacion": "No hay pecado tan grande que Jesucristo no pueda limpiar. Si nos arrepentimos, Él nos deja limpios como la nieve."
+  },
+  {
+   "modulo": "AT-1",
+   "pregunta": "¿Qué pasaje dice: “Ciertamente llevó [Jesucristo] nuestras enfermedades y sufrió nuestros dolores”?",
+   "opciones": [
+    "Moisés 1:39",
+    "Isaías 58:6–7",
+    "Isaías 53:3–5",
+    "Salmos 24:3–4"
+   ],
+   "correcta": 2,
+   "explicacion": "Siglos antes de Su nacimiento, Isaías vio que Jesucristo cargaría nuestros pecados, dolores y enfermedades para sanarnos."
+  },
+  {
+   "modulo": "AT-1",
+   "pregunta": "¿Qué pasaje dice: “Las bendiciones del ayuno apropiado”?",
+   "opciones": [
+    "Moisés 1:39",
+    "Salmos 24:3–4",
+    "Isaías 58:6–7",
+    "Proverbios 3:5–6"
+   ],
+   "correcta": 2,
+   "explicacion": "El ayuno que agrada a Dios incluye ayudar al necesitado. Al ayunar así, recibimos fortaleza, guía y la cercanía del Señor."
+  },
+  {
+   "modulo": "AT-2",
+   "pregunta": "¿Qué pasaje dice: “Y el Señor llamó Sion a su pueblo, porque eran uno en corazón y voluntad”?",
+   "opciones": [
+    "Génesis 1:26–27",
+    "Moisés 7:18",
+    "Jeremías 1:4–5",
+    "Abraham 3:22–23"
+   ],
+   "correcta": 1,
+   "explicacion": "Sion es un pueblo unido en corazón y voluntad, que vive en rectitud y donde nadie pasa necesidad."
+  },
+  {
+   "modulo": "AT-2",
+   "pregunta": "¿Qué pasaje dice: “Como espíritus, fuimos “organizad[os] antes que existiera el mundo””?",
+   "opciones": [
+    "Malaquías 4:5–6",
+    "Génesis 2:24",
+    "Abraham 3:22–23",
+    "Moisés 7:18"
+   ],
+   "correcta": 2,
+   "explicacion": "Vivimos con Dios antes de nacer. Allí fuimos organizados como espíritus y algunos fueron escogidos para tareas especiales."
+  },
+  {
+   "modulo": "AT-2",
+   "pregunta": "¿Qué pasaje dice: “Creó Dios al hombre a su imagen”?",
+   "opciones": [
+    "Génesis 2:24",
+    "Malaquías 4:5–6",
+    "Jeremías 1:4–5",
+    "Génesis 1:26–27"
+   ],
+   "correcta": 3,
+   "explicacion": "Fuimos creados a imagen de Dios, hombres y mujeres. Eso nos dice quiénes somos y cuánto valemos."
+  },
+  {
+   "modulo": "AT-2",
+   "pregunta": "¿Qué pasaje dice: “El hombre… se allegará a su mujer, y serán una sola carne”?",
+   "opciones": [
+    "Génesis 1:26–27",
+    "Génesis 2:24",
+    "Abraham 3:22–23",
+    "Malaquías 4:5–6"
+   ],
+   "correcta": 1,
+   "explicacion": "El matrimonio entre el hombre y la mujer es parte del plan de Dios: los esposos se unen y llegan a ser uno."
+  },
+  {
+   "modulo": "AT-2",
+   "pregunta": "¿Qué pasaje dice: “Antes que te formase en el vientre […] te di por profeta a las naciones”?",
+   "opciones": [
+    "Abraham 3:22–23",
+    "Malaquías 4:5–6",
+    "Génesis 2:24",
+    "Jeremías 1:4–5"
+   ],
+   "correcta": 3,
+   "explicacion": "Dios nos conocía antes de nacer y nos preparó para cumplir una misión en esta vida."
+  },
+  {
+   "modulo": "AT-2",
+   "pregunta": "¿Qué pasaje dice: “Elías el Profeta “hará volver […] el corazón de los hijos hacia los padres””?",
+   "opciones": [
+    "Malaquías 4:5–6",
+    "Génesis 2:24",
+    "Moisés 7:18",
+    "Jeremías 1:4–5"
+   ],
+   "correcta": 0,
+   "explicacion": "Elías el Profeta restauró las llaves para sellar a las familias. Por eso nuestro corazón se vuelve hacia nuestros antepasados."
+  },
+  {
+   "modulo": "AT-3",
+   "pregunta": "¿Qué pasaje dice: “El Señor prometió a Abraham que su descendencia llevaría este ministerio y sacerdocio a todas las naciones”?",
+   "opciones": [
+    "Abraham 2:9–11",
+    "Génesis 39:9",
+    "Josué 24:15",
+    "Isaías 58:13–14"
+   ],
+   "correcta": 0,
+   "explicacion": "Por el convenio de Abraham, quienes entran en la senda de los convenios reciben bendiciones y la tarea de bendecir a todas las naciones."
+  },
+  {
+   "modulo": "AT-3",
+   "pregunta": "¿Qué pasaje dice: “¿Cómo, pues, haría yo este gran mal y pecaría contra Dios?”?",
+   "opciones": [
+    "Josué 24:15",
+    "Malaquías 3:8–10",
+    "Isaías 58:13–14",
+    "Génesis 39:9"
+   ],
+   "correcta": 3,
+   "explicacion": "José resistió la tentación porque amaba a Dios. Podemos hacer lo mismo: decidir antes y alejarnos del peligro."
+  },
+  {
+   "modulo": "AT-3",
+   "pregunta": "¿Qué pasaje dice: “Los Diez Mandamientos”?",
+   "opciones": [
+    "Malaquías 3:8–10",
+    "Abraham 2:9–11",
+    "Génesis 39:9",
+    "Éxodo 20:3–17"
+   ],
+   "correcta": 3,
+   "explicacion": "Los Diez Mandamientos nos enseñan a amar a Dios y a los demás. Guardarlos nos protege y nos trae paz."
+  },
+  {
+   "modulo": "AT-3",
+   "pregunta": "¿Qué pasaje dice: “Escogeos hoy a quién sirváis”?",
+   "opciones": [
+    "Abraham 2:9–11",
+    "Isaías 58:13–14",
+    "Éxodo 20:3–17",
+    "Josué 24:15"
+   ],
+   "correcta": 3,
+   "explicacion": "Cada uno decide a quién servir. Josué escogió servir al Señor con su familia, y nosotros podemos escogerlo hoy."
+  },
+  {
+   "modulo": "AT-3",
+   "pregunta": "¿Qué pasaje dice: “[Retráete] […] de hacer tu voluntad en mi día santo, y [llámalo] delicia”?",
+   "opciones": [
+    "Abraham 2:9–11",
+    "Isaías 58:13–14",
+    "Éxodo 20:3–17",
+    "Génesis 39:9"
+   ],
+   "correcta": 1,
+   "explicacion": "Santificar el día de reposo es dejar de lado lo nuestro para dedicarlo al Señor. Así el domingo se vuelve una delicia."
+  },
+  {
+   "modulo": "AT-3",
+   "pregunta": "¿Qué pasaje dice: “Las bendiciones de pagar el diezmo”?",
+   "opciones": [
+    "Abraham 2:9–11",
+    "Malaquías 3:8–10",
+    "Josué 24:15",
+    "Isaías 58:13–14"
+   ],
+   "correcta": 1,
+   "explicacion": "Pagar el diezmo muestra fe en Dios. Él promete abrir las ventanas de los cielos y derramar bendiciones."
+  },
+  {
+   "modulo": "AT-4",
+   "pregunta": "¿Qué pasaje dice: “Ay de los que a lo malo llaman bueno, y a lo bueno, malo”?",
+   "opciones": [
+    "Ezequiel 3:16–17",
+    "Amós 3:7",
+    "Isaías 5:20",
+    "Daniel 2:44–45"
+   ],
+   "correcta": 2,
+   "explicacion": "El mundo a veces llama bueno a lo malo. Las Escrituras y los profetas nos ayudan a ver las cosas como Dios las ve."
+  },
+  {
+   "modulo": "AT-4",
+   "pregunta": "¿Qué pasaje dice: “La restauración del Evangelio es “una obra maravillosa y un prodigio””?",
+   "opciones": [
+    "Daniel 2:44–45",
+    "Ezequiel 37:15–17",
+    "Isaías 5:20",
+    "Isaías 29:13–14"
+   ],
+   "correcta": 3,
+   "explicacion": "Isaías vio la Restauración del Evangelio: una obra maravillosa que traería de vuelta la verdad a la tierra."
+  },
+  {
+   "modulo": "AT-4",
+   "pregunta": "¿Qué pasaje dice: “El profeta es “atalaya a la casa de Israel””?",
+   "opciones": [
+    "Ezequiel 37:15–17",
+    "Amós 3:7",
+    "Daniel 2:44–45",
+    "Ezequiel 3:16–17"
+   ],
+   "correcta": 3,
+   "explicacion": "Los profetas son como guardias en una torre: ven el peligro antes que nosotros y nos advierten."
+  },
+  {
+   "modulo": "AT-4",
+   "pregunta": "¿Qué pasaje dice: “La Biblia y el Libro de Mormón “serán uno solo en tu mano””?",
+   "opciones": [
+    "Ezequiel 37:15–17",
+    "Isaías 5:20",
+    "Amós 3:7",
+    "Isaías 29:13–14"
+   ],
+   "correcta": 0,
+   "explicacion": "La Biblia y el Libro de Mormón se unen como dos palos en una mano: juntos testifican de Jesucristo."
+  },
+  {
+   "modulo": "AT-4",
+   "pregunta": "¿Qué pasaje dice: “Dios “levantará un reino que no será jamás destruido””?",
+   "opciones": [
+    "Isaías 5:20",
+    "Ezequiel 3:16–17",
+    "Daniel 2:44–45",
+    "Ezequiel 37:15–17"
+   ],
+   "correcta": 2,
+   "explicacion": "Daniel vio una piedra que llenaría toda la tierra: el reino de Dios en los últimos días, la Iglesia restaurada."
+  },
+  {
+   "modulo": "AT-4",
+   "pregunta": "¿Qué pasaje dice: “Jehová el Señor […] revel[a] su secreto a sus siervos los profetas”?",
+   "opciones": [
+    "Isaías 5:20",
+    "Isaías 29:13–14",
+    "Amós 3:7",
+    "Ezequiel 37:15–17"
+   ],
+   "correcta": 2,
+   "explicacion": "Dios siempre ha guiado a Su pueblo por medio de profetas, y hoy también tenemos profetas vivientes."
   }
  ]
 }
