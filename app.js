@@ -421,7 +421,8 @@ function respuestasDesarrollo() {
    Meta = 75 % exacto de las clases del libro (LdM 2024: 59 + 65 clases → 44 + 49 = 93).
    Cada pasaje vale lo mismo: 93 / 24 ≈ 4 clases.
    En cada lección solo las 2 primeras preguntas son obligatorias; el resto es opcional. */
-const META_CLASES = 93, TOTAL_PASAJES = 24, CLASES_POR_PASAJE = META_CLASES / TOTAL_PASAJES;
+// Meta por libro = 75 % de las clases de Ñuñoa 1 según la S4: LdM 44+49, DyC 53+60, AT 46+49 (11 dic)
+const META_CLASES = ({ LDM: 93, DYC: 113, AT: 95 })[document.body.dataset.capacitacion || "LDM"] || 93, TOTAL_PASAJES = 24, CLASES_POR_PASAJE = META_CLASES / TOTAL_PASAJES;
 const clasesTxt = (n) => Math.round(n);
 function marcarOpcionales() {
   $$(".m-leccion").forEach((b) => {
@@ -683,7 +684,7 @@ function iniciarNube() {
 function pasajesTodos() { return $$("[data-seccion]").filter((s) => s.id.startsWith("dd-")); }
 function metaClases() { const p = estado.plan; return p && p.encontrado ? Math.min(p.debe, META_CLASES) : META_CLASES; }
 // Bloque del manual de cada pasaje (ej. "24-alma-5-7"), sacado de los links de sus lecciones
-function bloquesDe(s) { return $$(".m-fuente a", s).map((a) => (a.href.match(/\/(\d\d-[a-z0-9-]+)\/\d+-student/) || [])[1]).filter(Boolean); }
+function bloquesDe(s) { return $$(".m-fuente a", s).map((a) => (a.href.match(/\/(\d\d-[a-z0-9-]+)\/\d{3}-/) || [])[1]).filter(Boolean); }
 const numBloque = (b) => parseInt(b, 10) || 0;
 // Elige los pasajes de los temas de las clases que le faltan (Agu, 11 dic):
 // primero los que tienen más clases faltantes en su bloque; si un semestre no trae el detalle
