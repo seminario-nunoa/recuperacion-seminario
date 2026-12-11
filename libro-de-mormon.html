@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libro de Mormón · Recuperación de Seminario</title>
+<meta name="claude:search" content="Sitio de recuperación de Seminario en línea, por libro de Escrituras. El alumno estudia los 24 pasajes del Dominio de la doctrina en cuatro semanas, con videos, lecturas del manual, preguntas y un quiz de alternativas por semana. Diseño de curso en línea con fichas de colores y módulos.">
+<meta name="description" content="Recupera el Libro de Mormón en 4 semanas, estudiando los 24 pasajes del Dominio de la doctrina.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Libro de Mormón · Recuperación de Seminario">
+<meta property="og:description" content="Recupera el Libro de Mormón en 4 semanas, estudiando los 24 pasajes del Dominio de la doctrina.">
+<link rel="stylesheet" href="estilos.css?v=1">
+</head>
+<body data-capacitacion="LDM">
+<div class="barra-sup"></div>
+
+<main>
+  <div class="titulo-bloque">
+    <h1>Libro de Mormón</h1>
+    <p class="cita">Recupera el Libro de Mormón en 4 semanas.<br>Estudia los 24 pasajes del Dominio de la doctrina.</p>
+  </div>
+
+  <figure class="foto-portada foto-portada--pendiente img-1">
+    <!-- Cuando tengas la foto: <img src="img/foto-libro-de-mormon.jpg" alt="..." width="2000" height="1333"> -->
+    <span>Libro de Mormón</span>
+  </figure>
+
+  <div class="columna">
+    <p>¡Bienvenido! Este curso está dividido en <b>4 semanas</b>. Cada semana tiene 6 pasajes del Dominio de la doctrina, y cada pasaje tiene un video, lo que debes leer en tus Escrituras y en el manual del alumno, y dos preguntas para tu diario de estudio. Cada semana termina con un repaso, un proyecto y un breve <b>repaso de alternativas</b>.</p>
+    <p>Además de esta página, te reunirás con tu maestra para revisar tu diario y tu proyecto. Mira <a href="#reunion-maestra">Reunión con tu maestra</a>.</p>
+    <p class="meta"><span class="etq">4 semanas</span><span class="etq">24 pasajes</span><span class="etq">4 días por semana</span></p>
+
+    <!-- Registro -->
+    <section class="registro" id="registro">
+      <h2>Antes de empezar</h2>
+      <p>Completa tus datos. Tu avance se guarda en este celular o computador, así que <b>termina el curso en el mismo dispositivo</b>. Tu maestra lo recibe cuando presionas <b>Finalizar y enviar</b>.</p>
+      <form id="reg-form">
+        <div class="campos">
+          <label>Nombre y apellido<input name="nombre" required autocomplete="name"></label>
+          <label>Barrio<select name="barrio" id="reg-barrio" required>
+            <option value="">Elige tu barrio</option><option>Grecia</option><option>Los Plátanos</option><option>Macul 2</option><option>Ñuñoa 1</option><option>Ñuñoa 2</option><option value="__otro">Otro barrio</option>
+          </select></label>
+          <label class="campo-ancho" id="reg-barrio-otro-campo" hidden>Escribe el nombre de tu barrio<input name="barrioOtro" id="reg-barrio-otro"></label>
+        </div>
+        <button class="boton-rojo" type="submit">Comenzar</button>
+      </form>
+      <p class="registro__saludo">Registrado como <b id="reg-nombre-saludo"></b>. <button type="button" id="reg-cambiar">Cambiar datos</button></p>
+    </section>
+
+    <!-- Índice por semanas -->
+    <nav class="indice" aria-label="Semanas del curso">
+      <p class="indice__titulo"><span>Semanas</span><span id="progreso-texto"></span></p>
+      <div id="indice-modulos" class="indice-modulos"></div>
+      <div class="barra"><span id="progreso-barra"></span></div>
+    </nav>
+
+    <!-- ================= SEMANA 1 ================= -->
+    <div class="modulo" data-modulo="1" id="modulo-1">
+      <div class="modulo__cabecera"><span>Semana 1</span><h2>Jesucristo y Su Expiación</h2></div>
+
+      <section class="seccion" id="semana-1-intro" data-seccion>
+        <h2>Introducción a la semana</h2>
+        <div class="video" data-video="semana-1">
+          <div class="poster"><div class="poster__texto">Semana 1</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>Jesucristo y Su Expiación</b><span>Introducción a los pasajes de esta semana.</span></p>
+        </div>
+        <p>Esta semana estudias seis pasajes que enseñan quién es Jesucristo y lo que hizo por ti. Él no solo sufrió por nuestros pecados: también conoce nuestros dolores y sabe cómo ayudarnos.</p>
+        <h3>Los 6 pasajes de esta semana</h3>
+        <ul><li><a href="#dd-alma-7-11-13">Alma 7:11–13</a></li><li><a href="#dd-alma-34-9-10">Alma 34:9–10</a></li><li><a href="#dd-3-nefi-11-10-11">3 Nefi 11:10–11</a></li><li><a href="#dd-helaman-5-12">Helamán 5:12</a></li><li><a href="#dd-mosiah-3-19">Mosíah 3:19</a></li><li><a href="#dd-3-nefi-12-48">3 Nefi 12:48</a></li></ul>
+        <p class="lee"><b>Cómo estudiar cada pasaje:</b> lee el pasaje en tus Escrituras, lee en el manual solo las partes indicadas y responde las preguntas en tu diario de estudio.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+
+      <section class="seccion" id="dd-alma-7-11-13" data-seccion>
+        <h2>Alma 7:11–13</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-alma-7-11-13">
+          <div class="poster"><div class="poster__texto">Alma 7:11–13</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>Alma 7:11–13</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“Y él saldrá, sufriendo dolores, aflicciones y tentaciones de todas clases” (Alma 7:11–13).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> Alma 7:7 y Alma 7:11–13.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/24-alma-5-7/243-student?lang=spa" target="_blank" rel="noopener">Alma 7:1–13: A fin de que pueda socorrer a los de Su pueblo</a>. Lee solo la parte “La razón por la que Jesucristo sufrió estas cosas”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/24-alma-5-7/244-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: Alma 7:11–13</a>. Lee solo la parte “Memorizar y explicar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>Jesucristo sufrió nuestros pecados y también nuestros dolores y debilidades, para saber cómo socorrernos, es decir, ayudarnos.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>Según Alma 7:11–13, ¿qué sufrió Jesucristo y para qué lo hizo?<textarea data-resp="dd-alma-7-11-13-1" data-pregunta="Según Alma 7:11–13, ¿qué sufrió Jesucristo y para qué lo hizo?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>Un amigo te cuenta por mensaje algo difícil que está viviendo. ¿Cómo le resumirías Alma 7:11–13 en 2 o 3 líneas para ayudarlo?<textarea data-resp="dd-alma-7-11-13-2" data-pregunta="Un amigo te cuenta por mensaje algo difícil que está viviendo. ¿Cómo le resumirías Alma 7:11–13 en 2 o 3 líneas para ayudarlo?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-alma-7-11-13"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-1/dd-alma-7-11-13" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+      <section class="seccion" id="dd-alma-34-9-10" data-seccion>
+        <h2>Alma 34:9–10</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-alma-34-9-10">
+          <div class="poster"><div class="poster__texto">Alma 34:9–10</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>Alma 34:9–10</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“Es necesario que se realice una expiación, un sacrificio infinito y eterno” (Alma 34:9–10).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> Alma 34:8–10 y Alma 34:15–16.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/30-alma-32-35/303-student?lang=spa" target="_blank" rel="noopener">Alma 34:1–17: La expiación infinita y eterna de Jesucristo</a>. Lee solo las partes “Infinito y eterno” y “¿Cómo se relaciona esto contigo?”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/30-alma-32-35/304-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: Alma 34:9–10</a>. Lee solo la parte “Explicar y memorizar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>Sin la Expiación todos estaríamos perdidos para siempre. Es infinita: alcanza a todas las personas y a todo pecado, también los tuyos.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>¿Cómo cambiaría tu vida sin Jesucristo y Su expiación?<textarea data-resp="dd-alma-34-9-10-1" data-pregunta="¿Cómo cambiaría tu vida sin Jesucristo y Su expiación?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>Una joven cree que sus errores son demasiado grandes para que la Expiación la alcance. ¿Qué le dirías usando Alma 34:9–10?<textarea data-resp="dd-alma-34-9-10-2" data-pregunta="Una joven cree que sus errores son demasiado grandes para que la Expiación la alcance. ¿Qué le dirías usando Alma 34:9–10?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-alma-34-9-10"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-2/leccion-21-7" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+      <section class="seccion" id="dd-3-nefi-11-10-11" data-seccion>
+        <h2>3 Nefi 11:10–11</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-3-nefi-11-10-11">
+          <div class="poster"><div class="poster__texto">3 Nefi 11:10–11</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>3 Nefi 11:10–11</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“Me he sometido a la voluntad del Padre en todas las cosas desde el principio” (3 Nefi 11:10–11).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> 3 Nefi 11:1–11.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/39-3-nephi-8-11/392-student?lang=spa" target="_blank" rel="noopener">3 Nefi 11:1–11: “Yo soy Jesucristo”</a>. Lee solo las partes “Jesucristo se aparece a los nefitas” y “Jesucristo cumplió la voluntad del Padre”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/39-3-nephi-8-11/393-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: 3 Nefi 11:10–11</a>. Lee solo la parte “Memorizar y explicar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>Las primeras palabras del Salvador a los nefitas resumen Su misión: cumplió la voluntad del Padre al tomar sobre Sí los pecados del mundo.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>Si hubieras estado ese día en el templo de Abundancia, ¿qué habrías sentido? ¿Por qué?<textarea data-resp="dd-3-nefi-11-10-11-1" data-pregunta="Si hubieras estado ese día en el templo de Abundancia, ¿qué habrías sentido? ¿Por qué?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>¿Cómo le explicarías a alguien que casi no conoce a Jesús lo que Él hizo por nosotros y por qué importa?<textarea data-resp="dd-3-nefi-11-10-11-2" data-pregunta="¿Cómo le explicarías a alguien que casi no conoce a Jesús lo que Él hizo por nosotros y por qué importa?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-3-nefi-11-10-11"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-2/leccion-30-3" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+      <section class="seccion" id="dd-helaman-5-12" data-seccion>
+        <h2>Helamán 5:12</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-helaman-5-12">
+          <div class="poster"><div class="poster__texto">Helamán 5:12</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>Helamán 5:12</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“Es sobre la roca de nuestro Redentor […] donde debéis establecer vuestro fundamento” (Helamán 5:12).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> Helamán 5:5–12.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/35-helaman-1-6/353-student?lang=spa" target="_blank" rel="noopener">Helamán 5:1–13: “La roca de nuestro Redentor”</a>. Lee solo las partes “Nuestro fundamento seguro” y “Aplicación personal”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/35-helaman-1-6/354-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: Helamán 5:12</a>. Lee solo la parte “Memorizar y explicar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>Jesucristo es un fundamento seguro. Si edificamos sobre Él, las tormentas del diablo no tendrán poder sobre nosotros.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>¿Qué tormenta o tentación estás enfrentando hoy, y cómo te ayuda estar parado sobre esa roca?<textarea data-resp="dd-helaman-5-12-1" data-pregunta="¿Qué tormenta o tentación estás enfrentando hoy, y cómo te ayuda estar parado sobre esa roca?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>¿Qué estás haciendo, o qué puedes empezar a hacer, para edificar tu fundamento sobre Jesucristo?<textarea data-resp="dd-helaman-5-12-2" data-pregunta="¿Qué estás haciendo, o qué puedes empezar a hacer, para edificar tu fundamento sobre Jesucristo?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-helaman-5-12"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-2/leccion-26-5" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+      <section class="seccion" id="dd-mosiah-3-19" data-seccion>
+        <h2>Mosíah 3:19</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-mosiah-3-19">
+          <div class="poster"><div class="poster__texto">Mosíah 3:19</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>Mosíah 3:19</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“Despoj[aos] del hombre natural, y [haceos] santo[s] por la expiación de Cristo el Señor” (Mosíah 3:19).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> Mosíah 3:19.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/18-mosiah-4-6/181-student?lang=spa" target="_blank" rel="noopener">Mosíah 3:19: Despojarse del hombre natural</a>. Lee solo las partes “Nuestra naturaleza caída (el relato de los dos lobos)” y “Vencer al hombre natural”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/18-mosiah-4-6/182-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: Mosíah 3:19</a>. Lee solo la parte “Memorizar y explicar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>Todos llevamos dentro un hombre natural. Lo vencemos cuando seguimos al Espíritu Santo y nos apoyamos en la expiación de Jesucristo.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>¿Qué significa “alimentar” al hombre natural? Da un ejemplo de la vida diaria.<textarea data-resp="dd-mosiah-3-19-1" data-pregunta="¿Qué significa “alimentar” al hombre natural? Da un ejemplo de la vida diaria." rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>¿Qué significa someterse al influjo del Santo Espíritu, y cómo te ayuda a vencer al hombre natural?<textarea data-resp="dd-mosiah-3-19-2" data-pregunta="¿Qué significa someterse al influjo del Santo Espíritu, y cómo te ayuda a vencer al hombre natural?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-mosiah-3-19"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-1/dd-mosiah-3-19" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+      <section class="seccion" id="dd-3-nefi-12-48" data-seccion>
+        <h2>3 Nefi 12:48</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-3-nefi-12-48">
+          <div class="poster"><div class="poster__texto">3 Nefi 12:48</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>3 Nefi 12:48</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“[Sed] perfectos así como yo, o como vuestro Padre que está en los cielos es perfecto” (3 Nefi 12:48).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> 3 Nefi 12:43–48 y Moroni 10:32–33.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/40-3-nephi-12-16/402-student?lang=spa" target="_blank" rel="noopener">3 Nefi 12:17–48: “Quisiera que fueseis perfectos”</a>. Lee solo la parte “La perfección es un proceso que solo es posible por medio de Jesucristo”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/40-3-nephi-12-16/403-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: 3 Nefi 12:48</a>. Lee solo la parte “Explicar y memorizar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>Ser perfecto no significa no equivocarse nunca. Es un proceso que el Salvador hace posible y que se completa después de esta vida.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>¿Qué significa llegar a ser perfecto, y qué NO significa?<textarea data-resp="dd-3-nefi-12-48-1" data-pregunta="¿Qué significa llegar a ser perfecto, y qué NO significa?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>¿Por qué 3 Nefi 12:48 nos da esperanza en vez de presión?<textarea data-resp="dd-3-nefi-12-48-2" data-pregunta="¿Por qué 3 Nefi 12:48 nos da esperanza en vez de presión?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-3-nefi-12-48"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-2/leccion-31-5" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+
+      <section class="seccion" id="semana-1-repaso" data-seccion>
+        <h2>Repaso y proyecto</h2>
+        <h3>Repaso del Dominio de la doctrina</h3>
+        <p class="lee"><b>Lee:</b> <a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/28-alma-23-29/285-student?lang=spa" target="_blank" rel="noopener">Repaso del Dominio de la doctrina 13</a>. Haz la lección completa.</p>
+        <h3>Memoriza las 6 frases clave</h3>
+        <ul><li><b>Alma 7:11–13:</b> “Y él saldrá, sufriendo dolores, aflicciones y tentaciones de todas clases”</li><li><b>Alma 34:9–10:</b> “Es necesario que se realice una expiación, un sacrificio infinito y eterno”</li><li><b>3 Nefi 11:10–11:</b> “Me he sometido a la voluntad del Padre en todas las cosas desde el principio”</li><li><b>Helamán 5:12:</b> “Es sobre la roca de nuestro Redentor […] donde debéis establecer vuestro fundamento”</li><li><b>Mosíah 3:19:</b> “Despoj[aos] del hombre natural, y [haceos] santo[s] por la expiación de Cristo el Señor”</li><li><b>3 Nefi 12:48:</b> “[Sed] perfectos así como yo, o como vuestro Padre que está en los cielos es perfecto”</li></ul>
+        <p><b>ACTIVIDAD:</b> recita las 6 frases clave con su referencia a tu maestra, a tu familia o a un amigo.</p>
+        <h3>Proyecto de la semana</h3>
+        <p>Testimonio escrito, video corto o cómic sobre cómo el Salvador nos socorre, usando 2 o 3 de los pasajes de la semana.</p>
+        <p>Muéstrale el proyecto a tu maestra. Ella te dirá cuánto vale.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+
+      <div class="repaso" data-modulo-repaso="1"></div>
+
+      <div class="modulo__nav"></div>
+    </div>
+    <!-- ================= SEMANA 2 ================= -->
+    <div class="modulo" data-modulo="2" id="modulo-2">
+      <div class="modulo__cabecera"><span>Semana 2</span><h2>El plan de salvación y nuestras decisiones</h2></div>
+
+      <section class="seccion" id="semana-2-intro" data-seccion>
+        <h2>Introducción a la semana</h2>
+        <div class="video" data-video="semana-2">
+          <div class="poster"><div class="poster__texto">Semana 2</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>El plan de salvación y nuestras decisiones</b><span>Introducción a los pasajes de esta semana.</span></p>
+        </div>
+        <p>Esta semana estudias seis pasajes sobre el plan del Padre Celestial: por qué estamos aquí, la libertad para escoger y cómo nuestras decisiones nos acercan o nos alejan de la felicidad.</p>
+        <h3>Los 6 pasajes de esta semana</h3>
+        <ul><li><a href="#dd-2-nefi-2-25">2 Nefi 2:25</a></li><li><a href="#dd-2-nefi-2-27">2 Nefi 2:27</a></li><li><a href="#dd-alma-41-10">Alma 41:10</a></li><li><a href="#dd-alma-39-9">Alma 39:9</a></li><li><a href="#dd-mosiah-2-41">Mosíah 2:41</a></li><li><a href="#dd-2-nefi-26-33">2 Nefi 26:33</a></li></ul>
+        <p class="lee"><b>Cómo estudiar cada pasaje:</b> lee el pasaje en tus Escrituras, lee en el manual solo las partes indicadas y responde las preguntas en tu diario de estudio.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+
+      <section class="seccion" id="dd-2-nefi-2-25" data-seccion>
+        <h2>2 Nefi 2:25</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-2-nefi-2-25">
+          <div class="poster"><div class="poster__texto">2 Nefi 2:25</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>2 Nefi 2:25</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“Adán cayó para que los hombres existiesen; y existen los hombres para que tengan gozo” (2 Nefi 2:25).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> 2 Nefi 2:19–26.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/07-2-nephi-1-2/073-student?lang=spa" target="_blank" rel="noopener">2 Nefi 2:17–26: “Redimidos de la caída”</a>. Lee la lección completa (es corta).</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/07-2-nephi-1-2/074-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: 2 Nefi 2:25</a>. Lee la lección completa (es corta).</li></ul>
+        <h3>Idea clave</h3>
+        <p>La Caída fue parte necesaria del plan del Padre: sin ella no podríamos progresar ni tener gozo. Jesucristo nos redime de sus efectos.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>¿Por qué la Caída fue necesaria en el plan del Padre Celestial?<textarea data-resp="dd-2-nefi-2-25-1" data-pregunta="¿Por qué la Caída fue necesaria en el plan del Padre Celestial?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>¿Qué te enseña 2 Nefi 2:25 sobre el propósito de tu vida?<textarea data-resp="dd-2-nefi-2-25-2" data-pregunta="¿Qué te enseña 2 Nefi 2:25 sobre el propósito de tu vida?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-2-nefi-2-25"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-1/dd-2-nefi-2-25" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+      <section class="seccion" id="dd-2-nefi-2-27" data-seccion>
+        <h2>2 Nefi 2:27</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-2-nefi-2-27">
+          <div class="poster"><div class="poster__texto">2 Nefi 2:27</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>2 Nefi 2:27</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“Son libres para escoger la libertad y la vida eterna, por medio del gran Mediador de todos los hombres” (2 Nefi 2:27).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> 2 Nefi 2:26–30.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/07-2-nephi-1-2/075-student?lang=spa" target="_blank" rel="noopener">2 Nefi 2:26–30: Libres para escoger</a>. Lee la lección completa (es corta).</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/08-2-nephi-3-5/081-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: 2 Nefi 2:27</a>. Lee la lección completa (es corta).</li></ul>
+        <h3>Idea clave</h3>
+        <p>Gracias a Jesucristo somos libres para escoger. Cada decisión nos lleva hacia la libertad y la vida eterna, o hacia la cautividad.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>Dibuja dos caminos que salgan de 2 Nefi 2:27 y escribe en cada uno una decisión que podrías tomar esta semana.<textarea data-resp="dd-2-nefi-2-27-1" data-pregunta="Dibuja dos caminos que salgan de 2 Nefi 2:27 y escribe en cada uno una decisión que podrías tomar esta semana." rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>¿Por qué crees que Satanás quiere que todos sean “miserables como él”?<textarea data-resp="dd-2-nefi-2-27-2" data-pregunta="¿Por qué crees que Satanás quiere que todos sean “miserables como él”?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-2-nefi-2-27"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-1/dd-2-nefi-2-27" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+      <section class="seccion" id="dd-alma-41-10" data-seccion>
+        <h2>Alma 41:10</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-alma-41-10">
+          <div class="poster"><div class="poster__texto">Alma 41:10</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>Alma 41:10</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“La maldad nunca fue felicidad” (Alma 41:10).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> Alma 41:1–11.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/32-alma-39-42/322-student?lang=spa" target="_blank" rel="noopener">Alma 41: Jesucristo restaura todas las cosas</a>. Lee solo las partes “El significado de la restauración” y ““La maldad nunca fue felicidad””.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/32-alma-39-42/323-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: Alma 41:10</a>. Lee solo la parte “Memorizar y explicar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>En la resurrección recibiremos lo que escogimos. El pecado nunca da felicidad verdadera, porque es contrario a la naturaleza de Dios.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>¿Por qué algo malo puede parecer entretenido y aun así no dar felicidad verdadera?<textarea data-resp="dd-alma-41-10-1" data-pregunta="¿Por qué algo malo puede parecer entretenido y aun así no dar felicidad verdadera?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>Escribe un ejemplo de algo que te da una felicidad que dura.<textarea data-resp="dd-alma-41-10-2" data-pregunta="Escribe un ejemplo de algo que te da una felicidad que dura." rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-alma-41-10"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-2/leccion-23-4" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+      <section class="seccion" id="dd-alma-39-9" data-seccion>
+        <h2>Alma 39:9</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-alma-39-9">
+          <div class="poster"><div class="poster__texto">Alma 39:9</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>Alma 39:9</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“No te dej[es] llevar más por las concupiscencias de tus ojos” (Alma 39:9).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> Alma 39:1–9.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/31-alma-36-38/314-student?lang=spa" target="_blank" rel="noopener">Alma 39: “Abstente de estas cosas”</a>. Lee solo las partes “Alma aconseja a su hijo Coriantón” y ““No te dej[es] llevar más por las concupiscencias de tus ojos””.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/31-alma-36-38/315-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: Alma 39:9 —“No te dej[es] llevar más por las concupiscencias de tus ojos”</a>. Lee solo la parte “Explicar y memorizar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>Con autocontrol y acudiendo al Señor podemos vencer la tentación y guardar la ley de castidad. Y si fallamos, siempre podemos arrepentirnos.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>¿Qué cosas concretas te ayudan a no dejarte llevar por lo que ves, por ejemplo en el celular o en redes sociales?<textarea data-resp="dd-alma-39-9-1" data-pregunta="¿Qué cosas concretas te ayudan a no dejarte llevar por lo que ves, por ejemplo en el celular o en redes sociales?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>¿Qué muestra Alma 39 sobre el amor de Alma y del Señor por Coriantón, aunque él se había equivocado?<textarea data-resp="dd-alma-39-9-2" data-pregunta="¿Qué muestra Alma 39 sobre el amor de Alma y del Señor por Coriantón, aunque él se había equivocado?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-alma-39-9"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-2/leccion-22-9" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+      <section class="seccion" id="dd-mosiah-2-41" data-seccion>
+        <h2>Mosíah 2:41</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-mosiah-2-41">
+          <div class="poster"><div class="poster__texto">Mosíah 2:41</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>Mosíah 2:41</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“El bendito y feliz estado de aquellos que guardan los mandamientos de Dios” (Mosíah 2:41).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> Mosíah 2:41 y Doctrina y Convenios 130:20–21.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/17-mosiah-1-3/173-student?lang=spa" target="_blank" rel="noopener">Mosíah 2:19–41: “Bendecidos en todas las cosas”</a>. Lee solo las partes “Cuenta tus bendiciones” y “Meditar”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/17-mosiah-1-3/174-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: Mosíah 2:41</a>. Lee solo la parte “Memorizar y explicar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>Dios bendice temporal y espiritualmente a quienes guardan Sus mandamientos.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>Escribe tres bendiciones que has recibido por guardar un mandamiento.<textarea data-resp="dd-mosiah-2-41-1" data-pregunta="Escribe tres bendiciones que has recibido por guardar un mandamiento." rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>¿Por qué a veces las bendiciones no llegan como ni cuando las esperamos?<textarea data-resp="dd-mosiah-2-41-2" data-pregunta="¿Por qué a veces las bendiciones no llegan como ni cuando las esperamos?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-mosiah-2-41"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-1/dd-mosiah-2-41" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+      <section class="seccion" id="dd-2-nefi-26-33" data-seccion>
+        <h2>2 Nefi 26:33</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-2-nefi-26-33">
+          <div class="poster"><div class="poster__texto">2 Nefi 26:33</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>2 Nefi 26:33</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“Todos son iguales ante Dios” (2 Nefi 26:33).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> 2 Nefi 26:23–33.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/11-2-nephi-20-25/114-student?lang=spa" target="_blank" rel="noopener">2 Nefi 26: Ver, amar y tratar a los demás como lo hace Dios</a>. Lee solo la parte “El carácter de Dios”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/11-2-nephi-20-25/115-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: 2 Nefi 26:33</a>. Lee solo la parte “Explicar y memorizar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>Dios invita a todos a venir a Él y ama a cada persona. Nosotros también podemos ver y tratar a los demás como Él lo hace.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>¿Cómo cambia tu forma de tratar a los demás saber que todos son iguales ante Dios?<textarea data-resp="dd-2-nefi-26-33-1" data-pregunta="¿Cómo cambia tu forma de tratar a los demás saber que todos son iguales ante Dios?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>¿A quién de tu colegio o de tu barrio podrías incluir más esta semana?<textarea data-resp="dd-2-nefi-26-33-2" data-pregunta="¿A quién de tu colegio o de tu barrio podrías incluir más esta semana?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-2-nefi-26-33"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-1/dd-2-nefi-26-33" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+
+      <section class="seccion" id="semana-2-repaso" data-seccion>
+        <h2>Repaso y proyecto</h2>
+        <h3>Repaso del Dominio de la doctrina</h3>
+        <p class="lee"><b>Lee:</b> <a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/16-enos-words-of-mormon/165-student?lang=spa" target="_blank" rel="noopener">Repaso del Dominio de la doctrina 6</a>. Haz la lección completa.</p>
+        <h3>Memoriza las 6 frases clave</h3>
+        <ul><li><b>2 Nefi 2:25:</b> “Adán cayó para que los hombres existiesen; y existen los hombres para que tengan gozo”</li><li><b>2 Nefi 2:27:</b> “Son libres para escoger la libertad y la vida eterna, por medio del gran Mediador de todos los hombres”</li><li><b>Alma 41:10:</b> “La maldad nunca fue felicidad”</li><li><b>Alma 39:9:</b> “No te dej[es] llevar más por las concupiscencias de tus ojos”</li><li><b>Mosíah 2:41:</b> “El bendito y feliz estado de aquellos que guardan los mandamientos de Dios”</li><li><b>2 Nefi 26:33:</b> “Todos son iguales ante Dios”</li></ul>
+        <p><b>ACTIVIDAD:</b> recita las 6 frases clave con su referencia a tu maestra, a tu familia o a un amigo.</p>
+        <h3>Proyecto de la semana</h3>
+        <p>Infografía del plan de salvación que muestre dónde entran el albedrío, la Caída y las consecuencias de nuestras decisiones.</p>
+        <p>Muéstrale el proyecto a tu maestra. Ella te dirá cuánto vale.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+
+      <div class="repaso" data-modulo-repaso="2"></div>
+
+      <div class="modulo__nav"></div>
+    </div>
+    <!-- ================= SEMANA 3 ================= -->
+    <div class="modulo" data-modulo="3" id="modulo-3">
+      <div class="modulo__cabecera"><span>Semana 3</span><h2>Convenios y discipulado</h2></div>
+
+      <section class="seccion" id="semana-3-intro" data-seccion>
+        <h2>Introducción a la semana</h2>
+        <div class="video" data-video="semana-3">
+          <div class="poster"><div class="poster__texto">Semana 3</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>Convenios y discipulado</b><span>Introducción a los pasajes de esta semana.</span></p>
+        </div>
+        <p>Esta semana estudias seis pasajes sobre el convenio que hiciste al bautizarte y lo que significa seguir a Jesucristo cada día: obedecer, servir, amar y confiar en Él con tus debilidades.</p>
+        <h3>Los 6 pasajes de esta semana</h3>
+        <ul><li><a href="#dd-mosiah-18-8-10">Mosíah 18:8–10</a></li><li><a href="#dd-3-nefi-27-20">3 Nefi 27:20</a></li><li><a href="#dd-1-nefi-3-7">1 Nefi 3:7</a></li><li><a href="#dd-mosiah-2-17">Mosíah 2:17</a></li><li><a href="#dd-moroni-7-45-48">Moroni 7:45–48</a></li><li><a href="#dd-eter-12-27">Éter 12:27</a></li></ul>
+        <p class="lee"><b>Cómo estudiar cada pasaje:</b> lee el pasaje en tus Escrituras, lee en el manual solo las partes indicadas y responde las preguntas en tu diario de estudio.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+
+      <section class="seccion" id="dd-mosiah-18-8-10" data-seccion>
+        <h2>Mosíah 18:8–10</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-mosiah-18-8-10">
+          <div class="poster"><div class="poster__texto">Mosíah 18:8–10</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>Mosíah 18:8–10</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“Habéis concertado un convenio con él de que lo serviréis y guardaréis sus mandamientos” (Mosíah 18:8–10).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> Mosíah 18:7–10.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/21-mosiah-18-24/211-student?lang=spa" target="_blank" rel="noopener">Mosíah 18: El convenio bautismal</a>. Lee solo las partes “El convenio bautismal” y “Guardar tu convenio bautismal”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/21-mosiah-18-24/212-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: Mosíah 18:8–10</a>. Lee solo la parte “Memorizar y explicar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>Al bautizarnos hacemos un convenio con Dios: servirle, guardar Sus mandamientos y ayudar a los demás. Él promete darnos Su Espíritu.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>¿Qué prometiste tú y qué te prometió Dios cuando te bautizaste?<textarea data-resp="dd-mosiah-18-8-10-1" data-pregunta="¿Qué prometiste tú y qué te prometió Dios cuando te bautizaste?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>Elige una frase de Mosíah 18:8–9 (por ejemplo, “llorar con los que lloran”) y escribe cómo la vivirás esta semana.<textarea data-resp="dd-mosiah-18-8-10-2" data-pregunta="Elige una frase de Mosíah 18:8–9 (por ejemplo, “llorar con los que lloran”) y escribe cómo la vivirás esta semana." rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-mosiah-18-8-10"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-1/dd-mosiah-18-8-10" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+      <section class="seccion" id="dd-3-nefi-27-20" data-seccion>
+        <h2>3 Nefi 27:20</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-3-nefi-27-20">
+          <div class="poster"><div class="poster__texto">3 Nefi 27:20</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>3 Nefi 27:20</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“Venid a mí y sed bautizados en mi nombre, para que seáis santificados por la recepción del Espíritu Santo” (3 Nefi 27:20).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> 3 Nefi 27:13–22.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/43-3-nephi-27-4-nephi/431-student?lang=spa" target="_blank" rel="noopener">3 Nefi 27, Parte 1: “Fundados sobre mi evangelio”</a>. Lee solo la parte ““Fundados sobre mi evangelio””.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/43-3-nephi-27-4-nephi/432-student?lang=spa" target="_blank" rel="noopener">3 Nefi 27, Parte 2: Llegar a ser santificados por medio de Jesucristo</a>. Lee solo la parte “Llegar a ser santificados por medio del Espíritu Santo”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/43-3-nephi-27-4-nephi/433-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: 3 Nefi 27:20</a>. Lee solo la parte “Explicar y memorizar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>Si nos arrepentimos, venimos a Cristo y nos bautizamos, el Espíritu Santo nos santifica y podemos presentarnos sin mancha ante Él.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>Según 3 Nefi 27:20, ¿qué nos pide el Salvador y qué nos promete?<textarea data-resp="dd-3-nefi-27-20-1" data-pregunta="Según 3 Nefi 27:20, ¿qué nos pide el Salvador y qué nos promete?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>¿Qué significa para ti ser santificado?<textarea data-resp="dd-3-nefi-27-20-2" data-pregunta="¿Qué significa para ti ser santificado?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-3-nefi-27-20"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-2/leccion-34-3" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+      <section class="seccion" id="dd-1-nefi-3-7" data-seccion>
+        <h2>1 Nefi 3:7</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-1-nefi-3-7">
+          <div class="poster"><div class="poster__texto">1 Nefi 3:7</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>1 Nefi 3:7</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“Iré y haré lo que el Señor ha mandado” (1 Nefi 3:7).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> 1 Nefi 3:1–8.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/03-1-nephi-1-5/033-student?lang=spa" target="_blank" rel="noopener">1 Nefi 3: Dios prepara una vía</a>. Lee solo la parte “Los mandamientos difíciles”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/03-1-nephi-1-5/034-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: 1 Nefi 3:7</a>. Lee solo la parte “Explicar y memorizar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>Dios prepara una vía para que podamos cumplir lo que Él nos manda.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>¿Qué mandamiento te cuesta más, y qué vía te ha preparado Dios para cumplirlo?<textarea data-resp="dd-1-nefi-3-7-1" data-pregunta="¿Qué mandamiento te cuesta más, y qué vía te ha preparado Dios para cumplirlo?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>Escribe una ocasión en que Dios te ayudó a hacer algo difícil.<textarea data-resp="dd-1-nefi-3-7-2" data-pregunta="Escribe una ocasión en que Dios te ayudó a hacer algo difícil." rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-1-nefi-3-7"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-1/dd-1-nefi-3-7" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+      <section class="seccion" id="dd-mosiah-2-17" data-seccion>
+        <h2>Mosíah 2:17</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-mosiah-2-17">
+          <div class="poster"><div class="poster__texto">Mosíah 2:17</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>Mosíah 2:17</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“Cuando os halláis al servicio de vuestros semejantes, solo estáis al servicio de vuestro Dios” (Mosíah 2:17).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> Mosíah 2:10–18.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/17-mosiah-1-3/171-student?lang=spa" target="_blank" rel="noopener">Mosíah 2:1–18: “Al servicio de vuestros semejantes”</a>. Lee solo las partes “¿Por qué prestamos servicio?” y “Elaborar un plan”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/17-mosiah-1-3/172-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: Mosíah 2:17</a>. Lee solo la parte “Explicar y memorizar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>Cuando servimos a los demás, estamos sirviendo a Dios.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>¿Qué servicio podrías hacer esta semana sin que nadie te lo pida?<textarea data-resp="dd-mosiah-2-17-1" data-pregunta="¿Qué servicio podrías hacer esta semana sin que nadie te lo pida?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>¿Por qué crees que servir a otros es servir a Dios?<textarea data-resp="dd-mosiah-2-17-2" data-pregunta="¿Por qué crees que servir a otros es servir a Dios?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-mosiah-2-17"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-1/dd-mosiah-2-17" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+      <section class="seccion" id="dd-moroni-7-45-48" data-seccion>
+        <h2>Moroni 7:45–48</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-moroni-7-45-48">
+          <div class="poster"><div class="poster__texto">Moroni 7:45–48</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>Moroni 7:45–48</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“La caridad es el amor puro de Cristo, y permanece para siempre” (Moroni 7:45–48).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> Moroni 7:44–48.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/50-moroni-7-9/503-student?lang=spa" target="_blank" rel="noopener">Moroni 7:44–48: “El amor puro de Cristo”</a>. Lee solo las partes “El sermón de Mormón sobre la caridad” y “Cómo obtener y mostrar caridad”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/50-moroni-7-9/504-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: Moroni 7:45–48</a>. Lee solo la parte “Explicar y memorizar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>La caridad es el amor puro de Cristo. Es un don que se pide en oración y que se nota en cómo tratamos a los demás.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>Elige dos características de la caridad del versículo 45 y escribe un ejemplo de cómo las vivió Jesús.<textarea data-resp="dd-moroni-7-45-48-1" data-pregunta="Elige dos características de la caridad del versículo 45 y escribe un ejemplo de cómo las vivió Jesús." rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>Según el versículo 48, ¿cómo se obtiene la caridad?<textarea data-resp="dd-moroni-7-45-48-2" data-pregunta="Según el versículo 48, ¿cómo se obtiene la caridad?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-moroni-7-45-48"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-2/leccion-34-5" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+      <section class="seccion" id="dd-eter-12-27" data-seccion>
+        <h2>Éter 12:27</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-eter-12-27">
+          <div class="poster"><div class="poster__texto">Éter 12:27</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>Éter 12:27</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“Haré que las cosas débiles sean fuertes para ellos” (Éter 12:27).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> Éter 12:23–27.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/48-ether-12-15/481-student?lang=spa" target="_blank" rel="noopener">Éter 12:23–27: “Entonces haré que las cosas débiles sean fuertes para ellos”</a>. Lee solo las partes “Las inquietudes de Moroni” y “La respuesta del Señor a Moroni”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/48-ether-12-15/482-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: Éter 12:27</a>. Lee solo la parte “Explicar y memorizar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>Dios nos da debilidades para que seamos humildes. Si venimos a Él con fe, Su gracia hace que las cosas débiles se vuelvan fuertes.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>Según Éter 12:27, ¿qué tenemos que hacer nosotros y qué hace el Señor?<textarea data-resp="dd-eter-12-27-1" data-pregunta="Según Éter 12:27, ¿qué tenemos que hacer nosotros y qué hace el Señor?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>¿Qué debilidad te gustaría entregarle al Señor? ¿Qué paso darás esta semana?<textarea data-resp="dd-eter-12-27-2" data-pregunta="¿Qué debilidad te gustaría entregarle al Señor? ¿Qué paso darás esta semana?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-eter-12-27"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-2/leccion-33-4" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+
+      <section class="seccion" id="semana-3-repaso" data-seccion>
+        <h2>Repaso y proyecto</h2>
+        <h3>Repaso del Dominio de la doctrina</h3>
+        <p class="lee"><b>Lee:</b> <a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/33-alma-43-52/335-student?lang=spa" target="_blank" rel="noopener">Repaso del Dominio de la doctrina 15</a>. Haz la lección completa.</p>
+        <h3>Memoriza las 6 frases clave</h3>
+        <ul><li><b>Mosíah 18:8–10:</b> “Habéis concertado un convenio con él de que lo serviréis y guardaréis sus mandamientos”</li><li><b>3 Nefi 27:20:</b> “Venid a mí y sed bautizados en mi nombre, para que seáis santificados por la recepción del Espíritu Santo”</li><li><b>1 Nefi 3:7:</b> “Iré y haré lo que el Señor ha mandado”</li><li><b>Mosíah 2:17:</b> “Cuando os halláis al servicio de vuestros semejantes, solo estáis al servicio de vuestro Dios”</li><li><b>Moroni 7:45–48:</b> “La caridad es el amor puro de Cristo, y permanece para siempre”</li><li><b>Éter 12:27:</b> “Haré que las cosas débiles sean fuertes para ellos”</li></ul>
+        <p><b>ACTIVIDAD:</b> recita las 6 frases clave con su referencia a tu maestra, a tu familia o a un amigo.</p>
+        <h3>Proyecto de la semana</h3>
+        <p>Proyecto de servicio relacionado con Mosíah 2:17 y Moroni 7:45–48, con una breve reflexión escrita sobre el convenio bautismal.</p>
+        <p>Muéstrale el proyecto a tu maestra. Ella te dirá cuánto vale.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+
+      <div class="repaso" data-modulo-repaso="3"></div>
+
+      <div class="modulo__nav"></div>
+    </div>
+    <!-- ================= SEMANA 4 ================= -->
+    <div class="modulo" data-modulo="4" id="modulo-4">
+      <div class="modulo__cabecera"><span>Semana 4</span><h2>Conocimiento espiritual</h2></div>
+
+      <section class="seccion" id="semana-4-intro" data-seccion>
+        <h2>Introducción a la semana</h2>
+        <div class="video" data-video="semana-4">
+          <div class="poster"><div class="poster__texto">Semana 4</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>Conocimiento espiritual</b><span>Introducción a los pasajes de esta semana.</span></p>
+        </div>
+        <p>Esta semana estudias seis pasajes sobre cómo recibir respuestas de Dios: tener fe, orar, deleitarse en las Escrituras y aprender línea por línea con la ayuda del Espíritu Santo.</p>
+        <h3>Los 6 pasajes de esta semana</h3>
+        <ul><li><a href="#dd-2-nefi-28-30">2 Nefi 28:30</a></li><li><a href="#dd-moroni-10-4-5">Moroni 10:4–5</a></li><li><a href="#dd-eter-12-6">Éter 12:6</a></li><li><a href="#dd-mosiah-4-9">Mosíah 4:9</a></li><li><a href="#dd-2-nefi-32-3">2 Nefi 32:3</a></li><li><a href="#dd-2-nefi-32-8-9">2 Nefi 32:8–9</a></li></ul>
+        <p class="lee"><b>Cómo estudiar cada pasaje:</b> lee el pasaje en tus Escrituras, lee en el manual solo las partes indicadas y responde las preguntas en tu diario de estudio.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+
+      <section class="seccion" id="dd-2-nefi-28-30" data-seccion>
+        <h2>2 Nefi 28:30</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-2-nefi-28-30">
+          <div class="poster"><div class="poster__texto">2 Nefi 28:30</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>2 Nefi 28:30</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“Daré a los hijos de los hombres línea por línea, precepto por precepto” (2 Nefi 28:30).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> 2 Nefi 28:26–30.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/12-2-nephi-26-30/123-student?lang=spa" target="_blank" rel="noopener">2 Nefi 28:27–32: “A quien reciba, [Dios] le dar[á] más”</a>. Lee solo la parte “Un modelo para nuestro progreso espiritual”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/12-2-nephi-26-30/124-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: 2 Nefi 28:30</a>. Lee solo la parte “Memorizar y explicar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>Dios revela la verdad poco a poco a quienes la reciben. Cuando la aceptamos, nos da más.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>¿Por qué crees que Dios enseña “línea por línea” y no todo de una vez?<textarea data-resp="dd-2-nefi-28-30-1" data-pregunta="¿Por qué crees que Dios enseña “línea por línea” y no todo de una vez?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>¿Qué verdad del Evangelio has ido aprendiendo de a poco?<textarea data-resp="dd-2-nefi-28-30-2" data-pregunta="¿Qué verdad del Evangelio has ido aprendiendo de a poco?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-2-nefi-28-30"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-1/dd-2-nefi-28-30" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+      <section class="seccion" id="dd-moroni-10-4-5" data-seccion>
+        <h2>Moroni 10:4–5</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-moroni-10-4-5">
+          <div class="poster"><div class="poster__texto">Moroni 10:4–5</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>Moroni 10:4–5</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“Por el poder del Espíritu Santo podréis conocer la verdad de todas las cosas” (Moroni 10:4–5).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> Moroni 10:3–5.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/51-moroni-10/511-student?lang=spa" target="_blank" rel="noopener">Moroni 10:1–7: Recibir tu testimonio personal del Libro de Mormón</a>. Lee solo las partes “La exhortación de Moroni” y “Mi testimonio personal del Libro de Mormón”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/51-moroni-10/512-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: Moroni 10:4–5 – “Y por el poder del Espíritu Santo podréis conocer la verdad de todas las cosas”</a>. Lee solo la parte “Memorizar y explicar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>Si leemos, meditamos y preguntamos a Dios con verdadera intención y fe en Cristo, el Espíritu Santo nos confirma que el Libro de Mormón es verdadero.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>Escribe con tus palabras los pasos que enseña Moroni 10:3–5.<textarea data-resp="dd-moroni-10-4-5-1" data-pregunta="Escribe con tus palabras los pasos que enseña Moroni 10:3–5." rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>¿Qué has sentido tú acerca del Libro de Mormón?<textarea data-resp="dd-moroni-10-4-5-2" data-pregunta="¿Qué has sentido tú acerca del Libro de Mormón?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-moroni-10-4-5"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-2/leccion-35-3" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+      <section class="seccion" id="dd-eter-12-6" data-seccion>
+        <h2>Éter 12:6</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-eter-12-6">
+          <div class="poster"><div class="poster__texto">Éter 12:6</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>Éter 12:6</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“No recibís ningún testimonio sino hasta después de la prueba de vuestra fe” (Éter 12:6).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> Éter 12:4–9.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/47-ether-6-11/474-student?lang=spa" target="_blank" rel="noopener">Éter 12:1–22: Recibir un testimonio de la verdad</a>. Lee solo las partes ““La prueba de vuestra fe”” y “Ejemplos de fe”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/47-ether-6-11/475-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: Éter 12:6</a>. Lee solo la parte “Explicar y memorizar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>Primero ejercemos fe y actuamos. El testimonio llega después de la prueba de nuestra fe.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>¿Qué significa para ti “la prueba de vuestra fe”?<textarea data-resp="dd-eter-12-6-1" data-pregunta="¿Qué significa para ti “la prueba de vuestra fe”?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>Cuenta una ocasión en que actuaste con fe antes de tener todas las respuestas.<textarea data-resp="dd-eter-12-6-2" data-pregunta="Cuenta una ocasión en que actuaste con fe antes de tener todas las respuestas." rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-eter-12-6"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-2/leccion-32-9" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+      <section class="seccion" id="dd-mosiah-4-9" data-seccion>
+        <h2>Mosíah 4:9</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-mosiah-4-9">
+          <div class="poster"><div class="poster__texto">Mosíah 4:9</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>Mosíah 4:9</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“Creed en Dios; creed que él existe […]; creed que él tiene toda sabiduría” (Mosíah 4:9).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> Mosíah 4:1–3 y Mosíah 4:9–12.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/18-mosiah-4-6/183-student?lang=spa" target="_blank" rel="noopener">Mosíah 4. “Siempre retendréis la remisión de vuestros pecados”</a>. Lee solo la parte “Retener la remisión de nuestros pecados”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/18-mosiah-4-6/184-student?lang=spa" target="_blank" rel="noopener">Mosíah 4:9–10: “Creed en Dios”</a>. Lee solo la parte “Creer en Dios”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/18-mosiah-4-6/185-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: Mosíah 4:9</a>. Lee solo la parte “Memorizar y explicar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>Dios existe, tiene todo poder y toda sabiduría, y entiende lo que nosotros no entendemos. Creer en Él nos ayuda a mantenernos fuertes.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>¿Qué cosas nos invita a creer acerca de Dios Mosíah 4:9?<textarea data-resp="dd-mosiah-4-9-1" data-pregunta="¿Qué cosas nos invita a creer acerca de Dios Mosíah 4:9?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>¿Por qué ayuda saber que Dios lo entiende todo, aunque nosotros no?<textarea data-resp="dd-mosiah-4-9-2" data-pregunta="¿Por qué ayuda saber que Dios lo entiende todo, aunque nosotros no?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-mosiah-4-9"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-1/dd-mosiah-4-9" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+      <section class="seccion" id="dd-2-nefi-32-3" data-seccion>
+        <h2>2 Nefi 32:3</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-2-nefi-32-3">
+          <div class="poster"><div class="poster__texto">2 Nefi 32:3</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>2 Nefi 32:3</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“Deleitaos en las palabras de Cristo; porque he aquí, las palabras de Cristo os dirán todas las cosas que debéis hacer” (2 Nefi 32:3).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> 2 Nefi 32:1–5.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/13-2-nephi-31-33/133-student?lang=spa" target="_blank" rel="noopener">2 Nefi 32:1–7: “Deleitaos en las palabras de Cristo”</a>. Lee solo las partes “Las palabras de Jesucristo” y “Deleitarse en las palabras de Cristo”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/13-2-nephi-31-33/134-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: 2 Nefi 32:3</a>. Lee solo la parte “Explicar y memorizar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>Si nos deleitamos en las palabras de Jesucristo, ellas nos dirán todo lo que debemos hacer.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>¿Qué diferencia hay entre leer las Escrituras y deleitarse en ellas?<textarea data-resp="dd-2-nefi-32-3-1" data-pregunta="¿Qué diferencia hay entre leer las Escrituras y deleitarse en ellas?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>¿Qué puedes cambiar en tu estudio personal para deleitarte más?<textarea data-resp="dd-2-nefi-32-3-2" data-pregunta="¿Qué puedes cambiar en tu estudio personal para deleitarte más?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-2-nefi-32-3"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-1/dd-2-nefi-32-3" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+      <section class="seccion" id="dd-2-nefi-32-8-9" data-seccion>
+        <h2>2 Nefi 32:8–9</h2>
+        <p class="meta"><span class="etq">Unos 10 a 15 min</span><span class="etq">Dominio de la doctrina</span></p>
+        <div class="video" data-video="dd-2-nefi-32-8-9">
+          <div class="poster"><div class="poster__texto">2 Nefi 32:8–9</div><button class="reproducir" aria-label="Reproducir"></button></div>
+          <p class="video__pie"><b>2 Nefi 32:8–9</b><span>Video breve sobre este pasaje.</span></p>
+        </div>
+        <h3>Frase clave</h3>
+        <blockquote>“Debéis orar siempre” (2 Nefi 32:8–9).</blockquote>
+        <p class="lee"><b>Lee en tus Escrituras:</b> 2 Nefi 32:8–9 y Alma 34:21, 27.</p>
+        <h3>Lee en el manual</h3>
+        <ul><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/13-2-nephi-31-33/135-student?lang=spa" target="_blank" rel="noopener">2 Nefi 32:8–9: “Debéis orar siempre”</a>. Lee solo las partes “Las enseñanzas de Nefi acerca de la oración” y “La comunicación con el Padre Celestial”.</li><li><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/14-jacob-1-4/141-student?lang=spa" target="_blank" rel="noopener">Dominio de la doctrina: 2 Nefi 32:8–9</a>. Lee solo la parte “Explicar y memorizar”.</li></ul>
+        <h3>Idea clave</h3>
+        <p>El Padre Celestial quiere que oremos siempre. Cuando lo hacemos, Él consagra nuestros esfuerzos para nuestro bien.</p>
+        <h4>Analiza</h4>
+        <p>Escribe tus respuestas aquí. Tu maestra las va a leer.</p>
+        <ol class="desarrollo"><li>Según el versículo 8, ¿quién no quiere que oremos, y por qué?<textarea data-resp="dd-2-nefi-32-8-9-1" data-pregunta="Según el versículo 8, ¿quién no quiere que oremos, y por qué?" rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li><li>¿Qué significa para ti “orar siempre”? Escribe un momento del día en que podrías orar más.<textarea data-resp="dd-2-nefi-32-8-9-2" data-pregunta="¿Qué significa para ti “orar siempre”? Escribe un momento del día en que podrías orar más." rows="3" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
+        <label class="diario"><input type="checkbox" data-diario="dd-2-nefi-32-8-9"> Prefiero escribirlo en mi diario personal y mandarle una foto a mi maestra.</label>
+        <p class="nota-opcional"><b>Para repasar (opcional):</b> <a href="https://aulasei.com/quiz/libro-de-mormon-1/dd-2-nefi-32-8-9" target="_blank" rel="noopener">resumen y quiz de esta lección en Aula SEI</a>. No es una página oficial de la Iglesia.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+
+      <section class="seccion" id="semana-4-repaso" data-seccion>
+        <h2>Repaso y proyecto</h2>
+        <h3>Repaso del Dominio de la doctrina</h3>
+        <p class="lee"><b>Lee:</b> <a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024/22-mosiah-25-28/225-student?lang=spa" target="_blank" rel="noopener">Repaso del Dominio de la doctrina 9</a>. Haz la lección completa.</p>
+        <h3>Memoriza las 6 frases clave</h3>
+        <ul><li><b>2 Nefi 28:30:</b> “Daré a los hijos de los hombres línea por línea, precepto por precepto”</li><li><b>Moroni 10:4–5:</b> “Por el poder del Espíritu Santo podréis conocer la verdad de todas las cosas”</li><li><b>Éter 12:6:</b> “No recibís ningún testimonio sino hasta después de la prueba de vuestra fe”</li><li><b>Mosíah 4:9:</b> “Creed en Dios; creed que él existe […]; creed que él tiene toda sabiduría”</li><li><b>2 Nefi 32:3:</b> “Deleitaos en las palabras de Cristo; porque he aquí, las palabras de Cristo os dirán todas las cosas que debéis hacer”</li><li><b>2 Nefi 32:8–9:</b> “Debéis orar siempre”</li></ul>
+        <p><b>ACTIVIDAD:</b> recita las 6 frases clave con su referencia a tu maestra, a tu familia o a un amigo.</p>
+        <h3>Proyecto de la semana</h3>
+        <p>Preparar y dar una noche de hogar sobre cómo recibir respuestas de Dios (orar, estudiar las Escrituras, actuar con fe).</p>
+        <p>Muéstrale el proyecto a tu maestra. Ella te dirá cuánto vale.</p>
+        <label class="completar"><input type="checkbox"> Marcar como completado</label>
+      </section>
+
+      <div class="repaso" data-modulo-repaso="4"></div>
+
+      <section class="final" id="finalizar">
+        <h2>Terminar el libro</h2>
+        <p>Tu avance se ha ido guardando en este dispositivo, pero <b>todavía no se ha enviado</b>. Cuando termines las 4 semanas, presiona <b>Finalizar y enviar</b>.</p>
+        <div id="final-resumen"></div>
+        <button type="button" class="boton-rojo boton-grande" id="final-enviar">Finalizar y enviar</button>
+        <div id="final-confirmacion"></div>
+      </section>
+      <div class="modulo__nav"></div>
+    </div>
+
+    <section class="seccion" id="reunion-maestra">
+      <h2>Reunión con tu maestra</h2>
+      <p>Al final de cada semana, o cuando ella te diga, te reúnes con tu maestra. Allí:</p>
+      <ul>
+        <li>Revisan juntos las respuestas de tu diario de estudio.</li>
+        <li>Recitas las frases clave de la semana.</li>
+        <li>Le muestras tu proyecto.</li>
+        <li>Resuelves tus dudas.</li>
+      </ul>
+      <p>Tu recuperación del libro se considera completa cuando terminaste las 4 semanas de esta página <b>y</b> tu maestra revisó tu diario y tus proyectos.</p>
+    </section>
+
+    <section class="seccion recursos" id="recursos">
+      <h2>Recursos adicionales</h2>
+      <p><a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-student-manual-2024?lang=spa" target="_blank" rel="noopener">El Libro de Mormón: Manual del alumno de Seminario, 2024</a></p>
+      <p><a href="https://www.churchofjesuschrist.org/study/scriptures/bofm?lang=spa" target="_blank" rel="noopener">El Libro de Mormón (Biblioteca del Evangelio)</a></p>
+      <p><a href="https://www.churchofjesuschrist.org/study/manual/doctrinal-mastery-core-document-2023?lang=spa" target="_blank" rel="noopener">Documento de base sobre el Dominio de la doctrina</a></p>
+      <p><a href="index.html">← Volver a la recuperación en línea</a></p>
+    </section>
+  </div>
+</main>
+
+<footer class="pie">Recuperación de Seminario · Estaca Santiago Chile Ñuñoa</footer>
+<script src="app.js?v=1"></script>
+</body>
+</html>
