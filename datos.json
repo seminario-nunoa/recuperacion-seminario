@@ -66,19 +66,23 @@
   },
   {
    "clave": "semana-3",
-   "titulo": "El pueblo del rey Benjamín hace un convenio (Mosíah 5)",
-   "enlace": "https://www.churchofjesuschrist.org/media/video/2020-03-0150-the-people-of-king-benjamin-make-a-covenant-mosiah-5?lang=spa",
-   "mp4": "https://assets.churchofjesuschrist.org/A37861B70600582CD681394AFFBF25B9B6C8C62F-1080p-es.mp4",
-   "miniatura": "https://www.churchofjesuschrist.org/imgs/a37861b70600582cd681394affbf25b9b6c8c62f/full/!1920,/0/default",
-   "calidad": "1080p"
+   "titulo": "Élder Jeffrey R. Holland: “El costo —y las bendiciones— del discipulado”",
+   "enlace": "https://www.churchofjesuschrist.org/study/general-conference/2014/04/the-cost-and-blessings-of-discipleship?lang=spa",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/67c07af76800491f607ff891b3f7d6a5fd06c14e/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/67c07af76800491f607ff891b3f7d6a5fd06c14e/full/!1920,/0/default",
+   "calidad": "720p",
+   "ini": 25,
+   "fin": 125
   },
   {
    "clave": "semana-4",
-   "titulo": "Moroni invita a todos a venir a Cristo",
-   "enlace": "https://www.churchofjesuschrist.org/media/video/2020-03-0800-moroni-invites-all-to-come-unto-christ-mormon-8-9-moroni-1-10-title-page?lang=spa",
-   "mp4": "https://assets.churchofjesuschrist.org/84B7B7CAD08E7019342173AF60919ED1B9DBB9C5-1080p-es.mp4",
-   "miniatura": "https://www.churchofjesuschrist.org/imgs/84b7b7cad08e7019342173af60919ed1b9dbb9c5/full/!1920,/0/default",
-   "calidad": "1080p"
+   "titulo": "Élder Neil L. Andersen: “Recuerdos espiritualmente decisivos”",
+   "enlace": "https://www.churchofjesuschrist.org/study/general-conference/2020/04/spiritually-defining-memories?lang=spa",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/e1d7344d1fdf135397f4993182014f3770a4ad89/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/e1d7344d1fdf135397f4993182014f3770a4ad89/full/!1920,/0/default",
+   "calidad": "720p",
+   "ini": 820,
+   "fin": 886
   },
   {
    "clave": "dd-helaman-5-12",
@@ -146,11 +150,13 @@
   },
   {
    "clave": "semana-1",
-   "titulo": "Jesucristo se aparece en la antigua América (3 Nefi 8–11)",
-   "enlace": "https://www.churchofjesuschrist.org/media/video/2022-07-0100-jesus-christ-appears-in-the-ancient-americas-3-nephi-8-11?lang=spa",
-   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/466cf64b39c511eda318eeeeac1ec9fe82418d0f/1080/default.mp4",
-   "miniatura": "https://www.churchofjesuschrist.org/imgs/466cf64b39c511eda318eeeeac1ec9fe82418d0f/full/!1920,/0/default",
-   "calidad": "1080p"
+   "titulo": "Élder Quentin L. Cook: “Lo eterno de cada día”",
+   "enlace": "https://www.churchofjesuschrist.org/study/general-conference/2017/10/the-eternal-everyday?lang=spa",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/0074d647f7a360eab7f503a8e7230f8b6b632e84/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/0074d647f7a360eab7f503a8e7230f8b6b632e84/full/!1920,/0/default",
+   "calidad": "720p",
+   "ini": 241,
+   "fin": 283
   },
   {
    "clave": "dd-3-nefi-27-20",
@@ -178,11 +184,13 @@
   },
   {
    "clave": "semana-2",
-   "titulo": "Lehi da a su familia una bendición final (2 Nefi 1–4)",
-   "enlace": "https://www.churchofjesuschrist.org/media/collection/2-nephi-1-4?lang=spa",
-   "mp4": "https://assets.churchofjesuschrist.org/AFE64AB900F0124862BCDDC07288C8FA37346EF3-1080p-es.mp4",
-   "miniatura": "https://www.churchofjesuschrist.org/imgs/afe64ab900f0124862bcddc07288c8fa37346ef3/full/!1920,/0/default",
-   "calidad": "1080p"
+   "titulo": "Presidente M. Russell Ballard: “Las respuestas a los interrogantes de la vida”",
+   "enlace": "https://www.churchofjesuschrist.org/study/general-conference/1995/04/answers-to-lifes-questions?lang=spa",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/59893b290d5964e76a882fdaeb2fb22cb690c93c/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/59893b290d5964e76a882fdaeb2fb22cb690c93c/full/!1920,/0/default",
+   "calidad": "720p",
+   "ini": 637,
+   "fin": 729
   },
   {
    "clave": "dd-mosiah-4-9",

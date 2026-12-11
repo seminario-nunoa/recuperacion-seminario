@@ -97,6 +97,7 @@ function abrirVideo(cont) {
     const vid = document.createElement("video");
     vid.controls = true; vid.autoplay = true; vid.playsInline = true; vid.preload = "auto";
     vid.poster = cont.dataset.miniatura || ""; vid.src = cont.dataset.mp4;
+    if (cont.dataset.ini) { vid.dataset.ini = cont.dataset.ini; vid.dataset.fin = cont.dataset.fin; vid.src += "#t=" + cont.dataset.ini + "," + cont.dataset.fin; }
     vid.title = cont.dataset.titulo || "Video";
     // Si el video no carga (sin internet o bloqueado), se ofrece abrirlo en la Biblioteca del Evangelio.
     vid.addEventListener("error", () => {
@@ -130,7 +131,7 @@ function pintarVideos() {
     // Videos de la Iglesia con archivo mp4: se ven aquí mismo, con su miniatura en máxima calidad.
     if (v && v.mp4 && poster) {
       if (cont.dataset.mp4 === v.mp4) return;
-      cont.dataset.mp4 = v.mp4; cont.dataset.miniatura = v.miniatura || ""; cont.dataset.enlace = v.enlace || "";
+      cont.dataset.mp4 = v.mp4; cont.dataset.miniatura = v.miniatura || ""; cont.dataset.enlace = v.enlace || ""; if (v.ini != null) { cont.dataset.ini = v.ini; cont.dataset.fin = v.fin; }
       cont.dataset.titulo = v.titulo || "";
       const vieja = $(".poster__img", poster);
       if (vieja) vieja.parentNode.removeChild(vieja);
