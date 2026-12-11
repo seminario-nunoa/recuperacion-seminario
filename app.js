@@ -415,14 +415,33 @@ function respuestasDesarrollo() {
 }
 
 
-/* ---------- Barra de avance y clases recuperadas (Agu, 11 dic) ---------- */
+/* ---------- Barra de avance y clases recuperadas (Agu, 11 dic) ----------
+   Cada pasaje terminado vale 3 clases (24 x 3 = 72; meta LdM = 75 % = 70 clases).
+   En cada lección solo las 2 primeras preguntas son obligatorias; el resto es opcional. */
+const CLASES_POR_PASAJE = 3, META_CLASES = 70;
+function marcarOpcionales() {
+  $$(".m-leccion").forEach((b) => {
+    $$("textarea[data-resp]", b).forEach((t, i) => {
+      if (i < 2 || t.dataset.opcional) return;
+      t.dataset.opcional = "1";
+      const c = t.parentNode;
+      c.classList.add("opcional");
+      const e = document.createElement("span"); e.className = "etq-opcional"; e.textContent = "Opcional";
+      c.insertBefore(e, t);
+    });
+  });
+}
+function obligatorias(root) { return $$("textarea[data-resp]", root).filter((t) => !t.dataset.opcional); }
 function bloqueHecho(b) {
   const sec = b.closest("[data-seccion]");
   if (!sec) return false;
   if (sec.classList.contains("diario-si")) return true;
-  const tas = $$("textarea[data-resp]", b);
+  const tas = obligatorias(b);
   return tas.length ? tas.every((t) => t.value.trim()) : !!estado.secciones[sec.id];
 }
+function pasajeHecho(sec) { const bs = $$(".m-leccion", sec); return bs.length > 0 && bs.every(bloqueHecho); }
+function pasajes(root) { return $$("[data-seccion]", root).filter((s) => s.id.includes("dd-") && $$(".m-leccion", s).length); }
+function clasesDe(root) { return pasajes(root).filter(pasajeHecho).length * CLASES_POR_PASAJE; }
 function crearBarraAvance() {
   if ($("#avance")) return;
   const d = document.createElement("div");
@@ -433,46 +452,47 @@ function crearBarraAvance() {
 }
 let _avanceT;
 function pintarAvance(celebrar) {
-  const bloques = $$(".m-leccion");
-  if (!bloques.length) return;
+  if (!$$(".m-leccion").length) return;
   crearBarraAvance();
-  const hechos = bloques.filter(bloqueHecho);
+  marcarOpcionales();
+  const total = Math.min(clasesDe(document), META_CLASES);
   // La barra de arriba muestra la semana que el alumno está viendo (Agu, 11 dic)
   const sem = $(".modulo.activo") || modulos()[0];
-  const bSem = $$(".m-leccion", sem), hSem = bSem.filter(bloqueHecho);
-  const tas = $$("textarea[data-resp]", sem), secs = $$("[data-seccion]", sem);
+  const semClases = clasesDe(sem), semMeta = pasajes(sem).length * CLASES_POR_PASAJE;
+  const tas = obligatorias(sem), secs = $$("[data-seccion]", sem);
   const r = tas.filter((t) => t.value.trim() || t.closest(".diario-si")).length + secs.filter((s) => estado.secciones[s.id]).length;
   const pct = Math.round(100 * r / Math.max(1, tas.length + secs.length));
-  $("#avance .avance__clases").innerHTML = `Semana ${sem.dataset.modulo}: <b>${hSem.length}</b> de ${bSem.length} clases recuperadas <small>· libro: ${hechos.length} de ${bloques.length}</small>`;
+  $("#avance .avance__clases").innerHTML = `Semana ${sem.dataset.modulo}: <b>${semClases}</b> de ${semMeta} clases recuperadas <small>· libro: ${total} de ${META_CLASES}</small>`;
   $("#avance .avance__pct").textContent = pct + "%";
   $("#avance .avance__barra span").style.width = pct + "%";
   // Contador en cada pasaje
   $$("[data-seccion]").forEach((sec) => {
     const bs = $$(".m-leccion", sec);
     if (!bs.length) return;
+    bs.forEach((b) => b.classList.toggle("m-hecho", bloqueHecho(b)));
+    if (!sec.id.includes("dd-")) return;
     let c = $(".clases-badge", sec);
     if (!c) { c = document.createElement("p"); c.className = "clases-badge"; const h = $("h2", sec); h.parentNode.insertBefore(c, h.nextSibling); }
-    const n = bs.filter(bloqueHecho).length;
-    c.classList.toggle("ok", n === bs.length);
-    c.textContent = n === bs.length ? `✓ ${n} de ${bs.length} clases recuperadas` : `${n} de ${bs.length} clases recuperadas`;
-    bs.forEach((b) => b.classList.toggle("m-hecho", bloqueHecho(b)));
+    const n = bs.filter(bloqueHecho).length, ok = n === bs.length;
+    c.classList.toggle("ok", ok);
+    c.textContent = ok ? `✓ Pasaje terminado: ${CLASES_POR_PASAJE} clases recuperadas` : `Este pasaje vale ${CLASES_POR_PASAJE} clases · llevas ${n} de ${bs.length} lecciones`;
   });
   // Contador en cada semana
   modulos().forEach((m) => {
-    const bs = $$(".m-leccion", m), n = bs.filter(bloqueHecho).length;
+    const n = clasesDe(m), meta = pasajes(m).length * CLASES_POR_PASAJE;
     let c = $(".modulo__clases", m);
     if (!c) { c = document.createElement("p"); c.className = "modulo__clases"; $(".modulo__cabecera", m).appendChild(c); }
-    c.textContent = `${n} de ${bs.length} clases recuperadas esta semana`;
+    c.textContent = `${n} de ${meta} clases recuperadas esta semana`;
     const b = $(`.modbtn[data-modulo="${m.dataset.modulo}"] .modbtn__p`);
-    if (b && !b.textContent.startsWith("✓")) b.textContent = `${n} de ${bs.length} clases`;
+    if (b && !b.textContent.startsWith("✓")) b.textContent = `${n} de ${meta} clases`;
   });
   const antes = estado.clasesHechas || 0;
-  if (celebrar && hechos.length > antes) {
+  if (celebrar && total > antes) {
     const t = $("#avance-toast");
-    t.innerHTML = `🎉 <b>¡Una clase más recuperada!</b><br>Esta semana llevas ${hSem.length} de ${bSem.length}.`;
-    t.classList.add("ver"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("ver"), 3200);
+    t.innerHTML = `🎉 <b>¡${CLASES_POR_PASAJE} clases más recuperadas!</b><br>Esta semana llevas ${semClases} de ${semMeta}.`;
+    t.classList.add("ver"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.toggle("ver", false), 3200);
   }
-  if (hechos.length !== antes) { estado.clasesHechas = hechos.length; guardar(); }
+  if (total !== antes) { estado.clasesHechas = total; guardar(); }
 }
 window.addEventListener("hashchange", () => setTimeout(() => pintarAvance(false), 60));
 ["input", "change"].forEach((ev) => document.addEventListener(ev, (e) => {
@@ -482,19 +502,19 @@ window.addEventListener("hashchange", () => setTimeout(() => pintarAvance(false)
 
 /* ---------- Cada semana separada por día (Agu, 11 dic) ---------- */
 // Día 1 = introducción + pasajes 1 y 2 · Día 2 = pasajes 3 y 4 · Día 3 = pasajes 5 y 6 · Día 4 = repaso y proyecto
-const DIAS = 4;
+const DIAS = 7;
 
 function iniciarDias() {
   estado.dias ||= {};
   modulos().forEach((m) => {
     const n = m.dataset.modulo, ss = $$("[data-seccion]", m);
-    // intro → día 1; pasajes de a 2 por día; repaso, reunión y recursos → día 4
+    // intro → día 1; pasajes de a 2 por día; 1 pasaje por día (días 1–6); repaso, reunión y recursos → día 7
     let j = 0;
     ss.forEach((s) => {
-      if (s.id.startsWith("dd-")) { s.dataset.dia = Math.floor(j / 2) + 1; j++; }
+      if (s.id.startsWith("dd-")) { s.dataset.dia = Math.min(j + 1, DIAS - 1); j++; }
       else s.dataset.dia = s.id.endsWith("-intro") ? 1 : DIAS;
     });
-    [".repaso", "#finalizar"].forEach((q) => { const el = $(q, m); if (el) el.dataset.dia = 4; });
+    [".repaso", "#finalizar"].forEach((q) => { const el = $(q, m); if (el) el.dataset.dia = DIAS; });
     const tabs = document.createElement("div");
     tabs.className = "dias";
     tabs.innerHTML = Array.from({ length: DIAS }, (_, k) => `<button type="button" class="dias__btn" data-dia="${k + 1}">Día ${k + 1}<small></small></button>`).join("");
@@ -611,7 +631,7 @@ function subirNube() {
   const lecciones = $$(".m-leccion");
   const cuerpo = {
     accion: "guardar", libro: CONFIG.CAPACITACION, nombre: c.nombre, barrio: c.barrio, clave: c.clave, estado,
-    clases: lecciones.filter((b) => b.classList.contains("m-hecho")).length, total: lecciones.length,
+    clases: Math.min(clasesDe(document), META_CLASES), total: META_CLASES,
     diario: Object.values(estado.diario || {}).filter(Boolean).length, terminado: !!estado.finalizado,
     respuestas: respuestasPlanas()
   };
