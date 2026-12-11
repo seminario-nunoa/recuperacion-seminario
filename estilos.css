@@ -464,3 +464,7 @@ select, input { background-color: #fff; color: var(--texto); }
 .ficha__img.img-2{background-image:linear-gradient(rgba(0,0,0,.30),rgba(0,0,0,.45)),url("https://www.churchofjesuschrist.org/imgs/36893377f47e045346a0c628d644df0dd2753bc9/full/!900,/0/default")}
 .ficha__img.img-3{background-image:linear-gradient(rgba(0,0,0,.30),rgba(0,0,0,.45)),url("https://www.churchofjesuschrist.org/imgs/e038bbf4611711ed906beeeeac1e3e6882dbc859/full/!900,/0/default")}
 .ficha__img.img-1 .libro,.ficha__img.img-2 .libro,.ficha__img.img-3 .libro{text-shadow:0 2px 10px rgba(0,0,0,.6)}
+
+.dias__aviso{margin:.5rem 0;padding:.6rem .8rem;background:#fff6e0;border-left:4px solid #e0a800;border-radius:6px;font-size:.95rem}
+.dias__pie button:disabled{opacity:.45;cursor:not-allowed}
+.eval-intro{margin:1rem 0}

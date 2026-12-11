@@ -490,6 +490,7 @@ function pintarAvance(celebrar) {
   });
   // Contador en cada semana
   modulos().forEach((m) => {
+    if (m.classList.contains("modulo--eval")) return;
     const ps = pasajes(m), n = ps.filter(pasajeHecho).length, meta = ps.length;
     let c = $(".modulo__clases", m);
     if (!c) { c = document.createElement("p"); c.className = "modulo__clases"; $(".modulo__cabecera", m).appendChild(c); }
@@ -519,6 +520,7 @@ const nd = (m) => +m.dataset.ndias || DIAS;
 function iniciarDias() {
   estado.dias ||= {};
   modulos().forEach((m) => {
+    if (m.classList.contains("modulo--eval")) return;
     const n = m.dataset.modulo, ss = $$("[data-seccion]", m);
     // intro → día 1; pasajes de a 2 por día; 2 pasajes por día (días 1–3); repaso, reunión y recursos → día 4
     let j = 0; const D = nd(m);
@@ -549,6 +551,19 @@ function iniciarDias() {
 function diaHecho(m, d) { return $$(`[data-seccion][data-dia="${d}"]`, m).every((s) => estado.secciones[s.id]); }
 function primerDiaPendiente(m) { for (let d = 0; d <= nd(m); d++) if (!diaHecho(m, d)) return d; return 0; }
 function pintarDias(m) {
+  if (m.classList.contains("modulo--eval")) return;
+  // (Agu, 11 dic) los días aparecen recién después de leer la introducción
+  const ok = diaHecho(m, 0), tabs = $(".dias", m);
+  if (tabs) tabs.hidden = !ok;
+  const sig = $('.dias__pie [data-ir-dia="1"]', m);
+  let av = $(".dias__aviso", m);
+  if (sig && !ok && !av) {
+    av = document.createElement("p"); av.className = "dias__aviso";
+    av.textContent = "Para empezar, lee la introducción y marca la casilla “Ya vi el mensaje y la introducción”.";
+    $(".dias__pie", m).before(av);
+  }
+  if (sig) sig.disabled = !ok;
+  if (av) av.hidden = ok || !sig || +estado.dias[m.dataset.modulo] !== 0;
   $$(".dias__btn", m).forEach((b) => {
     const k = +b.dataset.dia;
     b.classList.toggle("hecho", diaHecho(m, k));
@@ -556,6 +571,7 @@ function pintarDias(m) {
   });
 }
 function verDia(m, d) {
+  if (m.classList.contains("modulo--eval")) return;
   const n = m.dataset.modulo;
   estado.dias[n] = d; guardar();
   $$("[data-dia]", m).forEach((el) => { if (!el.classList.contains("dias__btn")) el.hidden = +el.dataset.dia !== d; });
@@ -565,6 +581,7 @@ function verDia(m, d) {
   $(".modulo__nav", m).hidden = d !== nd(m);
   $(".dias__pie", m).innerHTML = (d > 0 ? `<button type="button" class="boton-borde" data-ir-dia="${d - 1}">← ${d === 1 ? "Introducción" : "Día " + (d - 1)}</button>` : "<span></span>") +
     (d < nd(m) ? `<button type="button" class="boton-rojo" data-ir-dia="${d + 1}">${d === 0 ? "Empezar el Día 1" : "Siguiente: Día " + (d + 1)} →</button>` : "<span></span>");
+  pintarDias(m);
 }
 function diaSegunHash() {
   const id = decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id);
@@ -618,6 +635,21 @@ function iniciarTraspaso() {
     } catch (e) { alert("Ese archivo no es un avance de este libro."); }
   });
 }
+
+
+/* ---------- Módulo de evaluación: se llama "Evaluación", no "Semana 5" (Agu, 11 dic) ---------- */
+function etiquetarEval() {
+  const m = $(".modulo--eval"); if (!m) return;
+  const n = m.dataset.modulo;
+  const b = $(`.modbtn[data-modulo="${n}"] .modbtn__n`); if (b) b.textContent = "Al final";
+  const ss = $$("[data-seccion]", m), h = ss.filter((s) => estado.secciones[s.id]).length;
+  const p = $(`.modbtn[data-modulo="${n}"] .modbtn__p`); if (p) p.textContent = h === ss.length ? "✓ Respondida" : `${h} de ${ss.length} partes`;
+  const c = $(".modulo__clases", m); if (c) c.remove();
+  $$(`a[href="#modulo-${n}"]`).forEach((a) => { if (!a.classList.contains("modbtn")) a.innerHTML = a.innerHTML.replace(`Semana ${n}`, "Evaluación"); });
+}
+document.addEventListener("DOMContentLoaded", () => { [200, 1200, 3000].forEach((t) => setTimeout(etiquetarEval, t)); });
+document.addEventListener("change", () => setTimeout(etiquetarEval, 120));
+window.addEventListener("hashchange", () => setTimeout(etiquetarEval, 60));
 
 /* ---------- Guardar en la planilla de Google (Agu, 11 dic) ---------- */
 // Cada cambio se manda a la planilla a los pocos segundos. Con nombre y barrio
@@ -713,8 +745,8 @@ function aplicarPlan() {
   if (mios.size >= todos.length) return;
   const marcar = (s) => { if (!estado.secciones[s.id]) { estado.secciones[s.id] = true; estado.planMarcadas.push(s.id); } };
   todos.forEach((s) => { if (!mios.has(s.id)) { s.classList.add("no-necesita"); marcar(s); } });
-  setTimeout(moverEvaluaciones, 0);
   modulos().forEach((m) => {
+    if (m.classList.contains("modulo--eval")) return;
     const k = $$("[data-seccion]", m).filter((s) => s.id.startsWith("dd-") && !s.classList.contains("no-necesita")).length;
     m.dataset.ndias = Math.ceil(k / 2) + 1;
     if (!k) { m.classList.add("modulo--libre"); $$("[data-seccion]", m).filter((s) => !s.id.startsWith("evaluacion-")).forEach(marcar); return; }

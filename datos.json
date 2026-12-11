@@ -801,6 +801,294 @@
    ],
    "correcta": 2,
    "explicacion": "Pagar el diezmo muestra fe en Dios. Él promete abrir las ventanas de los cielos y derramar bendiciones."
+  },
+  {
+   "modulo": "DYC-1",
+   "pregunta": "¿Qué pasaje dice: “La única iglesia verdadera y viviente”?",
+   "opciones": [
+    "Doctrina y Convenios 8:2–3",
+    "Doctrina y Convenios 88:118",
+    "Doctrina y Convenios 1:30",
+    "Doctrina y Convenios 21:4–6"
+   ],
+   "correcta": 2,
+   "explicacion": "La Iglesia de Jesucristo fue restaurada con Su autoridad y Su verdad. Es verdadera y está viva porque Él la dirige."
+  },
+  {
+   "modulo": "DYC-1",
+   "pregunta": "¿Qué pasaje dice: “La voz del Señor y Sus siervos es lo mismo”?",
+   "opciones": [
+    "Doctrina y Convenios 1:37–38",
+    "Doctrina y Convenios 135:3",
+    "Doctrina y Convenios 21:4–6",
+    "Doctrina y Convenios 1:30"
+   ],
+   "correcta": 0,
+   "explicacion": "Cuando los profetas hablan por el Espíritu, es como si hablara el Señor. Sus palabras se cumplirán."
+  },
+  {
+   "modulo": "DYC-1",
+   "pregunta": "¿Qué pasaje dice: “Hablaré a tu mente y a tu corazón por medio del Espíritu Santo”?",
+   "opciones": [
+    "Doctrina y Convenios 1:30",
+    "Doctrina y Convenios 8:2–3",
+    "Doctrina y Convenios 88:118",
+    "Doctrina y Convenios 135:3"
+   ],
+   "correcta": 1,
+   "explicacion": "El Espíritu Santo nos habla a la mente con ideas y al corazón con sentimientos. Así recibimos revelación."
+  },
+  {
+   "modulo": "DYC-1",
+   "pregunta": "¿Qué pasaje dice: “Recibiréis [la] palabra [del profeta] […] como si viniera de mi propia boca”?",
+   "opciones": [
+    "Doctrina y Convenios 21:4–6",
+    "Doctrina y Convenios 135:3",
+    "Doctrina y Convenios 88:118",
+    "Doctrina y Convenios 1:30"
+   ],
+   "correcta": 0,
+   "explicacion": "Cuando seguimos al profeta con paciencia y fe, el Señor nos protege y aleja el poder del maligno."
+  },
+  {
+   "modulo": "DYC-1",
+   "pregunta": "¿Qué pasaje dice: “Buscad conocimiento, tanto por el estudio como por la fe”?",
+   "opciones": [
+    "Doctrina y Convenios 1:30",
+    "Doctrina y Convenios 135:3",
+    "Doctrina y Convenios 88:118",
+    "Doctrina y Convenios 1:37–38"
+   ],
+   "correcta": 2,
+   "explicacion": "Aprendemos la verdad estudiando con esfuerzo y con fe, buscando las mejores fuentes, incluidas las Escrituras."
+  },
+  {
+   "modulo": "DYC-1",
+   "pregunta": "¿Qué pasaje dice: “José Smith sacó a luz el Libro de Mormón, que tradujo por el don y el poder de Dios”?",
+   "opciones": [
+    "Doctrina y Convenios 1:30",
+    "Doctrina y Convenios 1:37–38",
+    "Doctrina y Convenios 135:3",
+    "Doctrina y Convenios 8:2–3"
+   ],
+   "correcta": 2,
+   "explicacion": "José Smith hizo más por la salvación de las personas que cualquier otro, salvo Jesucristo. Tradujo el Libro de Mormón por el poder de Dios."
+  },
+  {
+   "modulo": "DYC-2",
+   "pregunta": "¿Qué pasaje dice: “Mirad hacia mí en todo pensamiento; no dudéis, no temáis”?",
+   "opciones": [
+    "Doctrina y Convenios 18:15–16",
+    "Doctrina y Convenios 6:36",
+    "Doctrina y Convenios 58:42–43",
+    "Doctrina y Convenios 18:10–11"
+   ],
+   "correcta": 1,
+   "explicacion": "Cuando miramos a Jesucristo en todo pensamiento, Él nos quita la duda y el temor."
+  },
+  {
+   "modulo": "DYC-2",
+   "pregunta": "¿Qué pasaje dice: “El valor de las almas es grande a la vista de Dios”?",
+   "opciones": [
+    "Doctrina y Convenios 64:9–11",
+    "Doctrina y Convenios 19:16–19",
+    "Doctrina y Convenios 18:10–11",
+    "Doctrina y Convenios 6:36"
+   ],
+   "correcta": 2,
+   "explicacion": "Cada persona vale muchísimo para Dios. Por eso Jesucristo sufrió y murió por todos, para que todos pudieran arrepentirse y venir a Él."
+  },
+  {
+   "modulo": "DYC-2",
+   "pregunta": "¿Qué pasaje dice: “¡Cuán grande no será vuestro gozo si me trajereis muchas almas!”?",
+   "opciones": [
+    "Doctrina y Convenios 19:16–19",
+    "Doctrina y Convenios 64:9–11",
+    "Doctrina y Convenios 58:42–43",
+    "Doctrina y Convenios 18:15–16"
+   ],
+   "correcta": 3,
+   "explicacion": "Ayudar a otros a venir a Jesucristo y arrepentirse nos trae un gozo muy grande, ahora y en la eternidad."
+  },
+  {
+   "modulo": "DYC-2",
+   "pregunta": "¿Qué pasaje dice: “Yo, [Jesucristo], he padecido estas cosas por todos”?",
+   "opciones": [
+    "Doctrina y Convenios 18:15–16",
+    "Doctrina y Convenios 19:16–19",
+    "Doctrina y Convenios 18:10–11",
+    "Doctrina y Convenios 64:9–11"
+   ],
+   "correcta": 1,
+   "explicacion": "Jesucristo padeció por nuestros pecados para que no tengamos que sufrir como Él si nos arrepentimos. Su sufrimiento fue tan grande que sangró por cada poro."
+  },
+  {
+   "modulo": "DYC-2",
+   "pregunta": "¿Qué pasaje dice: “Quien se ha arrepentido de sus pecados es perdonado”?",
+   "opciones": [
+    "Doctrina y Convenios 18:10–11",
+    "Doctrina y Convenios 64:9–11",
+    "Doctrina y Convenios 19:16–19",
+    "Doctrina y Convenios 58:42–43"
+   ],
+   "correcta": 3,
+   "explicacion": "Cuando nos arrepentimos de verdad, confesando y abandonando el pecado, el Señor nos perdona y ya no lo recuerda."
+  },
+  {
+   "modulo": "DYC-2",
+   "pregunta": "¿Qué pasaje dice: “A vosotros os es requerido perdonar a todos los hombres”?",
+   "opciones": [
+    "Doctrina y Convenios 64:9–11",
+    "Doctrina y Convenios 19:16–19",
+    "Doctrina y Convenios 6:36",
+    "Doctrina y Convenios 58:42–43"
+   ],
+   "correcta": 0,
+   "explicacion": "El Señor nos pide perdonar a todos. Al perdonar, dejamos el juicio en Sus manos y recibimos paz."
+  },
+  {
+   "modulo": "DYC-3",
+   "pregunta": "¿Qué pasaje dice: “José Smith ‘[vio] a dos Personajes, cuyo fulgor y gloria no admiten descripción’”?",
+   "opciones": [
+    "José Smith—Historia 1:15–20",
+    "Doctrina y Convenios 29:10–11",
+    "Doctrina y Convenios 76:22–24",
+    "Doctrina y Convenios 130:22–23"
+   ],
+   "correcta": 0,
+   "explicacion": "En la Primera Visión, José Smith vio al Padre y al Hijo. Así supimos que son dos seres distintos que nos conocen y nos responden."
+  },
+  {
+   "modulo": "DYC-3",
+   "pregunta": "¿Qué pasaje dice: “Con poder y gran gloria me revelaré desde los cielos […] y moraré en rectitud con los hombres sobre la tierra mil años”?",
+   "opciones": [
+    "Doctrina y Convenios 76:22–24",
+    "Doctrina y Convenios 131:1–4",
+    "Doctrina y Convenios 130:22–23",
+    "Doctrina y Convenios 29:10–11"
+   ],
+   "correcta": 3,
+   "explicacion": "Jesucristo volverá con poder y gloria, y reinará en la tierra durante mil años de paz."
+  },
+  {
+   "modulo": "DYC-3",
+   "pregunta": "¿Qué pasaje dice: “El matrimonio lo decretó Dios”?",
+   "opciones": [
+    "Doctrina y Convenios 131:1–4",
+    "José Smith—Historia 1:15–20",
+    "Doctrina y Convenios 29:10–11",
+    "Doctrina y Convenios 49:15–17"
+   ],
+   "correcta": 3,
+   "explicacion": "El matrimonio entre el hombre y la mujer es parte del plan de Dios para que Sus hijos vengan a la tierra y cumplan su propósito."
+  },
+  {
+   "modulo": "DYC-3",
+   "pregunta": "¿Qué pasaje dice: “Por [Jesucristo] los mundos son y fueron creados”?",
+   "opciones": [
+    "José Smith—Historia 1:15–20",
+    "Doctrina y Convenios 130:22–23",
+    "Doctrina y Convenios 49:15–17",
+    "Doctrina y Convenios 76:22–24"
+   ],
+   "correcta": 3,
+   "explicacion": "José Smith y Sidney Rigdon testificaron que Jesucristo vive. Por medio de Él se crearon los mundos y sus habitantes son hijos de Dios."
+  },
+  {
+   "modulo": "DYC-3",
+   "pregunta": "¿Qué pasaje dice: “El Padre tiene un cuerpo de carne y huesos […], así también el Hijo; pero el Espíritu Santo […] es un personaje de Espíritu”?",
+   "opciones": [
+    "José Smith—Historia 1:15–20",
+    "Doctrina y Convenios 130:22–23",
+    "Doctrina y Convenios 49:15–17",
+    "Doctrina y Convenios 29:10–11"
+   ],
+   "correcta": 1,
+   "explicacion": "El Padre y el Hijo tienen cuerpos de carne y huesos glorificados. El Espíritu Santo es un personaje de espíritu y por eso puede morar en nosotros."
+  },
+  {
+   "modulo": "DYC-3",
+   "pregunta": "¿Qué pasaje dice: “El nuevo y sempiterno convenio del matrimonio”?",
+   "opciones": [
+    "José Smith—Historia 1:15–20",
+    "Doctrina y Convenios 131:1–4",
+    "Doctrina y Convenios 76:22–24",
+    "Doctrina y Convenios 130:22–23"
+   ],
+   "correcta": 1,
+   "explicacion": "Para alcanzar el grado más alto del reino celestial necesitamos el convenio del matrimonio eterno, que se hace en el templo."
+  },
+  {
+   "modulo": "DYC-4",
+   "pregunta": "¿Qué pasaje dice: “El Sacerdocio Aarónico ‘tiene las llaves del ministerio de ángeles, y del evangelio de arrepentimiento, y del bautismo’”?",
+   "opciones": [
+    "Doctrina y Convenios 84:20–22",
+    "Doctrina y Convenios 121:34–36",
+    "Doctrina y Convenios 13:1",
+    "Doctrina y Convenios 107:8"
+   ],
+   "correcta": 2,
+   "explicacion": "Juan el Bautista restauró el Sacerdocio Aarónico, que tiene las llaves para bautizar y ayudarnos a arrepentirnos."
+  },
+  {
+   "modulo": "DYC-4",
+   "pregunta": "¿Qué pasaje dice: “Yo, el Señor, estoy obligado cuando hacéis lo que os digo”?",
+   "opciones": [
+    "Doctrina y Convenios 107:8",
+    "Doctrina y Convenios 89:18–21",
+    "Doctrina y Convenios 13:1",
+    "Doctrina y Convenios 82:10"
+   ],
+   "correcta": 3,
+   "explicacion": "Cuando obedecemos, el Señor cumple Sus promesas. Sus bendiciones están ligadas a nuestra obediencia."
+  },
+  {
+   "modulo": "DYC-4",
+   "pregunta": "¿Qué pasaje dice: “En sus ordenanzas se manifiesta el poder de la divinidad”?",
+   "opciones": [
+    "Doctrina y Convenios 89:18–21",
+    "Doctrina y Convenios 121:34–36",
+    "Doctrina y Convenios 107:8",
+    "Doctrina y Convenios 84:20–22"
+   ],
+   "correcta": 3,
+   "explicacion": "Por medio de las ordenanzas del sacerdocio recibimos el poder de Dios en nuestra vida."
+  },
+  {
+   "modulo": "DYC-4",
+   "pregunta": "¿Qué pasaje dice: “Las bendiciones de la Palabra de Sabiduría”?",
+   "opciones": [
+    "Doctrina y Convenios 89:18–21",
+    "Doctrina y Convenios 13:1",
+    "Doctrina y Convenios 121:34–36",
+    "Doctrina y Convenios 82:10"
+   ],
+   "correcta": 0,
+   "explicacion": "Quienes guardan la Palabra de Sabiduría reciben salud, sabiduría, fuerza y protección."
+  },
+  {
+   "modulo": "DYC-4",
+   "pregunta": "¿Qué pasaje dice: “El Sacerdocio de Melquisedec […] tiene poder y autoridad […] para administrar en las cosas espirituales”?",
+   "opciones": [
+    "Doctrina y Convenios 13:1",
+    "Doctrina y Convenios 84:20–22",
+    "Doctrina y Convenios 107:8",
+    "Doctrina y Convenios 89:18–21"
+   ],
+   "correcta": 2,
+   "explicacion": "El Sacerdocio de Melquisedec tiene la autoridad para dirigir la Iglesia y efectuar las ordenanzas que nos llevan de regreso a Dios."
+  },
+  {
+   "modulo": "DYC-4",
+   "pregunta": "¿Qué pasaje dice: “Los derechos del sacerdocio […] no pueden ser gobernados ni manejados sino conforme a los principios de la rectitud”?",
+   "opciones": [
+    "Doctrina y Convenios 13:1",
+    "Doctrina y Convenios 82:10",
+    "Doctrina y Convenios 121:34–36",
+    "Doctrina y Convenios 89:18–21"
+   ],
+   "correcta": 2,
+   "explicacion": "El poder del sacerdocio solo funciona con rectitud: con amor, paciencia y bondad, nunca con orgullo ni a la fuerza."
   }
  ]
 }
