@@ -579,7 +579,7 @@ document.addEventListener("play", (ev) => {
 document.addEventListener("timeupdate", (ev) => {
   const v = ev.target;
   if (!(v instanceof HTMLVideoElement) || !v.dataset.fin) return;
-  if (v.currentTime >= +v.dataset.fin) { v.pause(); v.currentTime = +v.dataset.ini; }
+  if (v.currentTime >= +v.dataset.fin) { v.pause(); }
 }, true);
 
 /* ---------- Llevar el avance a otro computador ---------- */
@@ -846,7 +846,7 @@ document.addEventListener("timeupdate", (ev) => {
   if (v.poster) fin.style.backgroundImage = `linear-gradient(rgba(0,0,0,.7), rgba(0,0,0,.7)), url("${v.poster}")`;
   fin.innerHTML = `<div><b>✓ Terminó el fragmento</b><button type="button" class="boton-borde clip-otra">↻ Verlo de nuevo</button></div>`;
   fin.querySelector(".clip-otra").addEventListener("click", () => { fin.remove(); v.currentTime = +v.dataset.ini; v.play(); });
-  caja.appendChild(fin);
+  v.pause(); caja.appendChild(fin);
 }, true);
 document.addEventListener("play", (ev) => {
   const v = ev.target;
@@ -855,6 +855,44 @@ document.addEventListener("play", (ev) => {
 document.addEventListener("DOMContentLoaded", () => setTimeout(marcarClips, 400));
 setTimeout(marcarClips, 1500);
 document.addEventListener("click", () => setTimeout(marcarClips, 300));
+
+/* ---------- Reproductor solo del fragmento, con entrada y salida en negro (Agu, 11 dic) ---------- */
+function prepClip(v) {
+  if (!v || !v.dataset.fin || v.dataset.clipUI) return;
+  v.dataset.clipUI = "1";
+  const a = +v.dataset.ini, b = +v.dataset.fin, D = b - a;
+  v.controls = false;
+  const caja = clipCaja(v);
+  caja.classList.add("clip-propio");
+  const negro = document.createElement("div"); negro.className = "clip-negro";
+  const play = document.createElement("button"); play.type = "button"; play.className = "clip-play"; play.setAttribute("aria-label", "Reproducir"); play.textContent = "▶";
+  const barra = document.createElement("div"); barra.className = "clip-barra";
+  barra.innerHTML = `<button type="button" class="clip-bp" aria-label="Reproducir o pausar">▶</button><input type="range" class="clip-rango" min="0" max="${D}" step="0.1" value="0" aria-label="Avance del fragmento"><span class="clip-t">0:00 / ${clipFmt(D)}</span><button type="button" class="clip-pc" aria-label="Pantalla completa">⛶</button>`;
+  caja.append(negro, play, barra);
+  const bp = barra.querySelector(".clip-bp"), rango = barra.querySelector(".clip-rango"), tt = barra.querySelector(".clip-t");
+  const alternar = () => { if (v.paused) { if (v.currentTime < a - 1 || v.currentTime >= b - 0.3) v.currentTime = a; v.play(); } else v.pause(); };
+  play.addEventListener("click", alternar); bp.addEventListener("click", alternar); v.addEventListener("click", alternar);
+  barra.querySelector(".clip-pc").addEventListener("click", () => { if (document.fullscreenElement) document.exitFullscreen(); else if (caja.requestFullscreen) caja.requestFullscreen(); });
+  rango.addEventListener("input", () => { v.currentTime = a + +rango.value; });
+  const pintar = () => {
+    const t = Math.min(Math.max(v.currentTime - a, 0), D);
+    rango.value = t; tt.textContent = `${clipFmt(t)} / ${clipFmt(D)}`;
+    // Entra desde negro (primer segundo) y se va a negro (último segundo y medio); el sonido igual.
+    const op = Math.max(t < 1 ? 1 - t : 0, D - t < 1.5 ? 1 - (D - t) / 1.5 : 0);
+    negro.style.opacity = caja.querySelector(".clip-fin") ? 1 : (v.paused && t < 0.05 ? 0 : op);
+    v.volume = Math.max(0, Math.min(1, 1 - op));
+  };
+  let raf = 0;
+  const bucle = () => { pintar(); if (!v.paused) raf = requestAnimationFrame(bucle); };
+  v.addEventListener("play", () => { caja.classList.add("reproduciendo"); bp.textContent = "❚❚"; cancelAnimationFrame(raf); bucle(); });
+  v.addEventListener("pause", () => { caja.classList.remove("reproduciendo"); bp.textContent = "▶"; cancelAnimationFrame(raf); pintar(); });
+  v.addEventListener("loadedmetadata", () => { if (v.currentTime < a) v.currentTime = a; });
+  if (!v.paused) { caja.classList.add("reproduciendo"); bp.textContent = "❚❚"; bucle(); }
+}
+function prepClips() { document.querySelectorAll("video[data-fin]").forEach((v) => { if (v.dataset.fin) prepClip(v); }); }
+document.addEventListener("play", (ev) => { if (ev.target instanceof HTMLVideoElement) prepClip(ev.target); }, true);
+document.addEventListener("click", () => setTimeout(prepClips, 350));
+setTimeout(prepClips, 1600);
 
 /* ---------- Terminar la capacitación ---------- */
 function resumenAvance() {

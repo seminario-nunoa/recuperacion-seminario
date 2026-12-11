@@ -445,3 +445,12 @@ select, input { background-color: #fff; color: var(--texto); }
 .clip-fin b{display:block;font-size:1.2rem;margin-bottom:10px}
 .clip-fin .boton-borde{background:#fff;color:#222}
 @keyframes clipOsc{from{opacity:0}to{opacity:1}}
+.clip-propio{background:#000;border-radius:6px;overflow:hidden}
+.clip-propio video{cursor:pointer}
+.clip-negro{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .15s linear;z-index:1}
+.clip-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:26px;cursor:pointer;z-index:2}
+.clip-propio.reproduciendo .clip-play{display:none}
+.clip-barra{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:8px 12px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;z-index:2;font-size:13px}
+.clip-barra button{background:none;border:0;color:#fff;font-size:16px;cursor:pointer;padding:2px 4px}
+.clip-rango{flex:1;accent-color:#c8102e}
+.clip-propio:fullscreen video{height:100%}
