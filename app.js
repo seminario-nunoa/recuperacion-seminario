@@ -436,6 +436,7 @@ function obligatorias(root) { return $$("textarea[data-resp]", root).filter((t) 
 function bloqueHecho(b) {
   const sec = b.closest("[data-seccion]");
   if (!sec) return false;
+  if (sec.classList.contains("no-necesita")) return true;
   if (sec.classList.contains("diario-si")) return true;
   const tas = obligatorias(b);
   return tas.length ? tas.every((t) => t.value.trim()) : !!estado.secciones[sec.id];
@@ -460,7 +461,7 @@ function pintarAvance(celebrar) {
   // La barra de arriba muestra la semana que el alumno está viendo (Agu, 11 dic)
   const sem = $(".modulo.activo") || modulos()[0];
   const semClases = clasesDe(sem), semMeta = Math.round(pasajes(sem).length * CLASES_POR_PASAJE);
-  const tas = obligatorias(sem), secs = $$("[data-seccion]", sem);
+  const tas = obligatorias(sem).filter((t) => !t.closest(".no-necesita")), secs = $$("[data-seccion]", sem);
   const r = tas.filter((t) => t.value.trim() || t.closest(".diario-si")).length + secs.filter((s) => estado.secciones[s.id]).length;
   const pct = Math.round(100 * r / Math.max(1, tas.length + secs.length));
   const pctTotal = Math.min(100, Math.round(100 * pasajes(document).filter(pasajeHecho).length / Math.max(1, pasajes(document).length)));
@@ -518,8 +519,7 @@ function iniciarDias() {
     // intro → día 1; pasajes de a 2 por día; 2 pasajes por día (días 1–3); repaso, reunión y recursos → día 4
     let j = 0; const D = nd(m);
     ss.forEach((s) => {
-      if (s.classList.contains("no-necesita")) s.dataset.dia = 0;
-      else if (s.id.startsWith("dd-")) { s.dataset.dia = Math.min(Math.floor(j / 2) + 1, Math.max(1, D - 1)); j++; }
+      if (s.id.startsWith("dd-")) { s.dataset.dia = Math.min(Math.floor(j / 2) + 1, Math.max(1, D - 1)); j++; }
       else s.dataset.dia = s.id.endsWith("-intro") ? 1 : D;
     });
     [".repaso", "#finalizar"].forEach((q) => { const el = $(q, m); if (el) el.dataset.dia = D; });
@@ -700,10 +700,9 @@ function aplicarPlan() {
   const mios = new Set(pasajesDelPlan().map((s) => s.id));
   if (mios.size >= todos.length) return;
   const marcar = (s) => { if (!estado.secciones[s.id]) { estado.secciones[s.id] = true; estado.planMarcadas.push(s.id); } };
-  todos.forEach((s) => { if (!mios.has(s.id)) { s.classList.add("no-necesita"); marcar(s); } });
+  todos.forEach((s) => { if (!mios.has(s.id)) { s.classList.add("no-necesita"); marcar(s); const h = $("h2", s); if (h && !$(".ya-hecho", s)) h.insertAdjacentHTML("afterend", '<p class="ya-hecho">✓ Completado: este pasaje ya lo tienes según la planilla de tu barrio.</p>'); } });
   modulos().forEach((m) => {
     const k = $$("[data-seccion]", m).filter((s) => s.id.startsWith("dd-") && !s.classList.contains("no-necesita")).length;
-    m.dataset.ndias = Math.ceil(k / 2) + 1;
     if (!k) {
       m.classList.add("modulo--libre");
       $$("[data-seccion]", m).forEach(marcar);
