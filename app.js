@@ -511,7 +511,7 @@ window.addEventListener("hashchange", () => setTimeout(() => pintarAvance(false)
 }));
 
 /* ---------- Cada semana separada por día (Agu, 11 dic) ---------- */
-// Día 1 = introducción + pasajes 1 y 2 · Día 2 = pasajes 3 y 4 · Día 3 = pasajes 5 y 6 · Día 4 = repaso y proyecto
+// Introducción aparte (Agu, 11 dic) · Día 1 = pasajes 1 y 2 · Día 2 = pasajes 3 y 4 · Día 3 = pasajes 5 y 6 · Día 4 = repaso y proyecto
 const DIAS = 4;
 const nd = (m) => +m.dataset.ndias || DIAS;
 
@@ -522,27 +522,27 @@ function iniciarDias() {
     // intro → día 1; pasajes de a 2 por día; 2 pasajes por día (días 1–3); repaso, reunión y recursos → día 4
     let j = 0; const D = nd(m);
     ss.forEach((s) => {
-      if (s.classList.contains("no-necesita")) s.dataset.dia = 0;
+      if (s.classList.contains("no-necesita")) s.dataset.dia = -1;
       else if (s.id.startsWith("dd-")) { s.dataset.dia = Math.min(Math.floor(j / 2) + 1, Math.max(1, D - 1)); j++; }
-      else s.dataset.dia = s.id.endsWith("-intro") ? 1 : D;
+      else s.dataset.dia = s.id.endsWith("-intro") ? 0 : D;
     });
     [".repaso", "#finalizar"].forEach((q) => { const el = $(q, m); if (el) el.dataset.dia = D; });
     const tabs = document.createElement("div");
     tabs.className = "dias";
-    tabs.innerHTML = Array.from({ length: D }, (_, k) => `<button type="button" class="dias__btn" data-dia="${k + 1}">Día ${k + 1}<small></small></button>`).join("");
+    tabs.innerHTML = Array.from({ length: D + 1 }, (_, k) => `<button type="button" class="dias__btn${k ? "" : " dias__btn--intro"}" data-dia="${k}">${k ? "Día " + k : "Introducción"}<small></small></button>`).join("");
     $(".modulo__cabecera", m).after(tabs);
     const pie = document.createElement("div");
     pie.className = "dias__pie";
     $(".modulo__nav", m).before(pie);
     tabs.addEventListener("click", (ev) => { const b = ev.target.closest(".dias__btn"); if (b) { verDia(m, +b.dataset.dia); m.scrollIntoView({ behavior: "smooth" }); } });
     pie.addEventListener("click", (ev) => { const b = ev.target.closest("[data-ir-dia]"); if (b) { verDia(m, +b.dataset.irDia); m.scrollIntoView({ behavior: "smooth" }); } });
-    verDia(m, estado.dias[n] || primerDiaPendiente(m));
+    verDia(m, estado.dias[n] ?? primerDiaPendiente(m));
   });
   window.addEventListener("hashchange", diaSegunHash);
   diaSegunHash();
 }
 function diaHecho(m, d) { return $$(`[data-seccion][data-dia="${d}"]`, m).every((s) => estado.secciones[s.id]); }
-function primerDiaPendiente(m) { for (let d = 1; d <= nd(m); d++) if (!diaHecho(m, d)) return d; return 1; }
+function primerDiaPendiente(m) { for (let d = 0; d <= nd(m); d++) if (!diaHecho(m, d)) return d; return 0; }
 function pintarDias(m) {
   $$(".dias__btn", m).forEach((b) => {
     const k = +b.dataset.dia;
@@ -558,8 +558,8 @@ function verDia(m, d) {
   pintarDias(m);
   // La navegación entre semanas solo aparece el último día
   $(".modulo__nav", m).hidden = d !== nd(m);
-  $(".dias__pie", m).innerHTML = (d > 1 ? `<button type="button" class="boton-borde" data-ir-dia="${d - 1}">← Día ${d - 1}</button>` : "<span></span>") +
-    (d < nd(m) ? `<button type="button" class="boton-rojo" data-ir-dia="${d + 1}">Siguiente: Día ${d + 1} →</button>` : "<span></span>");
+  $(".dias__pie", m).innerHTML = (d > 0 ? `<button type="button" class="boton-borde" data-ir-dia="${d - 1}">← ${d === 1 ? "Introducción" : "Día " + (d - 1)}</button>` : "<span></span>") +
+    (d < nd(m) ? `<button type="button" class="boton-rojo" data-ir-dia="${d + 1}">${d === 0 ? "Empezar el Día 1" : "Siguiente: Día " + (d + 1)} →</button>` : "<span></span>");
 }
 function diaSegunHash() {
   const id = decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id);
@@ -606,7 +606,7 @@ function iniciarTraspaso() {
     if (!f) return;
     try {
       const d = JSON.parse(await f.text());
-      if (s.classList.contains("no-necesita")) s.dataset.dia = 0;
+      if (s.classList.contains("no-necesita")) s.dataset.dia = -1;
       else if (d.clave !== CLAVE || !d.estado) throw new Error("otro libro");
       localStorage.setItem(CLAVE, JSON.stringify(d.estado));
       location.reload();
