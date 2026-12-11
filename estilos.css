@@ -363,3 +363,24 @@ select, input { background-color: #fff; color: var(--texto); }
 .profeta__txt { display: flex; flex-direction: column; gap: 3px; font-size: 15px; }
 .profeta__txt small { color: var(--gris-medio); font-size: 12px; }
 @media (max-width: 520px) { .profeta { flex-direction: column; align-items: stretch; } .profeta__img { flex-basis: auto; } }
+
+/* Contenido del manual del alumno, con su mismo diseño */
+.m-aviso { color: var(--gris-medio); font-size: 14px; }
+.m-leccion { border-left: 4px solid var(--poster, #157493); padding: 4px 0 4px 18px; margin: 18px 0 26px; }
+.m-fuente { font-size: 13px; color: var(--gris-medio); text-transform: uppercase; letter-spacing: .03em; margin: 0 0 6px; }
+.m-fuente a { color: var(--poster, #157493); text-transform: none; letter-spacing: 0; font-weight: 600; }
+.m-leccion h4 { font-size: 20px; margin: 22px 0 8px; color: var(--negro); }
+.m-leccion blockquote { margin: 16px 0; padding: 14px 16px; background: #f4f6f8; border-radius: 8px; overflow: hidden; font-style: normal; }
+.m-leccion blockquote .m-head { float: left; width: 84px; height: auto; border-radius: 6px; margin: 2px 14px 6px 0; }
+.m-leccion blockquote p { margin: 0 0 8px; }
+.m-tip { background: #eef6f9; border-radius: 8px; padding: 10px 14px; margin: 14px 0; }
+.m-tip p { margin: 4px 0; }
+.m-fig { margin: 14px 0; }
+.m-img { max-width: 100%; height: auto; border-radius: 6px; display: block; margin: 10px auto; }
+.m-vid { margin: 14px 0; }
+.m-vid video { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 6px; display: block; }
+.m-vid figcaption { font-size: 13px; color: var(--gris-medio); margin-top: 4px; }
+.m-preg { padding-left: 20px; }
+.m-preg li p { margin: 0; font-weight: 600; }
+.m-leccion table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 14px; }
+.m-leccion td, .m-leccion th { border: 1px solid #d5d9dd; padding: 6px 8px; vertical-align: top; }
