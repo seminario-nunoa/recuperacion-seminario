@@ -207,15 +207,31 @@ function iniciarRegistro() {
   const selB = $("#reg-barrio"), otro = $("#reg-barrio-otro");
   const verOtro = (si) => { $("#reg-barrio-otro-campo").hidden = !si; otro.required = si; if (!si) otro.value = ""; };
   selB.addEventListener("change", () => verOtro(selB.value === "__otro"));
-  $("#reg-form").addEventListener("submit", (ev) => {
+  $("#reg-form").addEventListener("submit", async (ev) => {
     ev.preventDefault();
-    const f = ev.target;
-    estado.consejero = { nombre: f.nombre.value.trim(), barrio: selB.value === "__otro" ? otro.value.trim() : selB.value };
+    const f = ev.target, msg = $("#reg-mensaje"), boton = $("button[type=submit]", f);
+    const datos = { nombre: f.nombre.value.trim(), barrio: selB.value === "__otro" ? otro.value.trim() : selB.value, clave: f.clave.value.trim() };
+    msg.textContent = "";
+    if (CONFIG.ENDPOINT) {
+      boton.disabled = true; msg.textContent = "Revisando…";
+      try {
+        const r = await llamarNube({ accion: "cargar", libro: CONFIG.CAPACITACION, ...datos });
+        if (!r.ok && r.error === "clave") { msg.textContent = "Ese nombre ya está registrado en este barrio con otra clave. Escribe tu clave de siempre, o pídele ayuda a tu maestra."; boton.disabled = false; return; }
+        if (r.ok && r.existe && r.estado) {
+          localStorage.setItem(CLAVE, JSON.stringify({ ...r.estado, consejero: datos }));
+          location.reload();
+          return;
+        }
+      } catch (e) { /* sin internet: sigue solo en este aparato */ }
+      boton.disabled = false; msg.textContent = "";
+    }
+    estado.consejero = datos;
     guardar(); pintar(); pintarSegunSesion();
+    if (typeof subirNube === "function") subirNube();
   });
   $("#reg-cambiar").addEventListener("click", () => {
     const c = estado.consejero, f = $("#reg-form");
-    f.nombre.value = c.nombre; selB.value = c.barrio;
+    f.nombre.value = c.nombre; f.clave.value = c.clave || ""; selB.value = c.barrio;
     if (selB.value !== c.barrio) { selB.value = "__otro"; verOtro(true); otro.value = c.barrio; } else verOtro(false);
     delete estado.consejero; guardar(); pintar();
   });
@@ -557,6 +573,64 @@ function iniciarTraspaso() {
   });
 }
 
+/* ---------- Guardar en la planilla de Google (Agu, 11 dic) ---------- */
+// Cada cambio se manda a la planilla a los pocos segundos. Con nombre, barrio y clave
+// el alumno puede seguir desde otro computador o celular.
+let _nubeTimer = null;
+function respuestasPlanas() {
+  const out = [];
+  $$("[data-seccion]").forEach((sec) => {
+    const m = sec.closest(".modulo"), pasaje = ($("h2", sec)?.textContent || sec.id).trim();
+    const diario = !!(estado.diario || {})[sec.id];
+    let alguna = false;
+    $$("textarea[data-resp]", sec).forEach((ta) => {
+      const r = ((estado.desarrollo || {})[ta.dataset.resp] || "").trim();
+      if (!r) return;
+      alguna = true;
+      out.push({ id: ta.dataset.resp, semana: m?.dataset.modulo || "", dia: sec.dataset.dia || "", pasaje, pregunta: ta.dataset.pregunta || "", respuesta: r });
+    });
+    if (diario && !alguna) out.push({ id: sec.id + "-diario", semana: m?.dataset.modulo || "", dia: sec.dataset.dia || "", pasaje, pregunta: "(todo el pasaje)", respuesta: "Lo hizo en su diario: debe mandar la foto a su maestra." });
+  });
+  return out;
+}
+async function llamarNube(cuerpo) {
+  const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cuerpo) });
+  return r.json();
+}
+function subirNube() {
+  const c = estado.consejero;
+  if (!CONFIG.ENDPOINT || !c || !c.clave) return;
+  const lecciones = $$(".m-leccion");
+  const cuerpo = {
+    accion: "guardar", libro: CONFIG.CAPACITACION, nombre: c.nombre, barrio: c.barrio, clave: c.clave, estado,
+    clases: lecciones.filter((b) => b.classList.contains("m-hecho")).length, total: lecciones.length,
+    diario: Object.values(estado.diario || {}).filter(Boolean).length, terminado: !!estado.finalizado,
+    respuestas: respuestasPlanas()
+  };
+  llamarNube(cuerpo).then((r) => pintarNube(r && r.ok ? "ok" : "error")).catch(() => pintarNube("error"));
+  pintarNube("enviando");
+}
+function programarNube() {
+  clearTimeout(_nubeTimer);
+  _nubeTimer = setTimeout(subirNube, 3000);
+}
+function pintarNube(s) {
+  const el = $("#nube-estado");
+  if (!el) return;
+  el.textContent = { enviando: "Guardando…", ok: "✓ Guardado en línea", error: "Sin conexión: se guardará cuando vuelva internet" }[s] || "";
+  el.className = "nube nube--" + s;
+}
+function iniciarNube() {
+  if (!CONFIG.ENDPOINT) return;
+  const av = $("#avance");
+  if (av && !$("#nube-estado")) { const s = document.createElement("span"); s.id = "nube-estado"; s.className = "nube"; av.appendChild(s); }
+  document.addEventListener("input", programarNube);
+  document.addEventListener("change", programarNube);
+  window.addEventListener("online", programarNube);
+  document.addEventListener("click", (ev) => { if (ev.target.closest("#final-enviar")) setTimeout(subirNube, 600); });
+  if (estado.consejero?.clave) programarNube();
+}
+
 /* ---------- Terminar la capacitación ---------- */
 function resumenAvance() {
   return modulos().map((m) => {
@@ -625,5 +699,6 @@ function iniciarFinal() {
   pintarSegunSesion();
   pintarAvance(false);
   iniciarDias();
-  iniciarTraspaso();
+  iniciarNube();
+
 })();

@@ -410,3 +410,6 @@ select, input { background-color: #fff; color: var(--texto); }
 .traspaso{display:flex;flex-direction:column;gap:.35rem;margin:1rem 0;padding:.9rem 1rem;border:1px dashed #9bb;border-radius:10px;background:#f7fafb;font-size:.95rem}
 .traspaso__botones{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.3rem}
 .traspaso__botones label,.traspaso__botones button{cursor:pointer;font:inherit}
+.nube{display:block;font-size:.75rem;margin-top:2px;color:#5b6b73}
+.nube--ok{color:#2e7d4f}.nube--error{color:#b23b3b}
+.reg-mensaje{margin:.5rem 0 0;color:#b23b3b;font-weight:600}

@@ -33,16 +33,18 @@
     <!-- Registro -->
     <section class="registro" id="registro">
       <h2>Antes de empezar</h2>
-      <p>Completa tus datos. Tu avance se guarda en este celular o computador, así que <b>termina el curso en el mismo dispositivo</b>. Tu maestra lo recibe cuando presionas <b>Finalizar y enviar</b>.</p>
+      <p>Completa tus datos. Tu avance se guarda solo y tu maestra lo va viendo. Si quieres seguir en otro computador o celular, entra con el <b>mismo nombre, barrio y clave</b>.</p>
       <form id="reg-form">
         <div class="campos">
           <label>Nombre y apellido<input name="nombre" required autocomplete="name"></label>
           <label>Barrio<select name="barrio" id="reg-barrio" required>
             <option value="">Elige tu barrio</option><option>Grecia</option><option>Los Plátanos</option><option>Macul 2</option><option>Ñuñoa 1</option><option>Ñuñoa 2</option><option value="__otro">Otro barrio</option>
           </select></label>
+          <label>Clave de 4 números (invéntala y no la olvides)<input name="clave" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></label>
           <label class="campo-ancho" id="reg-barrio-otro-campo" hidden>Escribe el nombre de tu barrio<input name="barrioOtro" id="reg-barrio-otro"></label>
         </div>
         <button class="boton-rojo" type="submit">Comenzar</button>
+        <p id="reg-mensaje" class="reg-mensaje" aria-live="polite"></p>
       </form>
       <p class="registro__saludo">Registrado como <b id="reg-nombre-saludo"></b>. <button type="button" id="reg-cambiar">Cambiar datos</button></p>
     </section>
@@ -1443,6 +1445,7 @@
           <section class="m-sec">
 <h4>Cuenta tus bendiciones</h4>
 <p>Canta o lee las palabras de “<a href="https://www.churchofjesuschrist.org/study/manual/hymns/count-your-blessings?lang=spa" target="_blank" rel="noopener">Cuenta tus bendiciones</a>” (<cite>Himnos</cite>, nro. 157), o mira el video siguiente. Piensa en esas palabras y en la relación que tienen con tu vida.</p>
+<p class="m-vlink"><a href="https://www.churchofjesuschrist.org/study/manual/hymns/count-your-blessings?lang=spa" target="_blank" rel="noopener">Abrir el himno “Cuenta tus bendiciones” en español</a></p>
 <p>Dedica de uno a dos minutos a elaborar una lista, en tu diario de estudio, de las bendiciones que Dios te ha dado.</p>
 <ul class="m-preg desarrollo">
 <li>
