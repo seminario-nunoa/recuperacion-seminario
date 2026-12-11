@@ -752,13 +752,31 @@ function pintarPlan() {
   const sig = primerPendienteDelPlan();
   let ir = $("#ir-plan");
   if (!ir) { ir = document.createElement("p"); ir.id = "ir-plan"; ir.className = "ir-plan"; $("#indice-modulos").after(ir); }
-  ir.innerHTML = sig ? `<a class="boton-rojo" href="#${sig.id}">Ir a lo que me toca ahora →</a>` : `<b>¡Terminaste! 🎉</b> Avísale a tu maestra.`;
+  ir.innerHTML = sig ? `<a class="boton-rojo" href="#${sig.id}" id="ir-plan-btn">Ir a lo que me toca ahora →</a>` : `<b>¡Terminaste! 🎉</b> Avísale a tu maestra.`;
+  const btn = $("#ir-plan-btn");
+  if (btn) btn.addEventListener("click", (ev) => { ev.preventDefault(); irALoQueToca(); });
+}
+// Agu (11 dic): si aún no hace nada en el día que le toca, parte por la introducción de la semana
+// (o por el inicio de ese día); solo se salta la introducción si ya avanzó algo en ese día.
+function irALoQueToca() {
+  const sig = primerPendienteDelPlan(); if (!sig) return;
+  const m = sig.closest(".modulo"), d = +sig.dataset.dia || 1;
+  const intro = m && $$("[data-seccion]", m).find((s) => s.id.endsWith("-intro"));
+  const delDia = m ? pasajesDelPlan().filter((s) => s.closest(".modulo") === m && +s.dataset.dia === d) : [];
+  const avanzo = delDia.some((s) => $$(".m-leccion", s).some(bloqueHecho) || $$("textarea", s).some((t) => t.value.trim()));
+  let dest = sig;
+  if (!avanzo) {
+    if (intro && !estado.secciones[intro.id]) dest = intro;
+    else if (m) { location.hash = m.id; if (typeof verDia === "function") verDia(m, d); setTimeout(() => m.scrollIntoView({ behavior: "smooth" }), 50); return; }
+  }
+  location.hash = dest.id; setTimeout(() => dest.scrollIntoView({ behavior: "smooth" }), 50);
 }
 function iniciarPlan() {
   pintarPlan();
   if (estado.irAlPlan) {
+    // Agu (11 dic): al escribir el nombre no se salta a ningún lado; solo si no debe nada, a los recursos
     delete estado.irAlPlan; guardar();
-    const s = primerPendienteDelPlan() || (document.body.classList.contains("plan-cero") && $("#recursos"));
+    const s = document.body.classList.contains("plan-cero") && $("#recursos");
     if (s) setTimeout(() => { location.hash = s.id; s.scrollIntoView({ behavior: "smooth" }); }, 300);
   }
   // Revisar si la planilla cambió (por ejemplo, la maestra marcó más clases)
