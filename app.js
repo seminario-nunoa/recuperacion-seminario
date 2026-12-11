@@ -639,13 +639,14 @@ function iniciarTraspaso() {
 
 /* ---------- Módulo de evaluación: se llama "Evaluación", no "Semana 5" (Agu, 11 dic) ---------- */
 function etiquetarEval() {
-  const m = $(".modulo--eval"); if (!m) return;
-  const n = m.dataset.modulo;
-  const b = $(`.modbtn[data-modulo="${n}"] .modbtn__n`); if (b) b.textContent = "Al final";
-  const ss = $$("[data-seccion]", m), h = ss.filter((s) => estado.secciones[s.id]).length;
-  const p = $(`.modbtn[data-modulo="${n}"] .modbtn__p`); if (p) p.textContent = h === ss.length ? "✓ Respondida" : `${h} de ${ss.length} partes`;
-  const c = $(".modulo__clases", m); if (c) c.remove();
-  $$(`a[href="#modulo-${n}"]`).forEach((a) => { if (!a.classList.contains("modbtn")) a.innerHTML = a.innerHTML.replace(`Semana ${n}`, "Evaluación"); });
+  $$(".modulo--eval").forEach((m) => {
+    const n = m.dataset.modulo, k = m.dataset.eval || "1";
+    const b = $(`.modbtn[data-modulo="${n}"] .modbtn__n`); if (b) b.textContent = "Evaluación " + k;
+    const ss = $$("[data-seccion]", m), h = ss.filter((s) => estado.secciones[s.id]).length;
+    const p = $(`.modbtn[data-modulo="${n}"] .modbtn__p`); if (p) p.textContent = h === ss.length ? "✓ Respondida" : "Pendiente";
+    const c = $(".modulo__clases", m); if (c) c.remove();
+    $$(`a[href="#modulo-${n}"]`).forEach((a) => { if (!a.classList.contains("modbtn")) a.innerHTML = a.innerHTML.replace(`Semana ${n}`, "Evaluación " + k); });
+  });
 }
 document.addEventListener("DOMContentLoaded", () => { [200, 1200, 3000].forEach((t) => setTimeout(etiquetarEval, t)); });
 document.addEventListener("change", () => setTimeout(etiquetarEval, 120));
