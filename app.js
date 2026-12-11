@@ -519,7 +519,8 @@ function iniciarDias() {
     // intro → día 1; pasajes de a 2 por día; 2 pasajes por día (días 1–3); repaso, reunión y recursos → día 4
     let j = 0; const D = nd(m);
     ss.forEach((s) => {
-      if (s.id.startsWith("dd-")) { s.dataset.dia = Math.min(Math.floor(j / 2) + 1, Math.max(1, D - 1)); j++; }
+      if (s.classList.contains("no-necesita")) s.dataset.dia = 0;
+      else if (s.id.startsWith("dd-")) { s.dataset.dia = Math.min(Math.floor(j / 2) + 1, Math.max(1, D - 1)); j++; }
       else s.dataset.dia = s.id.endsWith("-intro") ? 1 : D;
     });
     [".repaso", "#finalizar"].forEach((q) => { const el = $(q, m); if (el) el.dataset.dia = D; });
@@ -602,7 +603,8 @@ function iniciarTraspaso() {
     if (!f) return;
     try {
       const d = JSON.parse(await f.text());
-      if (d.clave !== CLAVE || !d.estado) throw new Error("otro libro");
+      if (s.classList.contains("no-necesita")) s.dataset.dia = 0;
+      else if (d.clave !== CLAVE || !d.estado) throw new Error("otro libro");
       localStorage.setItem(CLAVE, JSON.stringify(d.estado));
       location.reload();
     } catch (e) { alert("Ese archivo no es un avance de este libro."); }
@@ -700,9 +702,10 @@ function aplicarPlan() {
   const mios = new Set(pasajesDelPlan().map((s) => s.id));
   if (mios.size >= todos.length) return;
   const marcar = (s) => { if (!estado.secciones[s.id]) { estado.secciones[s.id] = true; estado.planMarcadas.push(s.id); } };
-  todos.forEach((s) => { if (!mios.has(s.id)) { s.classList.add("no-necesita"); marcar(s); const h = $("h2", s); if (h && !$(".ya-hecho", s)) h.insertAdjacentHTML("afterend", '<p class="ya-hecho">✓ Completado: este pasaje ya lo tienes según la planilla de tu barrio.</p>'); } });
+  todos.forEach((s) => { if (!mios.has(s.id)) { s.classList.add("no-necesita"); marcar(s); } });
   modulos().forEach((m) => {
     const k = $$("[data-seccion]", m).filter((s) => s.id.startsWith("dd-") && !s.classList.contains("no-necesita")).length;
+    m.dataset.ndias = Math.ceil(k / 2) + 1;
     if (!k) {
       m.classList.add("modulo--libre");
       $$("[data-seccion]", m).forEach(marcar);
