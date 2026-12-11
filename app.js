@@ -224,6 +224,7 @@ function iniciarRegistro() {
       } catch (e) { /* sin internet: sigue solo en este aparato */ }
       boton.disabled = false; msg.textContent = "";
     }
+    Object.keys(estado).forEach((k) => delete estado[k]); // nombre nuevo: empieza de cero en este aparato
     estado.consejero = datos; estado.plan = window._planNuevo || null;
     if (window._planNuevo && window._planNuevo.encontrado) { estado.plan = window._planNuevo; estado.irAlPlan = true; guardar(); if (typeof subirNube === "function") subirNube(); setTimeout(() => location.reload(), 600); return; }
     guardar(); pintar(); pintarSegunSesion();
@@ -739,17 +740,20 @@ function pintarPlan() {
     return;
   }
   const porSemana = {};
-  mios.forEach((s) => { const m = s.closest(".modulo"); (porSemana[m.dataset.modulo] ||= []).push(s); });
+  mios.forEach((s) => { const m = s.closest(".modulo"); const d = s.dataset.dia; ((porSemana[m.dataset.modulo] ||= {})[d] ||= []).push(s); });
   const sig = primerPendienteDelPlan();
-  const lista = Object.entries(porSemana).map(([n, ss]) => {
-    const items = ss.map((s) => {
-      const ok = $$(".m-leccion", s).every(bloqueHecho);
-      return `<li class="${ok ? "ok" : ""}"><a href="#${s.id}">Día ${s.dataset.dia}: ${esc(($("h2", s)?.textContent || s.id).trim())}</a>${ok ? " ✓" : ""}</li>`;
+  const hecho = (s) => $$(".m-leccion", s).every(bloqueHecho);
+  const listos = mios.filter(hecho).length;
+  const lista = Object.entries(porSemana).map(([n, dias]) => {
+    const items = Object.entries(dias).map(([d, ss]) => {
+      const ok = ss.every(hecho);
+      const nombres = ss.map((s) => `<a href="#${s.id}">${esc(($("h2", s)?.textContent || s.id).trim())}</a>`).join(", ");
+      return `<li class="${ok ? "ok" : ""}">Día ${d}: ${nombres}${ok ? " ✓" : ""}</li>`;
     }).join("");
     return `<li><b>Semana ${n}</b><ul>${items}</ul></li>`;
   }).join("");
   caja.innerHTML = `<h2>Tu plan personal</h2>
-    <p>Te tocan <b>${mios.length} pasajes</b>. Lo demás ya está listo.</p>
+    <p>Llevas <b>${listos} de ${mios.length} pasajes</b>.</p>
     <ul class="plan-lista">${lista}</ul>
     ${sig ? `<p><a class="boton-rojo" href="#${sig.id}">Ir a lo que me toca ahora →</a></p>` : `<p><b>¡Terminaste tu plan! 🎉</b> Avísale a tu maestra.</p>`}`;
 }
