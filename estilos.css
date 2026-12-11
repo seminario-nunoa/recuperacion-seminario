@@ -468,5 +468,5 @@ select, input { background-color: #fff; color: var(--texto); }
 .dias__aviso{margin:.5rem 0;padding:.6rem .8rem;background:#fff6e0;border-left:4px solid #e0a800;border-radius:6px;font-size:.95rem}
 .dias__pie button:disabled{opacity:.45;cursor:not-allowed}
 .eval-intro{margin:1rem 0}
-/* (Agu, 11 dic) portada más alta: la foto se ve completa */
-.foto-portada img { height: auto; aspect-ratio: 16 / 9; max-height: 92vh; }
+/* (Agu, 11 dic) portada más alta y de la misma altura en los 3 libros */
+.foto-portada img { height: clamp(300px, 68vh, 760px); aspect-ratio: auto; max-height: none; }
