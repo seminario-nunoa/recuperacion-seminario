@@ -432,7 +432,7 @@ function marcarOpcionales() {
     });
   });
 }
-function obligatorias(root) { return $$("textarea[data-resp]", root).filter((t) => !t.dataset.opcional); }
+function obligatorias(root) { return $$("textarea[data-resp]", root).filter((t) => !t.dataset.opcional && !t.closest(".no-necesita")); }
 function bloqueHecho(b) {
   const sec = b.closest("[data-seccion]");
   if (!sec) return false;
@@ -460,7 +460,7 @@ function pintarAvance(celebrar) {
   // La barra de arriba muestra la semana que el alumno está viendo (Agu, 11 dic)
   const sem = $(".modulo.activo") || modulos()[0];
   const semClases = clasesDe(sem), semMeta = Math.round(pasajes(sem).length * CLASES_POR_PASAJE);
-  const tas = obligatorias(sem), secs = $$("[data-seccion]", sem);
+  const tas = obligatorias(sem), secs = $$("[data-seccion]", sem).filter((s) => !s.classList.contains("no-necesita"));
   const r = tas.filter((t) => t.value.trim() || t.closest(".diario-si")).length + secs.filter((s) => estado.secciones[s.id]).length;
   const pct = Math.round(100 * r / Math.max(1, tas.length + secs.length));
   const pctTotal = Math.min(100, Math.round(100 * pasajes(document).filter(pasajeHecho).length / Math.max(1, pasajes(document).length)));
@@ -675,43 +675,66 @@ const numBloque = (b) => parseInt(b, 10) || 0;
 // Elige los pasajes de los temas de las clases que le faltan (Agu, 11 dic):
 // primero los que tienen más clases faltantes en su bloque; si un semestre no trae el detalle
 // (guía sin links), los pasajes de bloques posteriores a los conocidos cuentan como faltantes.
+// Orden de los libros (Agu, 11 dic): 1 Nefi → Moroni
+const ORDEN_LIBRO = ["dd-1-nefi-3-7", "dd-2-nefi-2-25", "dd-2-nefi-2-27", "dd-2-nefi-26-33", "dd-2-nefi-28-30", "dd-2-nefi-32-3", "dd-2-nefi-32-8-9",
+  "dd-mosiah-2-17", "dd-mosiah-2-41", "dd-mosiah-3-19", "dd-mosiah-4-9", "dd-mosiah-18-8-10", "dd-alma-7-11-13", "dd-alma-34-9-10", "dd-alma-39-9",
+  "dd-alma-41-10", "dd-helaman-5-12", "dd-3-nefi-11-10-11", "dd-3-nefi-12-48", "dd-3-nefi-27-20", "dd-eter-12-6", "dd-eter-12-27",
+  "dd-moroni-7-45-48", "dd-moroni-10-4-5"];
+const enOrden = (l) => l.slice().sort((x, y) => ORDEN_LIBRO.indexOf(x.id) - ORDEN_LIBRO.indexOf(y.id));
 function pasajesDelPlan() {
   const p = estado.plan, todos = pasajesTodos();
-  if (!p || !p.encontrado) return todos;
+  if (!p || !p.encontrado) return enOrden(todos);
   const n = Math.ceil(Math.min(p.debe, META_CLASES) / CLASES_POR_PASAJE - 1e-9);
   if (n <= 0) return [];
-  if (n >= todos.length) return todos;
+  if (n >= todos.length) return enOrden(todos);
   const f = p.faltan || {}, conocidos = Object.keys(f).filter((k) => k[0] !== "_").map(numBloque);
   const maxConocido = conocidos.length ? Math.max(...conocidos) : 0;
   const puntaje = (s) => bloquesDe(s).reduce((t, b) => t + (f[b] || 0) + (f._sinDetalle && numBloque(b) > maxConocido ? 5 : 0), 0);
   const elegidos = new Set(todos.map((s, i) => ({ s, i, v: puntaje(s) })).sort((a, b) => b.v - a.v || a.i - b.i).slice(0, n).map((x) => x.s));
-  return todos.filter((s) => elegidos.has(s));
+  return enOrden(todos.filter((s) => elegidos.has(s)));
 }
+// Arma las semanas con SOLO lo que debe, en el orden del libro: 6 pasajes por semana, 2 por día, y el último día el repaso
 function aplicarPlan() {
   const p = estado.plan, todos = pasajesTodos();
-  // Deshacer marcas de un plan anterior
   (estado.planMarcadas || []).forEach((id) => { delete estado.secciones[id]; });
   estado.planMarcadas = [];
   if (!p || !p.encontrado) return;
-  const mios = new Set(pasajesDelPlan().map((s) => s.id));
-  if (mios.size >= todos.length) return;
+  const mios = pasajesDelPlan(), set = new Set(mios.map((s) => s.id));
   const marcar = (s) => { if (!estado.secciones[s.id]) { estado.secciones[s.id] = true; estado.planMarcadas.push(s.id); } };
-  todos.forEach((s) => { if (!mios.has(s.id)) { s.classList.add("no-necesita"); marcar(s); } });
-  modulos().forEach((m) => {
-    const k = $$("[data-seccion]", m).filter((s) => s.id.startsWith("dd-") && !s.classList.contains("no-necesita")).length;
+  todos.forEach((s) => { if (!set.has(s.id)) { s.classList.add("no-necesita"); marcar(s); } });
+  const ref = (s) => ($("h2", s)?.textContent || "").trim();
+  modulos().forEach((m, w) => {
+    const grupo = mios.slice(w * 6, w * 6 + 6), rep = $(`#semana-${m.dataset.modulo}-repaso`);
+    grupo.forEach((s) => rep.before(s));
+    const intro = $(`#semana-${m.dataset.modulo}-intro`);
+    if (intro) { intro.classList.add("no-necesita"); marcar(intro); }
+    const k = grupo.length;
     m.dataset.ndias = Math.ceil(k / 2) + 1;
-    if (!k) {
-      m.classList.add("modulo--libre");
-      $$("[data-seccion]", m).forEach(marcar);
-      const aviso = document.createElement("p");
-      aviso.className = "plan-libre";
-      aviso.textContent = "✓ Esta semana no la necesitas: según la planilla de tu barrio ya está cubierta.";
-      $(".modulo__cabecera", m).after(aviso);
+    if (!k) { m.classList.add("modulo--libre"); $$("[data-seccion]", m).forEach(marcar); return; }
+    const h2 = $(".modulo__cabecera h2", m);
+    if (h2) h2.textContent = k === 1 ? ref(grupo[0]) : `${ref(grupo[0])} a ${ref(grupo[k - 1])}`;
+    // Repaso solo de sus pasajes: se quita el repaso del manual (era de otros pasajes) y se rehace la lista de frases
+    const hs = $$("h3", rep);
+    const memo = hs.find((h) => /Memoriza/.test(h.textContent));
+    if (memo) {
+      let el = hs[0];
+      while (el && el !== memo) { const sig = el.nextElementSibling; el.classList.add("no-necesita"); el = sig; }
+      memo.textContent = k === 1 ? "Memoriza la frase clave" : `Memoriza las ${k} frases clave`;
+      const ul = memo.nextElementSibling;
+      if (ul && ul.tagName === "UL") ul.innerHTML = grupo.map((s) => `<li><b>${esc(ref(s))}:</b> ${esc(($("blockquote", s)?.textContent || "").replace(/\s*\([^)]*\)\.?\s*$/, ""))}</li>`).join("");
+      const act = ul && ul.nextElementSibling;
+      if (act && /recita/.test(act.textContent)) act.innerHTML = `<b>ACTIVIDAD:</b> recita ${k === 1 ? "la frase clave" : `las ${k} frases clave`} con su referencia a tu maestra, a tu familia o a un amigo.`;
+      const proy = hs.find((h) => /Proyecto/.test(h.textContent));
+      const pp = proy && proy.nextElementSibling;
+      if (pp) pp.textContent = "Elige uno de los pasajes de esta semana y llévalo a la práctica durante unos días (por ejemplo, un servicio, una meta o compartirlo con tu familia). Cuéntale a tu maestra qué hiciste y qué aprendiste.";
     }
+    const quiz = $(".repaso[data-modulo-repaso]", m);
+    if (quiz) quiz.classList.add("no-necesita");
   });
   document.body.classList.add("con-plan");
-  if (!mios.size) document.body.classList.add("plan-cero");
+  if (!mios.length) document.body.classList.add("plan-cero");
   guardar();
+  setTimeout(actualizarProgreso, 0);
 }
 function primerPendienteDelPlan() { return pasajesDelPlan().find((s) => !$$(".m-leccion", s).every(bloqueHecho)); }
 function pintarPlan() {
@@ -727,25 +750,25 @@ function pintarPlan() {
     caja.innerHTML = `<h2>🎉 ¡No debes clases ${libro}!</h2><p>Abajo tienes recursos adicionales, por si quieres repasar.</p>`;
     return;
   }
-  const mios = pasajesDelPlan(), todos = pasajesTodos();
-  if (mios.length >= todos.length) {
-    caja.innerHTML = `<h2>Tu plan</h2><p>Te tocan los <b>${todos.length} pasajes</b>, en 4 semanas.</p>`;
-    return;
-  }
-  const porSemana = {};
-  mios.forEach((s) => { const m = s.closest(".modulo"); (porSemana[m.dataset.modulo] ||= []).push(s); });
-  const sig = primerPendienteDelPlan();
-  const lista = Object.entries(porSemana).map(([n, ss]) => {
-    const items = ss.map((s) => {
-      const ok = $$(".m-leccion", s).every(bloqueHecho);
-      return `<li class="${ok ? "ok" : ""}"><a href="#${s.id}">Día ${s.dataset.dia}: ${esc(($("h2", s)?.textContent || s.id).trim())}</a>${ok ? " ✓" : ""}</li>`;
-    }).join("");
-    return `<li><b>Semana ${n}</b><ul>${items}</ul></li>`;
-  }).join("");
-  caja.innerHTML = `<h2>Tu plan personal</h2>
-    <p>Te tocan <b>${mios.length} pasajes</b>. Lo demás ya está listo.</p>
-    <ul class="plan-lista">${lista}</ul>
-    ${sig ? `<p><a class="boton-rojo" href="#${sig.id}">Ir a lo que me toca ahora →</a></p>` : `<p><b>¡Terminaste tu plan! 🎉</b> Avísale a tu maestra.</p>`}`;
+  caja.hidden = true;
+  // Los títulos del índice siguen el nuevo orden
+  modulos().forEach((m) => { const t = $(`.modbtn[data-modulo="${m.dataset.modulo}"] .modbtn__t`); if (t) t.textContent = $(".modulo__cabecera h2", m).textContent; });
+}
+// El conteo de secciones solo mira lo que el joven tiene que hacer
+function actualizarProgreso() {
+  const vale = (s) => !s.classList.contains("no-necesita") && !s.closest(".modulo--libre");
+  const secciones = $$("[data-seccion]").filter(vale);
+  $$("[data-seccion]").forEach((s) => { const i = $(".completar:not(.casilla) input", s); if (i) i.checked = !!estado.secciones[s.id]; });
+  if (!secciones.length) return;
+  const n = secciones.filter((s) => estado.secciones[s.id]).length;
+  modulos().forEach((m) => {
+    const ss = $$("[data-seccion]", m).filter(vale), h = ss.filter((s) => estado.secciones[s.id]).length;
+    const b = $(`.modbtn[data-modulo="${m.dataset.modulo}"]`);
+    if (b && ss.length) { $(".modbtn__p", b).textContent = h === ss.length ? "✓ Completado" : `${h} de ${ss.length}`; b.classList.toggle("hecho", h === ss.length); }
+  });
+  const t = $("#progreso-texto"), br = $("#progreso-barra");
+  if (t) t.textContent = `${n} de ${secciones.length} partes`;
+  if (br) br.style.width = (100 * n / secciones.length) + "%";
 }
 function iniciarPlan() {
   pintarPlan();
