@@ -713,10 +713,11 @@ function aplicarPlan() {
   if (mios.size >= todos.length) return;
   const marcar = (s) => { if (!estado.secciones[s.id]) { estado.secciones[s.id] = true; estado.planMarcadas.push(s.id); } };
   todos.forEach((s) => { if (!mios.has(s.id)) { s.classList.add("no-necesita"); marcar(s); } });
+  setTimeout(moverEvaluaciones, 0);
   modulos().forEach((m) => {
     const k = $$("[data-seccion]", m).filter((s) => s.id.startsWith("dd-") && !s.classList.contains("no-necesita")).length;
     m.dataset.ndias = Math.ceil(k / 2) + 1;
-    if (!k) { m.classList.add("modulo--libre"); $$("[data-seccion]", m).forEach(marcar); return; }
+    if (!k) { m.classList.add("modulo--libre"); $$("[data-seccion]", m).filter((s) => !s.id.startsWith("evaluacion-")).forEach(marcar); return; }
     // Repaso solo de sus pasajes (Agu, 11 dic)
     const grupo = $$("[data-seccion]", m).filter((s) => s.id.startsWith("dd-") && !s.classList.contains("no-necesita"));
     if (grupo.length < 6) {
@@ -813,6 +814,15 @@ function actualizarProgreso() {
   if (br) br.style.width = (100 * n / todos.length) + "%";
   const ir = $("#ir-plan"), barra = br && br.parentElement;
   if (ir && barra && ir.previousElementSibling !== barra) barra.after(ir);
+}
+
+// (Agu, 11 dic) Las evaluaciones van al final de la última semana que el joven tiene que hacer.
+function moverEvaluaciones() {
+  const evs = $$('[id^="evaluacion-"]'); if (!evs.length) return;
+  const vis = modulos().filter((m) => !m.classList.contains("modulo--libre"));
+  const ult = vis[vis.length - 1]; if (!ult || evs[0].closest(".modulo") === ult) return;
+  const ancla = $(".repaso", ult) || $(".modulo__nav", ult);
+  evs.forEach((s) => { ancla.before(s); s.dataset.dia = +ult.dataset.ndias || 4; });
 }
 
 /* ---------- Fragmentos de video (Agu, 11 dic): avisar el tramo y oscurecer al terminar ---------- */
