@@ -810,6 +810,52 @@ function actualizarProgreso() {
   if (ir && barra && ir.previousElementSibling !== barra) barra.after(ir);
 }
 
+/* ---------- Fragmentos de video (Agu, 11 dic): avisar el tramo y oscurecer al terminar ---------- */
+function clipFmt(s) { s = Math.round(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function clipDur(s) { s = Math.round(s); const m = Math.floor(s / 60), r = s % 60; return ((m ? m + " min " : "") + (r ? r + " s" : "")).trim(); }
+function clipTexto(a, b) { return `✂️ Solo un fragmento: del minuto ${clipFmt(a)} al ${clipFmt(b)} (${clipDur(b - a)}). Se detiene solo.`; }
+function marcarClips() {
+  // Videos de las introducciones (con portada propia)
+  document.querySelectorAll(".video[data-ini]").forEach((cont) => {
+    if (cont.querySelector(".clip-aviso")) return;
+    const p = document.createElement("p"); p.className = "clip-aviso";
+    p.textContent = clipTexto(+cont.dataset.ini, +cont.dataset.fin);
+    const pie = cont.querySelector(".video__pie"); if (pie) pie.before(p); else cont.appendChild(p);
+  });
+  // Videos del manual dentro de las lecciones
+  document.querySelectorAll(".m-vid video[data-fin]").forEach((v) => {
+    if (!v.dataset.fin || v.dataset.clipListo) return;
+    v.dataset.clipListo = "1";
+    const p = document.createElement("p"); p.className = "clip-aviso";
+    p.textContent = clipTexto(+v.dataset.ini, +v.dataset.fin);
+    v.after(p);
+  });
+}
+function clipCaja(v) {
+  let caja = v.parentElement;
+  if (!caja.classList.contains("clip-caja")) { caja = document.createElement("div"); caja.className = "clip-caja"; v.before(caja); caja.appendChild(v); }
+  return caja;
+}
+document.addEventListener("timeupdate", (ev) => {
+  const v = ev.target;
+  if (!(v instanceof HTMLVideoElement) || !v.dataset.fin) return;
+  if (v.currentTime < +v.dataset.fin - 0.05) return;
+  const caja = clipCaja(v);
+  if (caja.querySelector(".clip-fin")) return;
+  const fin = document.createElement("div"); fin.className = "clip-fin";
+  if (v.poster) fin.style.backgroundImage = `linear-gradient(rgba(0,0,0,.7), rgba(0,0,0,.7)), url("${v.poster}")`;
+  fin.innerHTML = `<div><b>✓ Terminó el fragmento</b><button type="button" class="boton-borde clip-otra">↻ Verlo de nuevo</button></div>`;
+  fin.querySelector(".clip-otra").addEventListener("click", () => { fin.remove(); v.currentTime = +v.dataset.ini; v.play(); });
+  caja.appendChild(fin);
+}, true);
+document.addEventListener("play", (ev) => {
+  const v = ev.target;
+  if (v instanceof HTMLVideoElement) { const f = v.parentElement && v.parentElement.querySelector(".clip-fin"); if (f) f.remove(); }
+}, true);
+document.addEventListener("DOMContentLoaded", () => setTimeout(marcarClips, 400));
+setTimeout(marcarClips, 1500);
+document.addEventListener("click", () => setTimeout(marcarClips, 300));
+
 /* ---------- Terminar la capacitación ---------- */
 function resumenAvance() {
   return modulos().map((m) => {

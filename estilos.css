@@ -439,3 +439,9 @@ select, input { background-color: #fff; color: var(--texto); }
 
 .sin-registro .indice,.sin-registro .modulo,.sin-registro #reunion-maestra,.sin-registro #avance,.sin-registro #finalizar,.sin-registro .meta,.sin-registro #plan-aviso,.sin-registro #indice-modulos,.sin-registro .progreso{display:none!important}
 .ir-plan{margin:1rem 0 0}
+.clip-aviso{font-size:13px;color:#5a5f66;background:#f3f4f6;border-left:3px solid #c8102e;padding:6px 10px;margin:8px 0 0;border-radius:4px}
+.clip-caja{position:relative}
+.clip-fin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;background:rgba(0,0,0,.7) center/cover no-repeat;animation:clipOsc 1.2s ease forwards;border-radius:6px;z-index:3}
+.clip-fin b{display:block;font-size:1.2rem;margin-bottom:10px}
+.clip-fin .boton-borde{background:#fff;color:#222}
+@keyframes clipOsc{from{opacity:0}to{opacity:1}}
