@@ -469,7 +469,7 @@ function pintarAvance(celebrar) {
   const r = tas.filter((t) => t.value.trim() || t.closest(".diario-si")).length + secs.filter((s) => estado.secciones[s.id]).length;
   const pct = Math.round(100 * r / Math.max(1, tas.length + secs.length));
   const pctTotal = Math.min(100, Math.round(100 * pasajes(document).filter(pasajeHecho).length / Math.max(1, pasajes(document).length)));
-  $("#avance .avance__clases").innerHTML = `Semana ${sem.dataset.modulo} <small>· en total llevas ${pctTotal} %</small>`;
+  $("#avance .avance__clases").innerHTML = `${sem.classList.contains("modulo--eval") ? "Evaluación " + sem.dataset.eval : "Semana " + sem.dataset.modulo} <small>· en total llevas ${pctTotal} %</small>`;
   $("#avance .avance__pct").textContent = pct + "%";
   $("#avance .avance__barra span").style.width = pct + "%";
   // Contador en cada pasaje
