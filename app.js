@@ -844,7 +844,7 @@ document.addEventListener("timeupdate", (ev) => {
   if (caja.querySelector(".clip-fin")) return;
   const fin = document.createElement("div"); fin.className = "clip-fin";
   if (v.poster) fin.style.backgroundImage = `linear-gradient(rgba(0,0,0,.7), rgba(0,0,0,.7)), url("${v.poster}")`;
-  fin.innerHTML = `<div><b>✓ Terminó el fragmento</b><button type="button" class="boton-borde clip-otra">↻ Verlo de nuevo</button></div>`;
+  fin.innerHTML = `<div><b>✓ Terminó</b><button type="button" class="boton-borde clip-otra">↻ Verlo de nuevo</button></div>`;
   fin.querySelector(".clip-otra").addEventListener("click", () => { fin.remove(); v.currentTime = +v.dataset.ini; v.play(); });
   v.pause(); caja.appendChild(fin);
 }, true);
