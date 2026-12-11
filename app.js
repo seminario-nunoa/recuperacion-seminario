@@ -536,9 +536,13 @@ function iniciarDias() {
     $(".modulo__nav", m).before(pie);
     tabs.addEventListener("click", (ev) => { const b = ev.target.closest(".dias__btn"); if (b) { verDia(m, +b.dataset.dia); m.scrollIntoView({ behavior: "smooth" }); } });
     pie.addEventListener("click", (ev) => { const b = ev.target.closest("[data-ir-dia]"); if (b) { verDia(m, +b.dataset.irDia); m.scrollIntoView({ behavior: "smooth" }); } });
-    verDia(m, estado.dias[n] ?? primerDiaPendiente(m));
+    verDia(m, 0); // (Agu, 11 dic) al entrar a una semana, siempre parte por la Introducción
   });
   window.addEventListener("hashchange", diaSegunHash);
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest(".modbtn"); if (!b) return;
+    const m = document.getElementById("modulo-" + b.dataset.modulo); if (m) setTimeout(() => verDia(m, 0), 30);
+  });
   diaSegunHash();
 }
 function diaHecho(m, d) { return $$(`[data-seccion][data-dia="${d}"]`, m).every((s) => estado.secciones[s.id]); }
