@@ -502,16 +502,16 @@ window.addEventListener("hashchange", () => setTimeout(() => pintarAvance(false)
 
 /* ---------- Cada semana separada por día (Agu, 11 dic) ---------- */
 // Día 1 = introducción + pasajes 1 y 2 · Día 2 = pasajes 3 y 4 · Día 3 = pasajes 5 y 6 · Día 4 = repaso y proyecto
-const DIAS = 7;
+const DIAS = 4;
 
 function iniciarDias() {
   estado.dias ||= {};
   modulos().forEach((m) => {
     const n = m.dataset.modulo, ss = $$("[data-seccion]", m);
-    // intro → día 1; pasajes de a 2 por día; 1 pasaje por día (días 1–6); repaso, reunión y recursos → día 7
+    // intro → día 1; pasajes de a 2 por día; 2 pasajes por día (días 1–3); repaso, reunión y recursos → día 4
     let j = 0;
     ss.forEach((s) => {
-      if (s.id.startsWith("dd-")) { s.dataset.dia = Math.min(j + 1, DIAS - 1); j++; }
+      if (s.id.startsWith("dd-")) { s.dataset.dia = Math.min(Math.floor(j / 2) + 1, DIAS - 1); j++; }
       else s.dataset.dia = s.id.endsWith("-intro") ? 1 : DIAS;
     });
     [".repaso", "#finalizar"].forEach((q) => { const el = $(q, m); if (el) el.dataset.dia = DIAS; });
