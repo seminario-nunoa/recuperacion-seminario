@@ -900,7 +900,7 @@ function prepRespuestas() {
   document.querySelectorAll("textarea[data-resp]").forEach((t) => {
     if (t.dataset.lim) return;
     t.dataset.lim = "1"; t.maxLength = MAX_RESP;
-    t.placeholder = "Escribe aquí tu respuesta en un párrafo corto";
+    t.placeholder = "Escribe aquí una respuesta breve";
     const c = document.createElement("div"); c.className = "resp-cont";
     const pintar = () => { const n = t.value.length; c.textContent = `${n} / ${MAX_RESP}`; c.classList.toggle("casi", n > MAX_RESP * 0.9); };
     t.addEventListener("input", pintar); t.after(c); pintar();
