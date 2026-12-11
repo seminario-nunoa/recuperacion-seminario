@@ -11,7 +11,7 @@
 const CONFIG = {
   // URL del Apps Script publicado como aplicación web (termina en /exec).
   // Mientras esté vacía, todo se guarda solo en el dispositivo.
-  ENDPOINT: "",
+  ENDPOINT: "https://script.google.com/macros/s/AKfycbypZ7tE8Ldmd-Umi1ZrmEOsA6CKqILwZ8QRbHNXbuuIn77Xoad4OoVaZSm_u68-OSU/exec",
   // Cada página dice qué libro es: <body data-capacitacion="LDM">.
   CAPACITACION: document.body.dataset.capacitacion || "LDM"
 };
