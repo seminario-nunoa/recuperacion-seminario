@@ -454,3 +454,5 @@ select, input { background-color: #fff; color: var(--texto); }
 .clip-barra button{background:none;border:0;color:#fff;font-size:16px;cursor:pointer;padding:2px 4px}
 .clip-rango{flex:1;accent-color:#c8102e}
 .clip-propio:fullscreen video{height:100%}
+.resp-cont{font-size:12px;color:#8a8f96;text-align:right;margin:2px 0 8px}
+.resp-cont.casi{color:#c8102e}

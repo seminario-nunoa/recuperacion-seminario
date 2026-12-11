@@ -894,6 +894,21 @@ document.addEventListener("play", (ev) => { if (ev.target instanceof HTMLVideoEl
 document.addEventListener("click", () => setTimeout(prepClips, 350));
 setTimeout(prepClips, 1600);
 
+/* ---------- Respuestas cortas (Agu, 11 dic): un párrafo, con contador ---------- */
+const MAX_RESP = 500;
+function prepRespuestas() {
+  document.querySelectorAll("textarea[data-resp]").forEach((t) => {
+    if (t.dataset.lim) return;
+    t.dataset.lim = "1"; t.maxLength = MAX_RESP;
+    t.placeholder = "Escribe aquí tu respuesta en un párrafo corto";
+    const c = document.createElement("div"); c.className = "resp-cont";
+    const pintar = () => { const n = t.value.length; c.textContent = `${n} / ${MAX_RESP}`; c.classList.toggle("casi", n > MAX_RESP * 0.9); };
+    t.addEventListener("input", pintar); t.after(c); pintar();
+  });
+}
+setTimeout(prepRespuestas, 500);
+setTimeout(prepRespuestas, 2000);
+
 /* ---------- Terminar la capacitación ---------- */
 function resumenAvance() {
   return modulos().map((m) => {
