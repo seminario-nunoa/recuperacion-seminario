@@ -465,7 +465,8 @@ function pintarAvance(celebrar) {
   const tas = obligatorias(sem), secs = $$("[data-seccion]", sem);
   const r = tas.filter((t) => t.value.trim() || t.closest(".diario-si")).length + secs.filter((s) => estado.secciones[s.id]).length;
   const pct = Math.round(100 * r / Math.max(1, tas.length + secs.length));
-  $("#avance .avance__clases").innerHTML = `Semana ${sem.dataset.modulo}: <b>${semClases}</b> de ${semMeta} clases recuperadas <small>· libro: ${total} de ${metaClases()}</small>`;
+  const pctTotal = Math.min(100, Math.round(100 * pasajes(document).filter(pasajeHecho).length / Math.max(1, pasajes(document).length)));
+  $("#avance .avance__clases").innerHTML = `Semana ${sem.dataset.modulo} <small>· en total llevas ${pctTotal} %</small>`;
   $("#avance .avance__pct").textContent = pct + "%";
   $("#avance .avance__barra span").style.width = pct + "%";
   // Contador en cada pasaje
@@ -478,21 +479,21 @@ function pintarAvance(celebrar) {
     if (!c) { c = document.createElement("p"); c.className = "clases-badge"; const h = $("h2", sec); h.parentNode.insertBefore(c, h.nextSibling); }
     const n = bs.filter(bloqueHecho).length, ok = n === bs.length;
     c.classList.toggle("ok", ok);
-    c.textContent = ok ? `✓ Pasaje terminado: casi 4 clases recuperadas` : `Este pasaje vale casi 4 clases · llevas ${n} de ${bs.length} lecciones`;
+    c.textContent = ok ? `✓ Pasaje terminado` : `Llevas ${n} de ${bs.length} lecciones`;
   });
   // Contador en cada semana
   modulos().forEach((m) => {
-    const n = clasesDe(m), meta = Math.round(pasajes(m).length * CLASES_POR_PASAJE);
+    const ps = pasajes(m), n = ps.filter(pasajeHecho).length, meta = ps.length;
     let c = $(".modulo__clases", m);
     if (!c) { c = document.createElement("p"); c.className = "modulo__clases"; $(".modulo__cabecera", m).appendChild(c); }
-    c.textContent = `${n} de ${meta} clases recuperadas esta semana`;
+    c.textContent = `${n} de ${meta} pasajes terminados esta semana`;
     const b = $(`.modbtn[data-modulo="${m.dataset.modulo}"] .modbtn__p`);
-    if (b && !b.textContent.startsWith("✓")) b.textContent = `${n} de ${meta} clases`;
+    if (b && !b.textContent.startsWith("✓")) b.textContent = `${n} de ${meta} pasajes`;
   });
   const antes = estado.clasesHechas || 0;
   if (celebrar && total > antes) {
     const t = $("#avance-toast");
-    t.innerHTML = `🎉 <b>¡Un pasaje más: casi 4 clases recuperadas!</b><br>Esta semana llevas ${semClases} de ${semMeta}.`;
+    t.innerHTML = `🎉 <b>¡Un pasaje más!</b><br>En total llevas ${pctTotal} % de tu recuperación.`;
     t.classList.add("ver"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.toggle("ver", false), 3200);
   }
   if (total !== antes) { estado.clasesHechas = total; guardar(); }
@@ -725,12 +726,12 @@ function pintarPlan() {
   modulos().forEach((m) => { const b = $(`.modbtn[data-modulo="${m.dataset.modulo}"]`); if (b) b.hidden = m.classList.contains("modulo--libre"); });
   const libro = { LDM: "del Libro de Mormón", DYC: "de Doctrina y Convenios", AT: "del Antiguo Testamento", NT: "del Nuevo Testamento" }[CONFIG.CAPACITACION] || "este libro";
   if (p.debe <= 0) {
-    caja.innerHTML = `<h2>🎉 ¡No debes clases ${libro}!</h2><p>Según la planilla de tu barrio, ya cumpliste con las clases ${libro}. No necesitas hacer esta página. Abajo tienes los recursos adicionales, por si quieres repasar.</p>`;
+    caja.innerHTML = `<h2>🎉 ¡No debes clases ${libro}!</h2><p>Abajo tienes recursos adicionales, por si quieres repasar.</p>`;
     return;
   }
   const mios = pasajesDelPlan(), todos = pasajesTodos();
   if (mios.length >= todos.length) {
-    caja.innerHTML = `<h2>Tu plan</h2><p>Según la planilla de tu barrio, ${libro} debes <b>${p.debe} clases</b>. Por eso haces la página completa: los ${todos.length} pasajes, en 4 semanas.</p>`;
+    caja.innerHTML = `<h2>Tu plan</h2><p>Te tocan los <b>${todos.length} pasajes</b>, en 4 semanas.</p>`;
     return;
   }
   const porSemana = {};
@@ -744,7 +745,7 @@ function pintarPlan() {
     return `<li><b>Semana ${n}</b><ul>${items}</ul></li>`;
   }).join("");
   caja.innerHTML = `<h2>Tu plan personal</h2>
-    <p>Según la planilla de tu barrio, ${libro} debes <b>${p.debe} clases</b>. Cada pasaje vale casi 4 clases, así que solo tienes que hacer <b>${mios.length} pasajes</b>. Lo demás ya está marcado y no lo necesitas.</p>
+    <p>Te tocan <b>${mios.length} pasajes</b>. Lo demás ya está listo.</p>
     <ul class="plan-lista">${lista}</ul>
     ${sig ? `<p><a class="boton-rojo" href="#${sig.id}">Ir a lo que me toca ahora →</a></p>` : `<p><b>¡Terminaste tu plan! 🎉</b> Avísale a tu maestra.</p>`}`;
 }

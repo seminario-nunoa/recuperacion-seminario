@@ -427,3 +427,6 @@ select, input { background-color: #fff; color: var(--texto); }
 .modulo--libre{display:none!important}
 .plan-cero #indice-modulos,.plan-cero .indice-modulos,.plan-cero #finalizar,.plan-cero #reunion-maestra,.plan-cero .progreso,.plan-cero #avance{display:none!important}
 .modbtn[hidden]{display:none!important}
+
+.plan-cero .bienvenida,.plan-cero .meta,.plan-cero .modulo,.plan-cero .indice,.plan-cero .plan-libre{display:none!important}
+.plan-cero #registro > h2,.plan-cero #registro > p:not(.registro__saludo){display:none!important}
