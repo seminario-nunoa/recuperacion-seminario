@@ -436,7 +436,19 @@ function marcarOpcionales() {
     });
   });
 }
-function obligatorias(root) { return $$("textarea[data-resp]", root).filter((t) => !t.dataset.opcional); }
+// Evaluaciones con Opción A/B (manual: "Completa una o más de una"): cuenta solo la opción más avanzada
+function opcionesFuera() {
+  const fuera = new Set();
+  $$("[data-seccion]").forEach((sec) => {
+    const ops = $$(".ev-opcion", sec);
+    if (ops.length < 2) return;
+    let best = ops[0], bv = -1;
+    ops.forEach((o) => { const ts = $$("textarea[data-resp]", o); const v = ts.filter((t) => t.value.trim()).length / Math.max(1, ts.length); if (v > bv) { bv = v; best = o; } });
+    ops.forEach((o) => { if (o !== best) $$("textarea[data-resp]", o).forEach((t) => fuera.add(t)); });
+  });
+  return fuera;
+}
+function obligatorias(root) { const f = opcionesFuera(); return $$("textarea[data-resp]", root).filter((t) => !t.dataset.opcional && !f.has(t)); }
 function bloqueHecho(b) {
   const sec = b.closest("[data-seccion]");
   if (!sec) return false;
@@ -977,11 +989,7 @@ function pintarFinal() {
     `<li class="${x.listo ? "ok" : ""}"><a href="#modulo-${x.n}">Semana ${x.n}: ${esc(x.titulo)}</a><span>${x.hechas} de ${x.total} secciones · ` +
     (x.repaso ? `repaso ${x.repaso.puntaje} de ${x.repaso.total}` : x.tienePreguntas ? "repaso pendiente" : "sin repaso") + `</span></li>`).join("") + `</ul>` +
     (() => {
-      const rs = respuestasDesarrollo().filter((x) => x.diario || x.respuestas.some((q) => q.respuesta));
-      if (!rs.length) return "";
-      return `<details class="final__respuestas"><summary>Mis respuestas (${rs.length} pasajes)</summary>` + rs.map((x) =>
-        `<div class="final__resp"><b>${esc(x.pasaje)}</b>` + (x.diario ? `<p class="final__diario">Lo escribí en mi diario; le mando la foto a mi maestra.</p>` : "") +
-        x.respuestas.filter((q) => q.respuesta).map((q) => `<p><i>${esc(q.pregunta)}</i><br>${esc(q.respuesta)}</p>`).join("") + `</div>`).join("") + `</details>`;
+      return ""; // (Agu, 11 dic) sin desglose de respuestas
     })() +
     (todo ? "" : `<p class="final__falta">Te falta completar lo que está en gris. Haz clic en la semana para terminarla.</p>`);
   const btn = $("#final-enviar");
