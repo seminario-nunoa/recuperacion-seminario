@@ -398,6 +398,69 @@ function respuestasDesarrollo() {
   }));
 }
 
+
+/* ---------- Barra de avance y clases recuperadas (Agu, 11 dic) ---------- */
+function bloqueHecho(b) {
+  const sec = b.closest("[data-seccion]");
+  if (!sec) return false;
+  if (sec.classList.contains("diario-si")) return true;
+  const tas = $$("textarea[data-resp]", b);
+  return tas.length ? tas.every((t) => t.value.trim()) : !!estado.secciones[sec.id];
+}
+function crearBarraAvance() {
+  if ($("#avance")) return;
+  const d = document.createElement("div");
+  d.id = "avance";
+  d.innerHTML = `<div class="avance__fila"><span class="avance__clases"></span><span class="avance__pct"></span></div><div class="avance__barra"><span></span></div>`;
+  document.body.insertBefore(d, document.body.firstChild);
+  const t = document.createElement("div"); t.id = "avance-toast"; document.body.appendChild(t);
+}
+let _avanceT;
+function pintarAvance(celebrar) {
+  const bloques = $$(".m-leccion");
+  if (!bloques.length) return;
+  crearBarraAvance();
+  const hechos = bloques.filter(bloqueHecho);
+  // Porcentaje: preguntas respondidas + secciones marcadas
+  const tas = $$("textarea[data-resp]"), secs = $$("[data-seccion]");
+  const r = tas.filter((t) => t.value.trim() || t.closest(".diario-si")).length + secs.filter((s) => estado.secciones[s.id]).length;
+  const pct = Math.round(100 * r / (tas.length + secs.length));
+  $("#avance .avance__clases").innerHTML = `<b>${hechos.length}</b> de ${bloques.length} clases recuperadas`;
+  $("#avance .avance__pct").textContent = pct + "%";
+  $("#avance .avance__barra span").style.width = pct + "%";
+  // Contador en cada pasaje
+  $$("[data-seccion]").forEach((sec) => {
+    const bs = $$(".m-leccion", sec);
+    if (!bs.length) return;
+    let c = $(".clases-badge", sec);
+    if (!c) { c = document.createElement("p"); c.className = "clases-badge"; const h = $("h2", sec); h.parentNode.insertBefore(c, h.nextSibling); }
+    const n = bs.filter(bloqueHecho).length;
+    c.classList.toggle("ok", n === bs.length);
+    c.textContent = n === bs.length ? `✓ ${n} de ${bs.length} clases recuperadas` : `${n} de ${bs.length} clases recuperadas`;
+    bs.forEach((b) => b.classList.toggle("m-hecho", bloqueHecho(b)));
+  });
+  // Contador en cada semana
+  modulos().forEach((m) => {
+    const bs = $$(".m-leccion", m), n = bs.filter(bloqueHecho).length;
+    let c = $(".modulo__clases", m);
+    if (!c) { c = document.createElement("p"); c.className = "modulo__clases"; $(".modulo__cabecera", m).appendChild(c); }
+    c.textContent = `${n} de ${bs.length} clases recuperadas esta semana`;
+    const b = $(`.modbtn[data-modulo="${m.dataset.modulo}"] .modbtn__p`);
+    if (b && !b.textContent.startsWith("✓")) b.textContent = `${n} de ${bs.length} clases`;
+  });
+  const antes = estado.clasesHechas || 0;
+  if (celebrar && hechos.length > antes) {
+    const t = $("#avance-toast");
+    t.innerHTML = `🎉 <b>¡Una clase más recuperada!</b><br>Llevas ${hechos.length} de ${bloques.length}.`;
+    t.classList.add("ver"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("ver"), 3200);
+  }
+  if (hechos.length !== antes) { estado.clasesHechas = hechos.length; guardar(); }
+}
+["input", "change"].forEach((ev) => document.addEventListener(ev, (e) => {
+  if (!e.target.matches("textarea[data-resp], input[type=checkbox]")) return;
+  clearTimeout(_avanceT); _avanceT = setTimeout(() => pintarAvance(true), ev === "input" ? 900 : 50);
+}));
+
 /* ---------- Terminar la capacitación ---------- */
 function resumenAvance() {
   return modulos().map((m) => {
@@ -464,4 +527,5 @@ function iniciarFinal() {
   iniciarDesarrollo();
   iniciarFinal();
   pintarSegunSesion();
+  pintarAvance(false);
 })();

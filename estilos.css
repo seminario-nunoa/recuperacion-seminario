@@ -384,3 +384,18 @@ select, input { background-color: #fff; color: var(--texto); }
 .m-preg li p { margin: 0; font-weight: 600; }
 .m-leccion table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 14px; }
 .m-leccion td, .m-leccion th { border: 1px solid #d5d9dd; padding: 6px 8px; vertical-align: top; }
+
+/* Barra de avance fija arriba */
+#avance { position: sticky; top: 0; z-index: 50; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.08); padding: 8px 16px 10px; }
+.avance__fila { display: flex; justify-content: space-between; align-items: baseline; max-width: 900px; margin: 0 auto 6px; font-size: 14px; }
+.avance__clases b { font-size: 18px; color: var(--poster, #157493); }
+.avance__pct { font-weight: 700; color: var(--poster, #157493); }
+.avance__barra { max-width: 900px; margin: 0 auto; height: 10px; background: #e6e9ec; border-radius: 99px; overflow: hidden; }
+.avance__barra span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #1b8a5a, #3cb371); border-radius: 99px; transition: width .5s ease; }
+.clases-badge { display: inline-block; margin: 4px 0 10px; padding: 4px 10px; border-radius: 99px; background: #f1f3f5; font-size: 13px; font-weight: 600; color: var(--gris-medio); }
+.clases-badge.ok { background: #e3f4ea; color: #1b7a4b; }
+.modulo__clases { margin: 6px 0 0; font-size: 14px; font-weight: 600; opacity: .9; }
+.m-leccion.m-hecho { border-left-color: #2e9d62; }
+.m-leccion.m-hecho .m-fuente::after { content: " ✓ Clase recuperada"; color: #1b7a4b; font-weight: 700; text-transform: none; }
+#avance-toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 140%); background: #1b7a4b; color: #fff; padding: 12px 20px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.25); z-index: 60; text-align: center; transition: transform .35s ease; font-size: 15px; }
+#avance-toast.ver { transform: translate(-50%, 0); }
