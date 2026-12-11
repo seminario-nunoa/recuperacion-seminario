@@ -680,7 +680,8 @@ const ORDEN_LIBRO = ["dd-1-nefi-3-7", "dd-2-nefi-2-25", "dd-2-nefi-2-27", "dd-2-
   "dd-mosiah-2-17", "dd-mosiah-2-41", "dd-mosiah-3-19", "dd-mosiah-4-9", "dd-mosiah-18-8-10", "dd-alma-7-11-13", "dd-alma-34-9-10", "dd-alma-39-9",
   "dd-alma-41-10", "dd-helaman-5-12", "dd-3-nefi-11-10-11", "dd-3-nefi-12-48", "dd-3-nefi-27-20", "dd-eter-12-6", "dd-eter-12-27",
   "dd-moroni-7-45-48", "dd-moroni-10-4-5"];
-const enOrden = (l) => l.slice().sort((x, y) => ORDEN_LIBRO.indexOf(x.id) - ORDEN_LIBRO.indexOf(y.id));
+// Agu (11 dic): se mantiene el orden por temas de la página; ORDEN_LIBRO queda solo de referencia
+const enOrden = (l) => l.slice();
 function pasajesDelPlan() {
   const p = estado.plan, todos = pasajesTodos();
   if (!p || !p.encontrado) return enOrden(todos);
@@ -693,7 +694,7 @@ function pasajesDelPlan() {
   const elegidos = new Set(todos.map((s, i) => ({ s, i, v: puntaje(s) })).sort((a, b) => b.v - a.v || a.i - b.i).slice(0, n).map((x) => x.s));
   return enOrden(todos.filter((s) => elegidos.has(s)));
 }
-// Arma las semanas con SOLO lo que debe, en el orden del libro: 6 pasajes por semana, 2 por día, y el último día el repaso
+// Deja en cada semana (por tema) SOLO los pasajes que debe, 2 por día, y el último día el repaso de esos pasajes
 function aplicarPlan() {
   const p = estado.plan, todos = pasajesTodos();
   (estado.planMarcadas || []).forEach((id) => { delete estado.secciones[id]; });
@@ -704,15 +705,12 @@ function aplicarPlan() {
   todos.forEach((s) => { if (!set.has(s.id)) { s.classList.add("no-necesita"); marcar(s); } });
   const ref = (s) => ($("h2", s)?.textContent || "").trim();
   modulos().forEach((m, w) => {
-    const grupo = mios.slice(w * 6, w * 6 + 6), rep = $(`#semana-${m.dataset.modulo}-repaso`);
-    grupo.forEach((s) => rep.before(s));
+    const grupo = mios.filter((s) => m.contains(s)), rep = $(`#semana-${m.dataset.modulo}-repaso`);
     const intro = $(`#semana-${m.dataset.modulo}-intro`);
     if (intro) { intro.classList.add("no-necesita"); marcar(intro); }
     const k = grupo.length;
     m.dataset.ndias = Math.ceil(k / 2) + 1;
     if (!k) { m.classList.add("modulo--libre"); $$("[data-seccion]", m).forEach(marcar); return; }
-    const h2 = $(".modulo__cabecera h2", m);
-    if (h2) h2.textContent = k === 1 ? ref(grupo[0]) : `${ref(grupo[0])} a ${ref(grupo[k - 1])}`;
     // Repaso solo de sus pasajes: se quita el repaso del manual (era de otros pasajes) y se rehace la lista de frases
     const hs = $$("h3", rep);
     const memo = hs.find((h) => /Memoriza/.test(h.textContent));
