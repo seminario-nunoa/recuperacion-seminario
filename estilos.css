@@ -430,4 +430,3 @@ select, input { background-color: #fff; color: var(--texto); }
 
 .plan-cero .bienvenida,.plan-cero .meta,.plan-cero .modulo,.plan-cero .indice,.plan-cero .plan-libre{display:none!important}
 .plan-cero #registro > h2,.plan-cero #registro > p:not(.registro__saludo){display:none!important}
-.sin-registro .indice,.sin-registro .modulo,.sin-registro #reunion-maestra,.sin-registro #recursos,.sin-registro #avance,.sin-registro #finalizar,.sin-registro .meta,.sin-registro #plan-aviso{display:none!important}
