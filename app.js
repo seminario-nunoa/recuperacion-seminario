@@ -712,6 +712,7 @@ function aplicarPlan() {
     }
   });
   document.body.classList.add("con-plan");
+  if (!mios.size) document.body.classList.add("plan-cero");
   guardar();
 }
 function primerPendienteDelPlan() { return pasajesDelPlan().find((s) => !$$(".m-leccion", s).every(bloqueHecho)); }
@@ -721,9 +722,11 @@ function pintarPlan() {
   if (!p || !p.encontrado || !reg) { if (caja) caja.hidden = true; return; }
   if (!caja) { caja = document.createElement("section"); caja.id = "plan-aviso"; caja.className = "plan-aviso"; reg.after(caja); }
   caja.hidden = false;
+  // En el índice solo quedan las semanas que le tocan
+  modulos().forEach((m) => { const b = $(`.modbtn[data-modulo="${m.dataset.modulo}"]`); if (b) b.hidden = m.classList.contains("modulo--libre"); });
   const libro = { LDM: "del Libro de Mormón", DYC: "de Doctrina y Convenios", AT: "del Antiguo Testamento", NT: "del Nuevo Testamento" }[CONFIG.CAPACITACION] || "este libro";
   if (p.debe <= 0) {
-    caja.innerHTML = `<h2>🎉 ¡No debes clases ${libro}!</h2><p>Según la planilla de tu barrio, ya cumpliste con las clases ${libro}. No necesitas hacer esta página.</p>`;
+    caja.innerHTML = `<h2>🎉 ¡No debes clases ${libro}!</h2><p>Según la planilla de tu barrio, ya cumpliste con las clases ${libro}. No necesitas hacer esta página. Abajo tienes los recursos adicionales, por si quieres repasar.</p>`;
     return;
   }
   const mios = pasajesDelPlan(), todos = pasajesTodos();
@@ -750,7 +753,7 @@ function iniciarPlan() {
   pintarPlan();
   if (estado.irAlPlan) {
     delete estado.irAlPlan; guardar();
-    const s = primerPendienteDelPlan();
+    const s = primerPendienteDelPlan() || (document.body.classList.contains("plan-cero") && $("#recursos"));
     if (s) setTimeout(() => { location.hash = s.id; s.scrollIntoView({ behavior: "smooth" }); }, 300);
   }
   // Revisar si la planilla cambió (por ejemplo, la maestra marcó más clases)

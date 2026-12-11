@@ -424,3 +424,6 @@ select, input { background-color: #fff; color: var(--texto); }
 .plan-aviso h2{margin-top:0}
 .plan-lista{padding-left:1.1rem}.plan-lista ul{padding-left:1.1rem;margin:.3rem 0 .6rem}
 .plan-lista li.ok a{color:#1d6b3a;text-decoration:line-through}
+.modulo--libre{display:none!important}
+.plan-cero #indice-modulos,.plan-cero .indice-modulos,.plan-cero #finalizar,.plan-cero #reunion-maestra,.plan-cero .progreso,.plan-cero #avance{display:none!important}
+.modbtn[hidden]{display:none!important}
