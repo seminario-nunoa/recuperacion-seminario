@@ -426,7 +426,7 @@ const META_CLASES = ({ LDM: 93, DYC: 113, AT: 95 })[document.body.dataset.capaci
 const clasesTxt = (n) => Math.round(n);
 function marcarOpcionales() {
   $$(".m-leccion").forEach((b) => {
-    $$("textarea[data-resp]", b).forEach((t, i) => {
+    $$("textarea[data-resp]", b).filter((t) => !t.closest(".rep-opcion")).forEach((t, i) => {
       if (i < 2 || t.dataset.opcional) return;
       t.dataset.opcional = "1";
       const c = t.parentNode;

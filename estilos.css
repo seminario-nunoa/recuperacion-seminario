@@ -520,3 +520,15 @@ body.libro-bloqueado #modulo-0 .modulo__nav { display: none; }
 .ev-blank { display: inline-block; width: 9em; margin: 0 4px; padding: 2px 6px; border: none; border-bottom: 2px solid #1f5f7f; background: #f6f9fb; font: inherit; }
 .ev-comp { margin-bottom: 14px; line-height: 2.1; }
 .subir__borrar { margin-left: 8px; padding: 2px 10px; border: 1px solid #c0392b; border-radius: 14px; background: #fff; color: #c0392b; font: inherit; font-size: .85em; cursor: pointer; }
+
+/* (Agu, 12 dic) Día 4 en 3 partes claras */
+.dia4-guia { font-size: 1.02em; }
+.dia4-parte { border: 1px solid #d9dee3; border-radius: 10px; padding: 14px 16px 6px; margin: 0 0 18px; background: #fff; }
+.dia4-parte > h3 { margin: 0 0 6px; font-size: 1.15em; }
+.dia4-n { display: inline-block; background: #1f5f7f; color: #fff; border-radius: 999px; padding: 2px 10px; font-size: .8em; margin-right: 8px; vertical-align: 2px; font-weight: 600; }
+.dia4-que { color: #3d4a55; margin-bottom: 12px; }
+.dia4-parte .m-leccion h4 { font-size: 1.02em; }
+.dia4-frases li { margin-bottom: 6px; font-weight: normal; }
+.dia4-ref { font-weight: 600; margin-right: 4px; }
+.rep-opcion { border-left: 3px solid #1f5f7f; padding: 4px 0 4px 12px; margin: 10px 0 14px; }
+li.rep-opcion { list-style: none; margin-left: -18px; }
