@@ -495,3 +495,28 @@ select, input { background-color: #fff; color: var(--texto); }
 .subir__prev { margin-top: 10px; padding: 10px; background: #fff; border: 1px solid #dde5ea; border-radius: 6px; }
 .subir__prev p { margin: 0 0 6px; font-size: .92em; }
 .subir__prev audio { width: 100%; margin-bottom: 8px; }
+
+/* (Agu, 12 dic) pasajes y lectura de la semana lado a lado */
+.sem-listas { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.sem-listas ul { margin-top: 4px; }
+.lect-sem { background: #f6f9fb; border: 1px solid #dbe7ee; border-radius: 10px; padding: 4px 16px 12px; }
+.lect-sem h3 { margin: 12px 0 4px; }
+.lect__ayuda, .lect__ya { font-size: .9em; color: #555; margin: 4px 0 8px; }
+@media (max-width: 700px) { .sem-listas { grid-template-columns: 1fr; gap: 8px; } }
+/* introducción y evaluaciones en pestañas; libro bloqueado hasta leer la introducción */
+body.libro-bloqueado .modbtn:not([data-modulo="0"]) { display: none; }
+body.libro-bloqueado .modulo:not(#modulo-0) { display: none !important; }
+body.libro-bloqueado #modulo-0 .modulo__nav { display: none; }
+.intro-aviso { background: #fff6e0; border-left: 4px solid #e0a800; border-radius: 6px; padding: 10px 14px; }
+/* evaluación: escrituras sí/no, referencias a marcar y palabras a completar */
+.ev-escr { display: inline-block; margin: 2px 0 10px; padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: .95em; }
+.ev-escr--no { background: #fdecea; color: #a12a1f; border: 1px solid #f3b8b1; }
+.ev-escr--si { background: #e8f5ec; color: #2e7d4f; border: 1px solid #b6dcc3; }
+.ev-oculto { display: none; }
+.ev-frase { margin: 0 0 8px; }
+.ev-ops { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.ev-op { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1.5px solid #c9d6de; border-radius: 20px; cursor: pointer; background: #fff; }
+.ev-op:has(input:checked) { border-color: #1f5f7f; background: #e7f1f6; font-weight: 700; }
+.ev-blank { display: inline-block; width: 9em; margin: 0 4px; padding: 2px 6px; border: none; border-bottom: 2px solid #1f5f7f; background: #f6f9fb; font: inherit; }
+.ev-comp { margin-bottom: 14px; line-height: 2.1; }
+.subir__borrar { margin-left: 8px; padding: 2px 10px; border: 1px solid #c0392b; border-radius: 14px; background: #fff; color: #c0392b; font: inherit; font-size: .85em; cursor: pointer; }

@@ -994,8 +994,24 @@ function achicarFoto(file) {
 }
 function pintarSubidos(caja) {
   const id = caja.dataset.subir, lista = (estado.archivos || {})[id] || [];
-  $(".subir__lista", caja).innerHTML = lista.map((a) => `<li>✓ ${a.tipo === "foto" ? "Foto enviada" : "Audio enviado"} a tu maestra (${a.hora})</li>`).join("");
+  $(".subir__lista", caja).innerHTML = lista.map((a, i) => `<li>✓ ${a.tipo === "foto" ? "Foto enviada" : "Audio enviado"} a tu maestra (${a.hora})${a.url ? ` <button type="button" class="subir__borrar" data-i="${i}">Eliminar</button>` : ""}</li>`).join("");
 }
+// (Agu, 12 dic) Si se equivocó, puede eliminar lo que envió: se borra del Drive y de la planilla
+async function borrarSubido(caja, i) {
+  const lista = (estado.archivos || {})[caja.dataset.subir] || [], a = lista[i], c = estado.consejero, est = $(".subir__estado", caja);
+  if (!a || !a.url || !c) return;
+  est.textContent = "Eliminando…";
+  try {
+    const r = await llamarNube({ accion: "borrarArchivo", libro: CONFIG.CAPACITACION, nombre: c.nombre, barrio: c.barrio, url: a.url });
+    if (!r || !r.ok) throw new Error("error");
+    lista.splice(i, 1); guardar(); pintarSubidos(caja);
+    est.textContent = (a.tipo === "foto" ? "Foto eliminada." : "Audio eliminado.") + " Puedes enviar otro.";
+  } catch (e) { est.textContent = "No se pudo eliminar. Revisa tu internet e inténtalo de nuevo."; }
+}
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest(".subir__borrar"); if (!b) return;
+  const caja = b.closest("[data-subir]"); if (caja) borrarSubido(caja, +b.dataset.i);
+});
 async function subirArchivo(caja, blob, nombreArchivo) {
   const est = $(".subir__estado", caja), c = estado.consejero;
   if (!c || !c.nombre) { est.textContent = "Primero escribe tu nombre arriba."; return; }
@@ -1015,7 +1031,7 @@ async function subirArchivo(caja, blob, nombreArchivo) {
     });
     if (!r || !r.ok) throw new Error((r && r.error) || "error");
     estado.archivos = estado.archivos || {};
-    (estado.archivos[caja.dataset.subir] = estado.archivos[caja.dataset.subir] || []).push({ tipo: tipo.indexOf("image") === 0 ? "foto" : "audio", hora: new Date().toLocaleString("es-CL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) });
+    (estado.archivos[caja.dataset.subir] = estado.archivos[caja.dataset.subir] || []).push({ tipo: tipo.indexOf("image") === 0 ? "foto" : "audio", url: r.url, hora: new Date().toLocaleString("es-CL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) });
     guardar(); pintarSubidos(caja);
     est.textContent = "";
   } catch (e) {
@@ -1070,27 +1086,29 @@ function lecturaItems() {
     let pend = s.caps.length;
     if (lp) { const e = lp.find((x) => String(x.sem).replace(/[–—]/g, "-") === s.sem); pend = e ? Math.max(0, Math.min(s.caps.length, Number(e.pendientes) || 0)) : 0; }
     const leidos = s.caps.length - pend;
-    s.caps.forEach((c, i) => items.push({ k: s.sem + "|" + i, t: c.t, u: c.u, ev: s.ev || "", ya: i < leidos }));
+    s.caps.forEach((c, i) => items.push({ k: s.sem + "|" + i, t: c.t, u: c.u, ev: c.ev || s.ev || "", ya: i < leidos }));
   });
   return items;
 }
 function pintarLectura() {
-  const caja = $("#lect-lista"), items = lecturaItems(); if (!caja || !items) return;
+  // (Agu, 12 dic) La lectura va en la introducción de cada semana, al lado de los pasajes
+  const cajas = $$(".lect-sem"), items = lecturaItems(); if (!cajas.length || !items) return;
   estado.lectura = estado.lectura || {};
   const pend = items.filter((x) => !x.ya), ya = items.filter((x) => x.ya);
   const li = (x) => `<li class="${x.ya || estado.lectura[x.k] ? "lect--ok" : ""}"><label><input type="checkbox" data-lect="${x.k}" ${x.ya || estado.lectura[x.k] ? "checked" : ""} ${x.ya ? "disabled" : ""}> <a href="${x.u}" target="_blank" rel="noopener">${esc(x.t)}</a></label>${x.ev && !x.ya ? ` <span class="lect__ev">Sale en la ${esc(x.ev)}</span>` : ""}</li>`;
-  let h = "";
-  if (!pend.length) h += `<p class="lect__listo">✓ Según tu registro de Seminario, ya tienes toda la lectura de este libro.</p>`;
-  else {
-    const por = Math.ceil(pend.length / 4);
-    for (let w = 0; w < 4; w++) { const g = pend.slice(w * por, (w + 1) * por); if (g.length) h += `<h3>Semana ${w + 1}</h3><ul class="lect__ul">${g.map(li).join("")}</ul>`; }
-  }
-  if (ya.length) h += `<h3>Ya registrados en Seminario</h3><ul class="lect__ul lect__ul--ya">${ya.map(li).join("")}</ul>`;
-  caja.innerHTML = h;
-  const listo = pend.every((x) => estado.lectura[x.k]);
-  estado.secciones.lectura = listo;
-  const m = caja.closest(".modulo");
-  if (m) m.classList.toggle("modulo--libre", !pend.length && !!(estado.plan && estado.plan.encontrado));
+  // solo las semanas que el joven tiene que hacer
+  const vis = cajas.filter((c) => { const m = c.closest(".modulo"); return m && !m.classList.contains("modulo--libre"); });
+  const usar = vis.length ? vis : cajas;
+  const por = Math.ceil(pend.length / usar.length);
+  cajas.forEach((c) => { c.innerHTML = ""; c.hidden = true; });
+  usar.forEach((c, w) => {
+    const g = pend.slice(w * por, (w + 1) * por);
+    let h = "";
+    if (g.length) h = `<h3>Lectura de esta semana</h3><p class="lect__ayuda">Lee estos capítulos y márcalos cuando los termines.</p><ul class="lect__ul">${g.map(li).join("")}</ul>`;
+    else if (!pend.length && w === 0) h = `<h3>Lectura</h3><p class="lect__listo">✓ Según tu registro de Seminario, ya tienes toda la lectura de este libro.</p>`;
+    if (w === 0 && ya.length && pend.length) h += `<p class="lect__ya">Ya tienes ${ya.length} capítulo${ya.length === 1 ? "" : "s"} registrado${ya.length === 1 ? "" : "s"} en Seminario.</p>`;
+    if (h) { c.innerHTML = h; c.hidden = false; }
+  });
 }
 function lecturaResumen() {
   const items = lecturaItems(); if (!items) return null;
@@ -1109,39 +1127,106 @@ function iniciarLectura() {
     if (typeof programarNube === "function") programarNube();
   });
 }
-/* ---------- Evaluaciones en un solo módulo, con pestañas (Agu, 12 dic) ---------- */
-function iniciarEvTabs() {
-  const m = $(".modulo--evtabs"); if (!m) return;
-  const ss = $$("[data-tab]", m); if (ss.length < 2) return;
-  const tabs = document.createElement("div");
-  tabs.className = "dias evtabs";
-  tabs.innerHTML = ss.map((s, k) => `<button type="button" class="dias__btn" data-tab-i="${k}">${esc(s.dataset.tab)}<small></small></button>`).join("");
-  $(".modulo__cabecera", m).after(tabs);
-  const ver = (k) => {
-    ss.forEach((s, i) => { s.hidden = i !== k; });
-    $$(".dias__btn", tabs).forEach((b) => b.classList.toggle("activo", +b.dataset.tabI === k));
-    pintarEvTabs();
-  };
-  tabs.addEventListener("click", (ev) => { const b = ev.target.closest(".dias__btn"); if (b) { ver(+b.dataset.tabI); m.scrollIntoView({ behavior: "smooth" }); } });
+/* ---------- Módulos con pestañas: Introducción y Evaluaciones (Agu, 12 dic) ---------- */
+function iniciarTabs() {
+  $$(".modulo--tabs").forEach((m) => {
+    const ss = $$("[data-tab]", m); if (ss.length < 2 || $(".tabs", m)) return;
+    const tabs = document.createElement("div");
+    tabs.className = "dias tabs";
+    tabs.innerHTML = ss.map((s, k) => `<button type="button" class="dias__btn" data-tab-i="${k}">${esc(s.dataset.tab)}<small></small></button>`).join("");
+    $(".modulo__cabecera", m).after(tabs);
+    const pie = document.createElement("div");
+    pie.className = "dias__pie tabs__pie";
+    const fin = $("#finalizar", m);
+    (fin || $(".modulo__nav", m)).before(pie);
+    const ver = (k) => {
+      ss.forEach((s, i) => { s.hidden = i !== k; });
+      $$(".dias__btn", tabs).forEach((b) => b.classList.toggle("activo", +b.dataset.tabI === k));
+      const ult = k === ss.length - 1;
+      // (Agu, 12 dic) "Terminar el libro" va después de la última evaluación
+      if (fin) fin.hidden = !ult;
+      $(".modulo__nav", m).hidden = !ult;
+      pie.innerHTML = (k > 0 ? `<button type="button" class="boton-borde" data-tab-ir="${k - 1}">← ${esc(ss[k - 1].dataset.tab)}</button>` : "<span></span>") +
+        (!ult ? `<button type="button" class="boton-rojo" data-tab-ir="${k + 1}">Siguiente: ${esc(ss[k + 1].dataset.tab)} →</button>` : "<span></span>");
+      m.dataset.tabActiva = k;
+      pintarTabs();
+    };
+    m._verTab = ver;
+    const ir = (k) => { ver(k); m.scrollIntoView({ behavior: "smooth" }); };
+    tabs.addEventListener("click", (ev) => { const b = ev.target.closest(".dias__btn"); if (b) ir(+b.dataset.tabI); });
+    pie.addEventListener("click", (ev) => { const b = ev.target.closest("[data-tab-ir]"); if (b) ir(+b.dataset.tabIr); });
+    const pend = ss.findIndex((s) => !estado.secciones[s.id]);
+    ver(pend < 0 ? 0 : pend);
+  });
   const segunHash = () => {
     const id = decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id);
-    const s = el && el.closest("[data-tab]"); if (s && m.contains(s)) ver(ss.indexOf(s));
+    const s = el && el.closest("[data-tab]"), m = s && s.closest(".modulo--tabs");
+    if (m && m._verTab) m._verTab($$("[data-tab]", m).indexOf(s));
   };
   window.addEventListener("hashchange", segunHash);
-  const pend = ss.findIndex((s) => !estado.secciones[s.id]);
-  ver(pend < 0 ? 0 : pend);
   segunHash();
 }
-function pintarEvTabs() {
-  const m = $(".modulo--evtabs"); if (!m) return;
-  const ss = $$("[data-tab]", m);
-  $$(".evtabs .dias__btn", m).forEach((b) => {
-    const s = ss[+b.dataset.tabI], ok = !!(s && estado.secciones[s.id]);
-    b.classList.toggle("hecho", ok); $("small", b).textContent = ok ? " ✓" : "";
+function pintarTabs() {
+  $$(".modulo--tabs").forEach((m) => {
+    const ss = $$("[data-tab]", m);
+    $$(".tabs .dias__btn", m).forEach((b) => {
+      const s = ss[+b.dataset.tabI], ok = !!(s && estado.secciones[s.id]);
+      b.classList.toggle("hecho", ok); $("small", b).textContent = ok ? " ✓" : "";
+    });
   });
+  bloquearLibro();
 }
-document.addEventListener("DOMContentLoaded", () => setTimeout(iniciarEvTabs, 150));
-document.addEventListener("change", () => setTimeout(pintarEvTabs, 150));
+
+/* (Agu, 12 dic) Las semanas y las evaluaciones aparecen recién cuando se lee la introducción del libro */
+function introLeida() {
+  const m = $("#modulo-0"); if (!m) return true;
+  return $$("[data-seccion]", m).every((s) => estado.secciones[s.id]);
+}
+function bloquearLibro() {
+  const bloq = !introLeida();
+  document.body.classList.toggle("libro-bloqueado", bloq);
+  if (bloq) {
+    const act = $(".modulo.activo");
+    if (act && act.id !== "modulo-0" && typeof activarModulo === "function") activarModulo("0", null);
+  }
+}
+
+/* Respuestas cerradas de la evaluación: marcar la referencia y completar la palabra que falta */
+function sincronizarEval(ta, valor) {
+  if (ta.value === valor) return;
+  ta.value = valor;
+  ta.dispatchEvent(new Event("input", { bubbles: true }));
+  ta.dispatchEvent(new Event("change", { bubbles: true }));
+}
+function iniciarEvalCerrada() {
+  document.addEventListener("change", (ev) => {
+    const r = ev.target.closest(".ev-ops input[type=radio]"); if (!r) return;
+    const ta = $(`textarea[data-resp="${r.closest(".ev-ops").dataset.para}"]`);
+    if (ta) sincronizarEval(ta, r.value);
+  });
+  document.addEventListener("input", (ev) => {
+    const b = ev.target.closest(".ev-blank"); if (!b) return;
+    const li = b.closest("li"), ta = $("textarea[data-resp]", li);
+    if (ta) sincronizarEval(ta, $$(".ev-blank", li).map((x) => x.value.trim() || "___").join(" / ").replace(/^(___ \/ )*___$/, ""));
+  });
+  // Mostrar lo guardado
+  const pintar = () => {
+    $$(".ev-ops").forEach((o) => {
+      const ta = $(`textarea[data-resp="${o.dataset.para}"]`), v = ta ? ta.value.trim() : "";
+      $$("input[type=radio]", o).forEach((r) => { r.checked = r.value === v; });
+    });
+    $$(".ev-comp").forEach((li) => {
+      const ta = $("textarea[data-resp]", li), v = ta ? ta.value : "";
+      if (!v) return;
+      const ps = v.split(" / ");
+      $$(".ev-blank", li).forEach((b, i) => { if (document.activeElement !== b) b.value = (ps[i] || "") === "___" ? "" : (ps[i] || ""); });
+    });
+  };
+  [300, 1500, 4000].forEach((t) => setTimeout(pintar, t));
+}
+document.addEventListener("DOMContentLoaded", () => setTimeout(() => { iniciarTabs(); iniciarEvalCerrada(); bloquearLibro(); }, 150));
+document.addEventListener("change", () => setTimeout(pintarTabs, 150));
+window.addEventListener("hashchange", () => setTimeout(bloquearLibro, 30));
 
 /* ---------- Terminar la capacitación ---------- */
 function resumenAvance() {
