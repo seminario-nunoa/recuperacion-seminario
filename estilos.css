@@ -480,3 +480,12 @@ select, input { background-color: #fff; color: var(--texto); }
 .subir__estado { margin: 6px 0 0; font-size: .9em; color: #555; }
 .subir__estado:empty { display: none; }
 .subir--enviando { opacity: .6; pointer-events: none; }
+/* (Agu, 12 dic) lectura asignada */
+.lect h3 { margin: 16px 0 6px; }
+.lect__ul { list-style: none; padding: 0; margin: 0; }
+.lect__ul li { padding: 6px 0; border-bottom: 1px solid #eee; }
+.lect__ul label { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+.lect__ul li.lect--ok a { color: #2e7d32; }
+.lect__ul--ya li { opacity: .7; }
+.lect__ev { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 10px; background: #fff4e0; color: #8a5a00; font-size: .82em; }
+.lect__listo { color: #2e7d32; font-weight: 600; }

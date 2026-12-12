@@ -481,7 +481,7 @@ function pintarAvance(celebrar) {
   const r = tas.filter((t) => t.value.trim() || t.closest(".diario-si")).length + secs.filter((s) => estado.secciones[s.id]).length;
   const pct = Math.round(100 * r / Math.max(1, tas.length + secs.length));
   const pctTotal = Math.min(100, Math.round(100 * pasajes(document).filter(pasajeHecho).length / Math.max(1, pasajes(document).length)));
-  $("#avance .avance__clases").innerHTML = `${sem.classList.contains("modulo--eval") ? "Evaluación " + sem.dataset.eval : "Semana " + sem.dataset.modulo} <small>· en total llevas ${pctTotal} %</small>`;
+  $("#avance .avance__clases").innerHTML = `${sem.classList.contains("modulo--eval") ? (sem.dataset.etq || "Evaluación " + sem.dataset.eval) : "Semana " + sem.dataset.modulo} <small>· en total llevas ${pctTotal} %</small>`;
   $("#avance .avance__pct").textContent = pct + "%";
   $("#avance .avance__barra span").style.width = pct + "%";
   // Contador en cada pasaje
@@ -652,12 +652,12 @@ function iniciarTraspaso() {
 /* ---------- Módulo de evaluación: se llama "Evaluación", no "Semana 5" (Agu, 11 dic) ---------- */
 function etiquetarEval() {
   $$(".modulo--eval").forEach((m) => {
-    const n = m.dataset.modulo, k = m.dataset.eval || "1";
-    const b = $(`.modbtn[data-modulo="${n}"] .modbtn__n`); if (b) b.textContent = "Evaluación " + k;
+    const n = m.dataset.modulo, k = m.dataset.eval || "1", etq = m.dataset.etq || "Evaluación " + k;
+    const b = $(`.modbtn[data-modulo="${n}"] .modbtn__n`); if (b) b.textContent = etq;
     const ss = $$("[data-seccion]", m), h = ss.filter((s) => estado.secciones[s.id]).length;
-    const p = $(`.modbtn[data-modulo="${n}"] .modbtn__p`); if (p) p.textContent = h === ss.length ? "✓ Respondida" : "Pendiente";
+    const p = $(`.modbtn[data-modulo="${n}"] .modbtn__p`); if (p) p.textContent = h === ss.length ? (m.dataset.etq ? "✓ Leída" : "✓ Respondida") : "Pendiente";
     const c = $(".modulo__clases", m); if (c) c.remove();
-    $$(`a[href="#modulo-${n}"]`).forEach((a) => { if (!a.classList.contains("modbtn")) a.innerHTML = a.innerHTML.replace(`Semana ${n}`, "Evaluación " + k); });
+    $$(`a[href="#modulo-${n}"]`).forEach((a) => { if (!a.classList.contains("modbtn")) a.innerHTML = a.innerHTML.replace(`Semana ${n}`, etq); });
   });
 }
 document.addEventListener("DOMContentLoaded", () => { [200, 1200, 3000].forEach((t) => setTimeout(etiquetarEval, t)); });
@@ -682,6 +682,8 @@ function respuestasPlanas() {
     });
     if (diario && !alguna) out.push({ id: sec.id + "-diario", semana: m?.dataset.modulo || "", dia: sec.dataset.dia || "", pasaje, pregunta: "(todo el pasaje)", respuesta: "Lo hizo en su diario o en audio (si lo subió, el link está en las filas de Foto o Audio)." });
   });
+  const lr = typeof lecturaResumen === "function" ? lecturaResumen() : null;
+  if (lr) out.push({ id: "lectura", semana: "Lectura", dia: "", pasaje: "Lectura asignada", pregunta: "Capítulos leídos", respuesta: lr });
   return out;
 }
 async function llamarNube(cuerpo) {
@@ -1048,6 +1050,57 @@ function iniciarSubir() {
   });
 }
 
+/* ---------- Lectura asignada (Agu, 12 dic) ----------
+   Capítulos del curso que debe el joven según la S4 (cuántos debe por semestre).
+   Los que ya tiene registrados salen marcados; los demás, repartidos en 4 semanas. */
+function lecturaItems() {
+  const el = $("#lect-datos"); if (!el) return null;
+  const sems = JSON.parse(el.textContent), p = estado.plan, lp = p && p.encontrado && Array.isArray(p.lectura) ? p.lectura : null;
+  const items = [];
+  sems.forEach((s) => {
+    let pend = s.caps.length;
+    if (lp) { const e = lp.find((x) => String(x.sem).replace(/[–—]/g, "-") === s.sem); pend = e ? Math.max(0, Math.min(s.caps.length, Number(e.pendientes) || 0)) : 0; }
+    const leidos = s.caps.length - pend;
+    s.caps.forEach((c, i) => items.push({ k: s.sem + "|" + i, t: c.t, u: c.u, ev: s.ev || "", ya: i < leidos }));
+  });
+  return items;
+}
+function pintarLectura() {
+  const caja = $("#lect-lista"), items = lecturaItems(); if (!caja || !items) return;
+  estado.lectura = estado.lectura || {};
+  const pend = items.filter((x) => !x.ya), ya = items.filter((x) => x.ya);
+  const li = (x) => `<li class="${x.ya || estado.lectura[x.k] ? "lect--ok" : ""}"><label><input type="checkbox" data-lect="${x.k}" ${x.ya || estado.lectura[x.k] ? "checked" : ""} ${x.ya ? "disabled" : ""}> <a href="${x.u}" target="_blank" rel="noopener">${esc(x.t)}</a></label>${x.ev && !x.ya ? ` <span class="lect__ev">Sale en la ${esc(x.ev)}</span>` : ""}</li>`;
+  let h = "";
+  if (!pend.length) h += `<p class="lect__listo">✓ Según tu registro de Seminario, ya tienes toda la lectura de este libro.</p>`;
+  else {
+    const por = Math.ceil(pend.length / 4);
+    for (let w = 0; w < 4; w++) { const g = pend.slice(w * por, (w + 1) * por); if (g.length) h += `<h3>Semana ${w + 1}</h3><ul class="lect__ul">${g.map(li).join("")}</ul>`; }
+  }
+  if (ya.length) h += `<h3>Ya registrados en Seminario</h3><ul class="lect__ul lect__ul--ya">${ya.map(li).join("")}</ul>`;
+  caja.innerHTML = h;
+  const listo = pend.every((x) => estado.lectura[x.k]);
+  estado.secciones.lectura = listo;
+  const m = caja.closest(".modulo");
+  if (m) m.classList.toggle("modulo--libre", !pend.length && !!(estado.plan && estado.plan.encontrado));
+}
+function lecturaResumen() {
+  const items = lecturaItems(); if (!items) return null;
+  const pend = items.filter((x) => !x.ya), hechos = pend.filter((x) => (estado.lectura || {})[x.k]);
+  if (!pend.length) return null;
+  return `Leyó ${hechos.length} de ${pend.length}` + (hechos.length ? ": " + hechos.map((x) => x.t).join(", ") : "");
+}
+function iniciarLectura() {
+  pintarLectura();
+  document.addEventListener("change", (ev) => {
+    const cb = ev.target.closest("input[data-lect]"); if (!cb) return;
+    estado.lectura = estado.lectura || {}; estado.lectura[cb.dataset.lect] = cb.checked;
+    pintarLectura(); guardar();
+    if (typeof actualizarProgreso === "function") actualizarProgreso();
+    if (typeof pintarAvance === "function") pintarAvance(false);
+    if (typeof programarNube === "function") programarNube();
+  });
+}
+
 /* ---------- Terminar la capacitación ---------- */
 function resumenAvance() {
   return modulos().map((m) => {
@@ -1116,5 +1169,6 @@ function iniciarFinal() {
   iniciarPlan();
   iniciarNube();
   iniciarSubir();
+  iniciarLectura();
 
 })();
