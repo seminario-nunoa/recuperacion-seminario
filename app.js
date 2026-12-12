@@ -655,7 +655,7 @@ function etiquetarEval() {
     const n = m.dataset.modulo, k = m.dataset.eval || "1", etq = m.dataset.etq || "Evaluación " + k;
     const b = $(`.modbtn[data-modulo="${n}"] .modbtn__n`); if (b) b.textContent = etq;
     const ss = $$("[data-seccion]", m), h = ss.filter((s) => estado.secciones[s.id]).length;
-    const p = $(`.modbtn[data-modulo="${n}"] .modbtn__p`); if (p) p.textContent = h === ss.length ? (m.dataset.etq ? "✓ Leída" : "✓ Respondida") : "Pendiente";
+    const p = $(`.modbtn[data-modulo="${n}"] .modbtn__p`); if (p) p.textContent = h === ss.length ? (m.dataset.eval === "I" ? "✓ Leída" : "✓ Respondida") : "Pendiente";
     const c = $(".modulo__clases", m); if (c) c.remove();
     $$(`a[href="#modulo-${n}"]`).forEach((a) => { if (!a.classList.contains("modbtn")) a.innerHTML = a.innerHTML.replace(`Semana ${n}`, etq); });
   });
@@ -1040,9 +1040,18 @@ function iniciarSubir() {
           clearTimeout(tope); s.getTracks().forEach((t) => t.stop());
           const tipo = (rec.mimeType || "audio/webm").split(";")[0];
           rec = null; bt.textContent = "🎤 Grabar audio"; bt.classList.remove("subir__grabar--on");
-          subirArchivo(caja, new Blob(trozos, { type: tipo }), "audio" + (tipo.indexOf("mp4") > 0 ? ".m4a" : ".webm"));
+          // (Agu, 12 dic) Antes de enviar: escuchar, y elegir enviar o grabar de nuevo
+          const blob = new Blob(trozos, { type: tipo }), url = URL.createObjectURL(blob);
+          const prev = $(".subir__prev", caja);
+          prev.hidden = false;
+          prev.innerHTML = `<p>Escucha tu audio antes de enviarlo:</p><audio controls src="${url}"></audio>
+            <div class="subir__btns"><button type="button" class="boton-rojo subir__enviar">Enviar a mi maestra</button><button type="button" class="boton-borde subir__otra">Grabar de nuevo</button></div>`;
+          $(".subir__estado", caja).textContent = "";
+          const cerrar = () => { prev.hidden = true; prev.innerHTML = ""; URL.revokeObjectURL(url); };
+          $(".subir__enviar", prev).addEventListener("click", () => { cerrar(); subirArchivo(caja, blob, "audio" + (tipo.indexOf("mp4") > 0 ? ".m4a" : ".webm")); });
+          $(".subir__otra", prev).addEventListener("click", () => { cerrar(); bt.click(); });
         };
-        rec.start(); bt.textContent = "⏹ Detener y enviar"; bt.classList.add("subir__grabar--on");
+        $(".subir__prev", caja).hidden = true; rec.start(); bt.textContent = "⏹ Detener"; bt.classList.add("subir__grabar--on");
         $(".subir__estado", caja).textContent = "Grabando… (máximo 5 minutos)";
         tope = setTimeout(() => rec && rec.stop(), 5 * 60 * 1000);
       } catch (e) { $(".subir__estado", caja).textContent = "No se pudo usar el micrófono. Puedes subir un audio grabado con tu celular."; }
@@ -1100,6 +1109,39 @@ function iniciarLectura() {
     if (typeof programarNube === "function") programarNube();
   });
 }
+/* ---------- Evaluaciones en un solo módulo, con pestañas (Agu, 12 dic) ---------- */
+function iniciarEvTabs() {
+  const m = $(".modulo--evtabs"); if (!m) return;
+  const ss = $$("[data-tab]", m); if (ss.length < 2) return;
+  const tabs = document.createElement("div");
+  tabs.className = "dias evtabs";
+  tabs.innerHTML = ss.map((s, k) => `<button type="button" class="dias__btn" data-tab-i="${k}">${esc(s.dataset.tab)}<small></small></button>`).join("");
+  $(".modulo__cabecera", m).after(tabs);
+  const ver = (k) => {
+    ss.forEach((s, i) => { s.hidden = i !== k; });
+    $$(".dias__btn", tabs).forEach((b) => b.classList.toggle("activo", +b.dataset.tabI === k));
+    pintarEvTabs();
+  };
+  tabs.addEventListener("click", (ev) => { const b = ev.target.closest(".dias__btn"); if (b) { ver(+b.dataset.tabI); m.scrollIntoView({ behavior: "smooth" }); } });
+  const segunHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id);
+    const s = el && el.closest("[data-tab]"); if (s && m.contains(s)) ver(ss.indexOf(s));
+  };
+  window.addEventListener("hashchange", segunHash);
+  const pend = ss.findIndex((s) => !estado.secciones[s.id]);
+  ver(pend < 0 ? 0 : pend);
+  segunHash();
+}
+function pintarEvTabs() {
+  const m = $(".modulo--evtabs"); if (!m) return;
+  const ss = $$("[data-tab]", m);
+  $$(".evtabs .dias__btn", m).forEach((b) => {
+    const s = ss[+b.dataset.tabI], ok = !!(s && estado.secciones[s.id]);
+    b.classList.toggle("hecho", ok); $("small", b).textContent = ok ? " ✓" : "";
+  });
+}
+document.addEventListener("DOMContentLoaded", () => setTimeout(iniciarEvTabs, 150));
+document.addEventListener("change", () => setTimeout(pintarEvTabs, 150));
 
 /* ---------- Terminar la capacitación ---------- */
 function resumenAvance() {

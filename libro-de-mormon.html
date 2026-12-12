@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Libro de Mormón · Recuperación de Seminario">
 <meta property="og:description" content="Recupera tus clases del Libro de Mormón.">
-<link rel="stylesheet" href="estilos.css?v=20261212e">
+<link rel="stylesheet" href="estilos.css?v=20261212f">
 </head>
 <body data-capacitacion="LDM">
 <div class="barra-sup"></div>
@@ -48,6 +48,43 @@
       <div class="barra"><span id="progreso-barra"></span></div>
     </nav>
 
+    <!-- ================= INTRODUCCIÓN DEL LIBRO ================= -->
+    <div class="modulo modulo--eval modulo--intro" data-modulo="0" id="modulo-0" data-eval="I" data-etq="Introducción">
+      <div class="modulo__cabecera"><span>Introducción</span><h2>Cómo recuperar este libro</h2></div>
+      <section class="seccion" id="intro-libro" data-seccion>
+        <h2>Qué tienes que hacer</h2>
+        <p>Para recuperar este libro tienes que completar:</p>
+        <ul>
+          <li><b>Tus semanas:</b> cada semana tiene un tema y sus pasajes del Dominio de la doctrina. Solo ves los pasajes que te tocan según tu plan. Estudia cada uno y responde las preguntas en los cuadros.</li>
+          <li><b>Repaso y proyecto:</b> al final de cada semana recitas las frases clave y haces un proyecto.</li><li><b>Lectura asignada:</b> los capítulos que te pide el curso (están más abajo, en esta misma introducción).</li>
+          <li><b>Las 2 evaluaciones:</b> están en el módulo <b>Evaluaciones</b>, al final. Son las oficiales del manual y algunas preguntas son sobre capítulos de la lectura asignada. Ahí también presionas <b>Finalizar y enviar</b>.</li>
+          <li><b>Reunión con tu maestra:</b> ella lee tus respuestas, escucha tus frases clave y ve tu proyecto.</li>
+        </ul>
+        <label class="completar"><input type="checkbox"> Ya leí qué tengo que hacer</label>
+      </section>
+      <section class="seccion" id="intro-principios" data-seccion>
+        <h2>Los principios para adquirir conocimiento espiritual</h2>
+        <div class="principios">
+        
+        <p>Seminario enseña estos principios antes que cualquier pasaje del Dominio de la doctrina:</p>
+        <ol>
+          <li><b>Actuar con fe:</b> confía en Dios y acude primero a Él con oración sincera, estudia Sus enseñanzas y obedece Sus mandamientos, y aférrate a lo que ya sabes mientras llegan más respuestas.</li>
+          <li><b>Analizar los conceptos y las preguntas con una perspectiva eterna:</b> mira cada pregunta a la luz del Plan de Salvación y de las enseñanzas del Salvador, y procura verla como la ve el Señor y no según las ideas del mundo.</li>
+          <li><b>Procurar una mayor comprensión mediante las fuentes divinamente señaladas:</b> busca la verdad en las fuentes que el Señor ha establecido, como la luz de Cristo, el Espíritu Santo, las Escrituras, tus padres y los líderes de la Iglesia, sobre todo los profetas y apóstoles.</li>
+        </ol>
+        <p>Si quieres revisarlos con más detalle, están en el <a href="https://www.churchofjesuschrist.org/study/manual/doctrinal-mastery-core-document-2023/acquiring-spiritual-knowledge?lang=spa" target="_blank" rel="noopener">Documento de base sobre el Dominio de la doctrina</a>.</p>
+        </div>
+        <label class="completar"><input type="checkbox"> Ya leí los 3 principios</label>
+      </section>
+      <section class="seccion" id="lectura" data-seccion>
+        <h2>Lectura asignada</h2>
+        <p>Además de los pasajes, el curso pide leer estos capítulos. Léelos en tus Escrituras (o con el link) y marca cada uno cuando lo termines. Te los dejamos repartidos en 4 semanas para que avances de a poco.</p>
+        <div class="lect" id="lect-lista"></div>
+        <label class="completar casilla-auto" hidden><input type="checkbox"> Lectura terminada</label>
+        <script type="application/json" id="lect-datos">[{"sem": "2024-1", "titulo": "1.er semestre de 2024", "caps": [{"t": "1 Nefi 1", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/1-ne/1?lang=spa"}, {"t": "1 Nefi 8", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/1-ne/8?lang=spa"}, {"t": "1 Nefi 11", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/1-ne/11?lang=spa"}, {"t": "2 Nefi 9:1–29", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/2-ne/9?lang=spa"}, {"t": "Mosíah 2", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/2?lang=spa"}, {"t": "Mosíah 3", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/3?lang=spa"}, {"t": "Mosíah 4", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/4?lang=spa"}, {"t": "Mosíah 5", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/5?lang=spa"}, {"t": "Alma 5", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/alma/5?lang=spa"}, {"t": "Alma 7", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/alma/7?lang=spa"}]}, {"sem": "2024-2", "titulo": "2.º semestre de 2024", "caps": [{"t": "Alma 32", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/alma/32?lang=spa"}, {"t": "Alma 33", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/alma/33?lang=spa"}, {"t": "Alma 34", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/alma/34?lang=spa"}, {"t": "3 Nefi 11", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/11?lang=spa"}, {"t": "3 Nefi 15", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/15?lang=spa"}, {"t": "3 Nefi 16", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/16?lang=spa"}, {"t": "3 Nefi 17", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/17?lang=spa"}, {"t": "3 Nefi 18", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/18?lang=spa"}, {"t": "3 Nefi 19", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/19?lang=spa"}, {"t": "3 Nefi 20", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/20?lang=spa"}, {"t": "3 Nefi 21", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/21?lang=spa"}, {"t": "Moroni 10", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/moro/10?lang=spa"}]}]</script>
+      </section>
+      <div class="modulo__nav"></div>
+    </div>
     <!-- ================= SEMANA 1 ================= -->
     <div class="modulo" data-modulo="1" id="modulo-1">
       <div class="modulo__cabecera"><span>Semana 1</span><h2>Adquirir conocimiento espiritual</h2></div>
@@ -59,16 +96,6 @@
           <p class="video__pie"><b>Élder Richard G. Scott, “Cómo obtener guía espiritual”</b><span>Un mensaje corto sobre adquirir conocimiento espiritual.</span></p>
         </div>
         <p>Esta semana estudias seis pasajes sobre cómo recibir respuestas de Dios: tener fe, orar, deleitarse en las Escrituras y aprender línea por línea con la ayuda del Espíritu Santo.</p>
-        <div class="principios">
-        <h3>Antes de empezar: los principios para adquirir conocimiento espiritual</h3>
-        <p>Seminario enseña estos principios antes que cualquier pasaje del Dominio de la doctrina:</p>
-        <ol>
-          <li><b>Actuar con fe:</b> confiar en Dios y acudir primero a Él con oración sincera, estudiando Sus enseñanzas y obedeciendo Sus mandamientos, aferrándonos a lo que ya sabemos mientras llegan más respuestas.</li>
-          <li><b>Analizar los conceptos y las preguntas con una perspectiva eterna:</b> mirar cada pregunta a la luz del Plan de Salvación y de las enseñanzas del Salvador, procurando verla como la ve el Señor y no según las ideas del mundo.</li>
-          <li><b>Procurar una mayor comprensión mediante las fuentes divinamente señaladas:</b> buscar la verdad en las fuentes que el Señor ha establecido, como la luz de Cristo, el Espíritu Santo, las Escrituras, los padres y los líderes de la Iglesia, sobre todo los profetas y apóstoles.</li>
-        </ol>
-        <p>Si quieres revisarlos con más detalle, están en el <a href="https://www.churchofjesuschrist.org/study/manual/doctrinal-mastery-core-document-2023/acquiring-spiritual-knowledge?lang=spa" target="_blank" rel="noopener">Documento de base sobre el Dominio de la doctrina</a>.</p>
-        </div>
         <h3>Los 6 pasajes de esta semana</h3>
         <ul><li><a href="#dd-2-nefi-28-30">2 Nefi 28:30</a></li><li><a href="#dd-moroni-10-4-5">Moroni 10:4–5</a></li><li><a href="#dd-eter-12-6">Éter 12:6</a></li><li><a href="#dd-mosiah-4-9">Mosíah 4:9</a></li><li><a href="#dd-2-nefi-32-3">2 Nefi 32:3</a></li><li><a href="#dd-2-nefi-32-8-9">2 Nefi 32:8–9</a></li></ul>
         <p class="lee"><b>Cómo estudiar cada pasaje:</b> mira el video, lee el pasaje en tus Escrituras, estudia las partes del manual que están en la página y responde cada pregunta en su cuadro.</p>
@@ -114,7 +141,7 @@
         <div class="subir" data-subir="dd-2-nefi-28-30">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -175,7 +202,7 @@
         <div class="subir" data-subir="dd-moroni-10-4-5">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -239,7 +266,7 @@
         <div class="subir" data-subir="dd-eter-12-6">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -318,7 +345,7 @@
         <div class="subir" data-subir="dd-mosiah-4-9">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -374,7 +401,7 @@
         <div class="subir" data-subir="dd-2-nefi-32-3">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -467,7 +494,7 @@
         <div class="subir" data-subir="dd-2-nefi-32-8-9">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -632,7 +659,7 @@
         <div class="subir" data-subir="dd-alma-7-11-13">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -698,7 +725,7 @@
         <div class="subir" data-subir="dd-alma-34-9-10">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -785,7 +812,7 @@
         <div class="subir" data-subir="dd-3-nefi-11-10-11">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -837,7 +864,7 @@
         <div class="subir" data-subir="dd-helaman-5-12">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -894,7 +921,7 @@
         <div class="subir" data-subir="dd-mosiah-3-19">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -947,7 +974,7 @@
         <div class="subir" data-subir="dd-3-nefi-12-48">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -1123,7 +1150,7 @@
         <div class="subir" data-subir="dd-2-nefi-2-25">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -1188,7 +1215,7 @@
         <div class="subir" data-subir="dd-2-nefi-2-27">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -1243,7 +1270,7 @@
         <div class="subir" data-subir="dd-alma-41-10">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -1293,7 +1320,7 @@
         <div class="subir" data-subir="dd-alma-39-9">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -1369,7 +1396,7 @@
         <div class="subir" data-subir="dd-mosiah-2-41">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -1423,7 +1450,7 @@
         <div class="subir" data-subir="dd-2-nefi-26-33">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -1611,7 +1638,7 @@
         <div class="subir" data-subir="dd-mosiah-18-8-10">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -1682,7 +1709,7 @@
         <div class="subir" data-subir="dd-3-nefi-27-20">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -1756,7 +1783,7 @@
         <div class="subir" data-subir="dd-1-nefi-3-7">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -1823,7 +1850,7 @@
         <div class="subir" data-subir="dd-mosiah-2-17">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -1903,7 +1930,7 @@
         <div class="subir" data-subir="dd-moroni-7-45-48">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -1977,7 +2004,7 @@
         <div class="subir" data-subir="dd-eter-12-27">
           <p class="subir__txt">Puedes subir una foto de tu diario o un audio con tus respuestas. Le llega a tu maestra.</p>
           <div class="subir__btns"><label class="boton-borde">📷 Subir foto o audio<input type="file" accept="image/*,audio/*" hidden></label><button type="button" class="boton-borde subir__grabar">🎤 Grabar audio</button></div>
-          <ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
+          <div class="subir__prev" hidden></div><ul class="subir__lista"></ul><p class="subir__estado" aria-live="polite"></p>
         </div>
         <label class="completar casilla-auto"><input type="checkbox"> Pasaje terminado (se marca solo cuando respondes las preguntas obligatorias)</label>
       </section>
@@ -2087,36 +2114,18 @@
 
       <div class="modulo__nav"></div>
     </div>
-    <!-- ================= LECTURA ================= -->
-    <div class="modulo modulo--eval modulo--lectura" data-modulo="5" id="modulo-5" data-eval="L" data-etq="Lectura">
-      <div class="modulo__cabecera"><span>Lectura</span><h2>Lectura asignada</h2></div>
-      <section class="seccion" id="lectura" data-seccion>
-        <h2>Capítulos que debes leer</h2>
-        <p>Además de los pasajes, el curso pide leer estos capítulos. Léelos en tus Escrituras (o con el link) y marca cada uno cuando lo termines. Te los dejamos repartidos en 4 semanas para que avances de a poco.</p>
-        <div class="lect" id="lect-lista"></div>
-        <label class="completar casilla-auto" hidden><input type="checkbox"> Lectura terminada</label>
-        <script type="application/json" id="lect-datos">[{"sem": "2024-1", "titulo": "1.er semestre de 2024", "caps": [{"t": "1 Nefi 1", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/1-ne/1?lang=spa"}, {"t": "1 Nefi 8", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/1-ne/8?lang=spa"}, {"t": "1 Nefi 11", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/1-ne/11?lang=spa"}, {"t": "2 Nefi 9:1–29", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/2-ne/9?lang=spa"}, {"t": "Mosíah 2", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/2?lang=spa"}, {"t": "Mosíah 3", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/3?lang=spa"}, {"t": "Mosíah 4", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/4?lang=spa"}, {"t": "Mosíah 5", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/5?lang=spa"}, {"t": "Alma 5", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/alma/5?lang=spa"}, {"t": "Alma 7", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/alma/7?lang=spa"}]}, {"sem": "2024-2", "titulo": "2.º semestre de 2024", "caps": [{"t": "Alma 32", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/alma/32?lang=spa"}, {"t": "Alma 33", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/alma/33?lang=spa"}, {"t": "Alma 34", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/alma/34?lang=spa"}, {"t": "3 Nefi 11", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/11?lang=spa"}, {"t": "3 Nefi 15", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/15?lang=spa"}, {"t": "3 Nefi 16", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/16?lang=spa"}, {"t": "3 Nefi 17", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/17?lang=spa"}, {"t": "3 Nefi 18", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/18?lang=spa"}, {"t": "3 Nefi 19", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/19?lang=spa"}, {"t": "3 Nefi 20", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/20?lang=spa"}, {"t": "3 Nefi 21", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/21?lang=spa"}, {"t": "Moroni 10", "u": "https://www.churchofjesuschrist.org/study/scriptures/bofm/moro/10?lang=spa"}]}]</script>
-      </section>
-      <div class="modulo__nav"></div>
-    </div>
-    <!-- ================= EVALUACIÓN 1 ================= -->
-    <div class="modulo modulo--eval" data-modulo="6" id="modulo-6" data-eval="1">
-      <div class="modulo__cabecera"><span>Evaluación 1</span><h2>Evalúa tu aprendizaje</h2></div>
+    <!-- ================= EVALUACIONES ================= -->
+    <div class="modulo modulo--eval modulo--evtabs" data-modulo="5" id="modulo-5" data-eval="E" data-etq="Evaluaciones">
+      <div class="modulo__cabecera"><span>Evaluaciones</span><h2>Evalúa tu aprendizaje</h2></div>
 
-      <section class="seccion" id="evaluacion-1" data-seccion>
+      <section class="seccion" id="evaluacion-1" data-seccion data-tab="Evaluación 1">
         <h2>Evaluación 1 del Dominio de la doctrina: 1 Nefi a Mosíah</h2>
         <p class="m-fuente">Fuente: <a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-teacher-manual-2024/52-appendix/522-teacher?lang=spa" target="_blank" rel="noopener">El Libro de Mormón: Manual del maestro de Seminario, 2024 · Apéndice</a></p>
         <p>Esta es la evaluación oficial del Dominio de la doctrina. Respóndela sin ayuda; donde dice que no uses tus Escrituras, hazlo de memoria. Tu maestra la revisará contigo.</p>
         <h3>Referencias del Dominio de la doctrina</h3><p>Escribe la referencia que corresponde a cada frase clave. No uses tus Escrituras en esta parte. Opciones: 1 Nefi 3:7 · 2 Nefi 2:25 · 2 Nefi 2:27 · Mosíah 2:41 · Mosíah 3:19.</p><ol class="m-preg desarrollo" start="1"><li>“Aquellos que guardan los mandamientos de Dios […] son bendecidos en todas las cosas”.<textarea data-resp="eval1-q1" data-pregunta="Evaluación 1 del Dominio de la doctrina: 1 Nefi a Mosíah · “Aquellos que guardan los mandamientos de Dios […] son bendecidos en todas las cosas”." rows="2" placeholder="Escribe aquí tu respuesta"></textarea></li><li>“Iré y haré lo que el Señor ha mandado”.<textarea data-resp="eval1-q2" data-pregunta="Evaluación 1 del Dominio de la doctrina: 1 Nefi a Mosíah · “Iré y haré lo que el Señor ha mandado”." rows="2" placeholder="Escribe aquí tu respuesta"></textarea></li><li>“Adán cayó para que los hombres existiesen; y existen los hombres para que tengan gozo”.<textarea data-resp="eval1-q3" data-pregunta="Evaluación 1 del Dominio de la doctrina: 1 Nefi a Mosíah · “Adán cayó para que los hombres existiesen; y existen los hombres para que tengan gozo”." rows="2" placeholder="Escribe aquí tu respuesta"></textarea></li></ol><h3>Frases clave de los pasajes</h3><p>Completa las frases clave con las palabras que faltan. No uses tus Escrituras en esta parte.</p><ol class="m-preg desarrollo" start="4"><li>“Cuando os halláis al _____ de vuestros _____, solo estáis al servicio de vuestro _____” (Mosíah 2:17).<textarea data-resp="eval1-q4" data-pregunta="Evaluación 1 del Dominio de la doctrina: 1 Nefi a Mosíah · “Cuando os halláis al _____ de vuestros _____, solo estáis al servicio de vuestro _____” (Mosíah 2:17)." rows="2" placeholder="Escribe aquí tu respuesta"></textarea></li><li>“Despoj[aos] del hombre _____, y ha[ceos] _____ por la _____ de Cristo el Señor” (Mosíah 3:19).<textarea data-resp="eval1-q5" data-pregunta="Evaluación 1 del Dominio de la doctrina: 1 Nefi a Mosíah · “Despoj[aos] del hombre _____, y ha[ceos] _____ por la _____ de Cristo el Señor” (Mosíah 3:19)." rows="2" placeholder="Escribe aquí tu respuesta"></textarea></li><li>“_____ en el nombre del Señor, como _____ […] de que habéis concertado un _____ con él” (Mosíah 18:8–10).<textarea data-resp="eval1-q6" data-pregunta="Evaluación 1 del Dominio de la doctrina: 1 Nefi a Mosíah · “_____ en el nombre del Señor, como _____ […] de que habéis concertado un _____ con él” (Mosíah 18:8–10)." rows="2" placeholder="Escribe aquí tu respuesta"></textarea></li></ol><h3>Aplicación a situaciones de la vida real</h3><p>Desde aquí puedes usar tus Escrituras. En las situaciones 1 y 2, escribe uno o más pasajes del Dominio de la doctrina que puedan ayudar y explica cómo ayudarían sus verdades.</p><ol class="m-preg desarrollo" start="7"><li>Un joven tiene que tomar una decisión importante que podría influir enormemente en su futuro. Está nervioso y no está seguro de qué decisión tomar.<textarea data-resp="eval1-q7" data-pregunta="Evaluación 1 del Dominio de la doctrina: 1 Nefi a Mosíah · Un joven tiene que tomar una decisión importante que podría influir enormemente en su futuro. Está nervioso y no está seguro de qué decisión tomar." rows="2" placeholder="Escribe aquí tu respuesta"></textarea></li><li>Una joven vive una situación que, en su opinión, hace que le resulte muy difícil guardar los mandamientos de Dios. Ella quiere ser obediente, pero le parece demasiado difícil en sus circunstancias.<textarea data-resp="eval1-q8" data-pregunta="Evaluación 1 del Dominio de la doctrina: 1 Nefi a Mosíah · Una joven vive una situación que, en su opinión, hace que le resulte muy difícil guardar los mandamientos de Dios. Ella quiere ser obediente, pero le parece demasiado difícil en sus circunstancias." rows="2" placeholder="Escribe aquí tu respuesta"></textarea></li><li>Elige cualquiera de los doce pasajes del Dominio de la doctrina desde 1 Nefi hasta Mosíah y comparte una situación en la que las verdades que se enseñan en ese pasaje podrían ayudar a un adolescente en su vida.<textarea data-resp="eval1-q9" data-pregunta="Evaluación 1 del Dominio de la doctrina: 1 Nefi a Mosíah · Elige cualquiera de los doce pasajes del Dominio de la doctrina desde 1 Nefi hasta Mosíah y comparte una situación en la que las verdades que se enseñan en ese pasaje podrían ayudar a un adolescente en su vida." rows="2" placeholder="Escribe aquí tu respuesta"></textarea></li></ol><h3>Principios para adquirir conocimiento espiritual</h3><p>Explica brevemente, con tus propias palabras, cada principio.</p><ol class="m-preg desarrollo" start="10"><li>Actuar con fe.<textarea data-resp="eval1-q10" data-pregunta="Evaluación 1 del Dominio de la doctrina: 1 Nefi a Mosíah · Actuar con fe." rows="2" placeholder="Escribe aquí tu respuesta"></textarea></li><li>Analizar los conceptos y las preguntas con una perspectiva eterna.<textarea data-resp="eval1-q11" data-pregunta="Evaluación 1 del Dominio de la doctrina: 1 Nefi a Mosíah · Analizar los conceptos y las preguntas con una perspectiva eterna." rows="2" placeholder="Escribe aquí tu respuesta"></textarea></li><li>Procurar una mayor comprensión mediante las fuentes divinamente señaladas.<textarea data-resp="eval1-q12" data-pregunta="Evaluación 1 del Dominio de la doctrina: 1 Nefi a Mosíah · Procurar una mayor comprensión mediante las fuentes divinamente señaladas." rows="2" placeholder="Escribe aquí tu respuesta"></textarea></li></ol><h3>Una situación</h3><p>Una amiga se está cuestionando por qué algunas cosas que se le han enseñado recientemente en la escuela parecen contradecir lo que Dios ha enseñado por medio de las Escrituras y los profetas actuales.</p><ol class="m-preg desarrollo" start="13"><li>¿Qué cosas específicas podría hacer para actuar con fe?<textarea data-resp="eval1-q13" data-pregunta="Evaluación 1 del Dominio de la doctrina: 1 Nefi a Mosíah · ¿Qué cosas específicas podría hacer para actuar con fe?" rows="2" placeholder="Escribe aquí tu respuesta"></textarea></li><li>¿Cómo podría ayudarla el considerar esa situación con una perspectiva eterna?<textarea data-resp="eval1-q14" data-pregunta="Evaluación 1 del Dominio de la doctrina: 1 Nefi a Mosíah · ¿Cómo podría ayudarla el considerar esa situación con una perspectiva eterna?" rows="2" placeholder="Escribe aquí tu respuesta"></textarea></li><li>Los pasajes del Dominio de la doctrina son ejemplos de fuentes divinamente señaladas. ¿Qué pasajes del Dominio de la doctrina de 1 Nefi hasta Mosíah podrían ayudar a tu amiga? ¿Cómo?<textarea data-resp="eval1-q15" data-pregunta="Evaluación 1 del Dominio de la doctrina: 1 Nefi a Mosíah · Los pasajes del Dominio de la doctrina son ejemplos de fuentes divinamente señaladas. ¿Qué pasajes del Dominio de la doctrina de 1 Nefi hasta Mosíah podrían ayudar a tu amiga? ¿Cómo?" rows="2" placeholder="Escribe aquí tu respuesta"></textarea></li></ol><h3>Influencia en tu vida</h3><ol class="m-preg desarrollo" start="16"><li>¿Qué pasaje del Dominio de la doctrina que estudiaste ha influido en ti? ¿Qué influencia ha tenido en ti? ¿Qué te enseña ese pasaje acerca del Padre Celestial y de Jesucristo?<textarea data-resp="eval1-q16" data-pregunta="Evaluación 1 del Dominio de la doctrina: 1 Nefi a Mosíah · ¿Qué pasaje del Dominio de la doctrina que estudiaste ha influido en ti? ¿Qué influencia ha tenido en ti? ¿Qué te enseña ese pasaje acerca del Padre Celestial y de Jesucristo?" rows="2" placeholder="Escribe aquí tu respuesta"></textarea></li></ol>
         <label class="completar"><input type="checkbox"> Ya respondí la evaluación</label>
       </section>
-      <div class="modulo__nav"></div>
-    </div>
-    <!-- ================= EVALUACIÓN 2 ================= -->
-    <div class="modulo modulo--eval" data-modulo="7" id="modulo-7" data-eval="2">
-      <div class="modulo__cabecera"><span>Evaluación 2</span><h2>Evalúa tu aprendizaje</h2></div>
-
-      <section class="seccion" id="evaluacion-2" data-seccion>
+      <section class="seccion" id="evaluacion-2" data-seccion data-tab="Evaluación 2">
         <h2>Evaluación 2 del Dominio de la doctrina: Alma a Moroni</h2>
         <p class="m-fuente">Fuente: <a href="https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-teacher-manual-2024/52-appendix/524-teacher?lang=spa" target="_blank" rel="noopener">El Libro de Mormón: Manual del maestro de Seminario, 2024 · Apéndice</a></p>
         <p>Esta es la evaluación oficial del Dominio de la doctrina. Respóndela sin ayuda; donde dice que no uses tus Escrituras, hazlo de memoria. Tu maestra la revisará contigo.</p>
@@ -2125,7 +2134,7 @@
       </section>
       <section class="final" id="finalizar">
         <h2>Terminar el libro</h2>
-        <p>Tu avance se va guardando solo, pero <b>todavía no se ha enviado a tu maestra</b>. Cuando termines tus semanas y las evaluaciones, presiona <b>Finalizar y enviar</b>.</p>
+        <p>Tu avance se va guardando solo, pero <b>todavía no se ha enviado a tu maestra</b>. Cuando termines tus semanas, la lectura y las evaluaciones, presiona <b>Finalizar y enviar</b>.</p>
         <div id="final-resumen"></div>
         <button type="button" class="boton-rojo boton-grande" id="final-enviar">Finalizar y enviar</button>
         <div id="final-confirmacion"></div>
@@ -2156,6 +2165,6 @@
 </main>
 
 <footer class="pie">Recuperación de Seminario · Estaca Santiago Chile Ñuñoa</footer>
-<script src="app.js?v=20261212e"></script>
+<script src="app.js?v=20261212f"></script>
 </body>
 </html>

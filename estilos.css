@@ -492,3 +492,6 @@ select, input { background-color: #fff; color: var(--texto); }
 
 /* (Agu, 12 dic) fotos de las citas en redondo, como en el Libro de Mormón */
 .m-leccion blockquote .m-head { width: 84px; height: 84px; object-fit: cover; object-position: 50% 18%; border-radius: 50%; }
+.subir__prev { margin-top: 10px; padding: 10px; background: #fff; border: 1px solid #dde5ea; border-radius: 6px; }
+.subir__prev p { margin: 0 0 6px; font-size: .92em; }
+.subir__prev audio { width: 100%; margin-bottom: 8px; }
