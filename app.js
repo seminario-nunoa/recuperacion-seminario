@@ -813,6 +813,10 @@ function pintarPlan() {
 // Agu (11 dic): si aún no hace nada en el día que le toca, parte por la introducción de la semana
 // (o por el inicio de ese día); solo se salta la introducción si ya avanzó algo en ese día.
 function irALoQueToca() {
+  if (typeof introLeida === "function" && !introLeida()) {  // (Agu, 12 dic) primero la introducción del libro
+    const m0 = $("#modulo-0"); if (m0) { if (typeof activarModulo === "function") activarModulo("0", null); setTimeout(() => m0.scrollIntoView({ behavior: "smooth" }), 60); }
+    return;
+  }
   const sig = primerPendienteDelPlan(); if (!sig) return;
   const m = sig.closest(".modulo"), d = +sig.dataset.dia || 1;
   const intro = m && $$("[data-seccion]", m).find((s) => s.id.endsWith("-intro"));
@@ -1184,10 +1188,12 @@ function introLeida() {
 }
 function bloquearLibro() {
   const bloq = !introLeida();
+  const antes = document.body.classList.contains("libro-bloqueado");
   document.body.classList.toggle("libro-bloqueado", bloq);
+  if (antes && !bloq) { const ind = $(".indice"); if (ind) setTimeout(() => ind.scrollIntoView({ behavior: "smooth" }), 80); }
   if (bloq) {
     const act = $(".modulo.activo");
-    if (act && act.id !== "modulo-0" && typeof activarModulo === "function") activarModulo("0", null);
+    if ((!act || act.id !== "modulo-0") && typeof activarModulo === "function") activarModulo("0", null);
   }
 }
 

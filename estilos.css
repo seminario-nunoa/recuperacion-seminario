@@ -532,3 +532,12 @@ body.libro-bloqueado #modulo-0 .modulo__nav { display: none; }
 .dia4-ref { font-weight: 600; margin-right: 4px; }
 .rep-opcion { border-left: 3px solid #1f5f7f; padding: 4px 0 4px 12px; margin: 10px 0 14px; }
 li.rep-opcion { list-style: none; margin-left: -18px; }
+
+/* (Agu, 12 dic) Hasta leer la introducción del libro solo se ve la introducción */
+body.libro-bloqueado .indice,
+body.libro-bloqueado #ir-plan,
+body.libro-bloqueado #avance,
+body.libro-bloqueado #plan-aviso,
+body.libro-bloqueado #reunion-maestra,
+body.libro-bloqueado #recursos,
+body.libro-bloqueado #finalizar { display: none !important; }
