@@ -1206,7 +1206,7 @@ function iniciarEvalCerrada() {
   });
   document.addEventListener("input", (ev) => {
     const b = ev.target.closest(".ev-blank"); if (!b) return;
-    const li = b.closest("li"), ta = $("textarea[data-resp]", li);
+    const li = b.closest(".ev-comp") || b.closest("li"), ta = $("textarea[data-resp]", li);
     if (ta) sincronizarEval(ta, $$(".ev-blank", li).map((x) => x.value.trim() || "___").join(" / ").replace(/^(___ \/ )*___$/, ""));
   });
   // Mostrar lo guardado
