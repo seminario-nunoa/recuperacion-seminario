@@ -1208,13 +1208,31 @@ function pintarTabs() {
 function introLeida() {
   // (Agu, 12 dic) Las semanas se abren recién al presionar "Siguiente: Semana 1"
   const m = $("#modulo-0"); if (!m) return true;
-  return !!estado.introAbierta || (!!estado.secciones["intro-libro"] && !!estado.secciones["intro-principios"]);
+  return !!estado.introAbierta;
+}
+// (Agu, 12 dic) La introducción son 2 páginas: "Qué tienes que hacer" → "Los 3 principios"; sin botones arriba
+let introPag = null;
+function mostrarIntroPag(id) {
+  introPag = id;
+  $$(".intro-pag").forEach((s) => s.classList.toggle("pag-activa", s.id === id));
 }
 function pintarIntroSiguiente() {
-  const box = $(".intro-siguiente"); if (!box) return;
-  box.hidden = !estado.secciones["intro-libro"] || introLeida();
+  if (!$("#intro-libro")) return;
+  if (!introPag) mostrarIntroPag(estado.secciones["intro-libro"] ? "intro-principios" : "intro-libro");
+  const box = $(".intro-siguiente"); if (box) box.hidden = !estado.secciones["intro-principios"] || !!estado.introAbierta;
 }
-document.addEventListener("change", (ev) => { if (ev.target.closest("#intro-libro .completar")) setTimeout(pintarIntroSiguiente, 20); });
+document.addEventListener("change", (ev) => { if (ev.target.closest("#intro-principios .completar")) setTimeout(pintarIntroSiguiente, 20); });
+document.addEventListener("click", (ev) => {
+  if (ev.target.closest("#intro-sig")) {
+    estado.secciones["intro-libro"] = true; guardar();
+    const cb = $("#intro-libro .completar input"); if (cb) cb.checked = true;
+    mostrarIntroPag("intro-principios"); pintarIntroSiguiente();
+    const m0 = $("#modulo-0"); if (m0) m0.scrollIntoView({ behavior: "smooth" });
+  } else if (ev.target.closest("#intro-ant")) {
+    mostrarIntroPag("intro-libro");
+    const m0 = $("#modulo-0"); if (m0) m0.scrollIntoView({ behavior: "smooth" });
+  }
+});
 document.addEventListener("click", (ev) => {
   if (!ev.target.closest("#abrir-semanas")) return;
   estado.introAbierta = true; guardar();
