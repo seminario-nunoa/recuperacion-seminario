@@ -426,8 +426,17 @@ const META_CLASES = ({ LDM: 93, DYC: 113, AT: 95 })[document.body.dataset.capaci
 const clasesTxt = (n) => Math.round(n);
 function marcarOpcionales() {
   $$(".m-leccion").forEach((b) => {
-    $$("textarea[data-resp]", b).filter((t) => !t.closest(".rep-opcion")).forEach((t, i) => {
-      if (i < 2 || t.dataset.opcional) return;
+    // (Agu, 12 dic) El día 4 se responde completo; en los pasajes, los 2 primeros cuadros dicen "Obligatoria"
+    if (b.closest('[id$="-repaso"]')) return;
+    $$("textarea[data-resp]", b).filter((t) => !t.closest(".rep-opcion") && !t.closest(".ev-oculto")).forEach((t, i) => {
+      if (i < 2 && !t.dataset.opcional) {
+        if (!t.previousElementSibling || !t.previousElementSibling.classList.contains("etq-obl")) {
+          const e = document.createElement("span"); e.className = "etq-obl"; e.textContent = "Obligatoria";
+          t.parentNode.insertBefore(e, t);
+        }
+        return;
+      }
+      if (t.dataset.opcional) return;
       t.dataset.opcional = "1";
       const c = t.parentNode;
       c.classList.add("opcional");
@@ -440,11 +449,15 @@ function marcarOpcionales() {
 function opcionesFuera() {
   const fuera = new Set();
   $$("[data-seccion]").forEach((sec) => {
-    const ops = $$(".ev-opcion", sec);
-    if (ops.length < 2) return;
-    let best = ops[0], bv = -1;
-    ops.forEach((o) => { const ts = $$("textarea[data-resp]", o); const v = ts.filter((t) => t.value.trim()).length / Math.max(1, ts.length); if (v > bv) { bv = v; best = o; } });
-    ops.forEach((o) => { if (o !== best) $$("textarea[data-resp]", o).forEach((t) => fuera.add(t)); });
+    // (Agu, 12 dic) cada grupo de opciones ("Basta con hacer una") se cuenta por separado
+    const grupos = {};
+    $$(".ev-opcion", sec).forEach((o) => { const g = o.dataset.grupo || "_"; (grupos[g] = grupos[g] || []).push(o); });
+    Object.values(grupos).forEach((ops) => {
+      if (ops.length < 2) return;
+      let best = ops[0], bv = -1;
+      ops.forEach((o) => { const ts = $$("textarea[data-resp]", o); const v = ts.filter((t) => t.value.trim()).length / Math.max(1, ts.length); if (v > bv) { bv = v; best = o; } });
+      ops.forEach((o) => { if (o !== best) $$("textarea[data-resp]", o).forEach((t) => fuera.add(t)); });
+    });
   });
   return fuera;
 }
@@ -655,7 +668,9 @@ function etiquetarEval() {
     const n = m.dataset.modulo, k = m.dataset.eval || "1", etq = m.dataset.etq || "Evaluación " + k;
     const b = $(`.modbtn[data-modulo="${n}"] .modbtn__n`); if (b) b.textContent = etq;
     const ss = $$("[data-seccion]", m), h = ss.filter((s) => estado.secciones[s.id]).length;
-    const p = $(`.modbtn[data-modulo="${n}"] .modbtn__p`); if (p) p.textContent = h === ss.length ? (m.dataset.eval === "I" ? "✓ Leída" : "✓ Respondida") : "Pendiente";
+    const p = $(`.modbtn[data-modulo="${n}"] .modbtn__p`);
+    const listo = m.dataset.eval === "I" ? (typeof introLeida === "function" ? introLeida() : h === ss.length) : h === ss.length;
+    if (p) { p.textContent = listo ? (m.dataset.eval === "I" ? "✓ Leída" : "✓ Respondida") : "Pendiente"; p.classList.toggle("ok", listo); }
     const c = $(".modulo__clases", m); if (c) c.remove();
     $$(`a[href="#modulo-${n}"]`).forEach((a) => { if (!a.classList.contains("modbtn")) a.innerHTML = a.innerHTML.replace(`Semana ${n}`, etq); });
   });
@@ -1119,7 +1134,6 @@ function pintarLectura() {
     let h = "";
     if (g.length) h = `<h3>Lectura de esta semana</h3><p class="lect__ayuda">Lee estos capítulos y márcalos cuando los termines.</p><ul class="lect__ul">${g.map(li).join("")}</ul>`;
     else if (!pend.length && w === 0) h = `<h3>Lectura</h3><p class="lect__listo">✓ Según tu registro de Seminario, ya tienes toda la lectura de este libro.</p>`;
-    if (w === 0 && ya.length && pend.length) h += `<p class="lect__ya">Ya tienes ${ya.length} capítulo${ya.length === 1 ? "" : "s"} registrado${ya.length === 1 ? "" : "s"} en Seminario.</p>`;
     if (h) { c.innerHTML = h; c.hidden = false; }
   });
 }
@@ -1192,14 +1206,26 @@ function pintarTabs() {
 
 /* (Agu, 12 dic) Las semanas y las evaluaciones aparecen recién cuando se lee la introducción del libro */
 function introLeida() {
+  // (Agu, 12 dic) Las semanas se abren recién al presionar "Siguiente: Semana 1"
   const m = $("#modulo-0"); if (!m) return true;
-  return $$("[data-seccion]", m).every((s) => estado.secciones[s.id]);
+  return !!estado.introAbierta || (!!estado.secciones["intro-libro"] && !!estado.secciones["intro-principios"]);
 }
+function pintarIntroSiguiente() {
+  const box = $(".intro-siguiente"); if (!box) return;
+  box.hidden = !estado.secciones["intro-libro"] || introLeida();
+}
+document.addEventListener("change", (ev) => { if (ev.target.closest("#intro-libro .completar")) setTimeout(pintarIntroSiguiente, 20); });
+document.addEventListener("click", (ev) => {
+  if (!ev.target.closest("#abrir-semanas")) return;
+  estado.introAbierta = true; guardar();
+  pintarIntroSiguiente(); bloquearLibro();
+  if (typeof irALoQueToca === "function") irALoQueToca(); else if (typeof activarModulo === "function") activarModulo("1", null);
+});
 function bloquearLibro() {
   const bloq = !introLeida();
   const antes = document.body.classList.contains("libro-bloqueado");
   document.body.classList.toggle("libro-bloqueado", bloq);
-  if (antes && !bloq) { const ind = $(".indice"); if (ind) setTimeout(() => ind.scrollIntoView({ behavior: "smooth" }), 80); }
+  pintarIntroSiguiente();
   if (bloq) {
     const act = $(".modulo.activo");
     if ((!act || act.id !== "modulo-0") && typeof activarModulo === "function") activarModulo("0", null);

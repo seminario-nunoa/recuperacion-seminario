@@ -552,3 +552,15 @@ body.libro-bloqueado #finalizar { display: none !important; }
 .ev-op input[type=radio]:checked::after { content: "✓"; color: #fff; font-size: 13px; line-height: 1; }
 p.ev-escr { font-weight: 400 !important; color: #3d4a55; }
 .ev-blank { background: transparent !important; border: 0 !important; border-bottom: 1px solid #3d4a55 !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* (Agu, 12 dic) introducción sin pestañas: botón para pasar a la Semana 1 */
+.intro-dd { font-style: italic; color: #3d4a55; }
+.intro-siguiente { margin-top: 14px; text-align: right; }
+.intro-siguiente .boton { background: #1f5f7f; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-size: 1rem; cursor: pointer; }
+
+/* (Agu, 12 dic) cuadros obligatorios, aviso del pasaje y "Leída/Respondida" en verde */
+.etq-obl{display:inline-block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#1f5f7f;background:#e3eef4;border-radius:999px;padding:.1rem .55rem;margin:.4rem 0 .25rem}
+.casilla-auto input{display:none}
+.casilla-auto{font-size:.92em;color:#5b6770;font-style:italic}
+.modbtn__p.ok{color:#2e7d32;font-weight:600}
+.intro-siguiente .boton{font-family:inherit;font-weight:600}
