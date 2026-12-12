@@ -1103,10 +1103,19 @@ function pintarLectura() {
   // solo las semanas que el joven tiene que hacer
   const vis = cajas.filter((c) => { const m = c.closest(".modulo"); return m && !m.classList.contains("modulo--libre"); });
   const usar = vis.length ? vis : cajas;
-  const por = Math.ceil(pend.length / usar.length);
+  // (Agu, 12 dic) El capítulo de cada pasaje va en la semana en que se estudia ese pasaje; el resto se reparte parejo, en orden.
+  const cap = (t) => String(t).split(":")[0].replace(/\s+/g, " ").trim();
+  const grupos = usar.map(() => []), libres = [];
+  const caps = usar.map((c) => new Set($$(".sem-listas > div:not(.lect-sem) li a", c.closest(".modulo")).map((a) => cap(a.textContent))));
+  pend.forEach((x) => { const w = caps.findIndex((s) => s.has(cap(x.t))); if (w >= 0) grupos[w].push(x); else libres.push(x); });
+  const meta = Math.ceil(pend.length / usar.length);
+  let iw = 0;
+  libres.forEach((x) => { while (iw < usar.length - 1 && grupos[iw].length >= meta) iw++; grupos[iw].push(x); });
+  const orden = new Map(pend.map((x, i) => [x.k, i]));
+  grupos.forEach((g) => g.sort((a, b) => orden.get(a.k) - orden.get(b.k)));
   cajas.forEach((c) => { c.innerHTML = ""; c.hidden = true; });
   usar.forEach((c, w) => {
-    const g = pend.slice(w * por, (w + 1) * por);
+    const g = grupos[w];
     let h = "";
     if (g.length) h = `<h3>Lectura de esta semana</h3><p class="lect__ayuda">Lee estos capítulos y márcalos cuando los termines.</p><ul class="lect__ul">${g.map(li).join("")}</ul>`;
     else if (!pend.length && w === 0) h = `<h3>Lectura</h3><p class="lect__listo">✓ Según tu registro de Seminario, ya tienes toda la lectura de este libro.</p>`;
