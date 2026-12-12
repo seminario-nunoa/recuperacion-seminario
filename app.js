@@ -680,7 +680,7 @@ function respuestasPlanas() {
       alguna = true;
       out.push({ id: ta.dataset.resp, semana: m?.dataset.modulo || "", dia: sec.dataset.dia || "", pasaje, pregunta: ta.dataset.pregunta || "", respuesta: r });
     });
-    if (diario && !alguna) out.push({ id: sec.id + "-diario", semana: m?.dataset.modulo || "", dia: sec.dataset.dia || "", pasaje, pregunta: "(todo el pasaje)", respuesta: "Lo hizo en su diario: debe mandar la foto a su maestra." });
+    if (diario && !alguna) out.push({ id: sec.id + "-diario", semana: m?.dataset.modulo || "", dia: sec.dataset.dia || "", pasaje, pregunta: "(todo el pasaje)", respuesta: "Lo hizo en su diario o en audio (si lo subió, el link está en las filas de Foto o Audio)." });
   });
   return out;
 }
@@ -969,6 +969,85 @@ function prepRespuestas() {
 setTimeout(prepRespuestas, 500);
 setTimeout(prepRespuestas, 2000);
 
+/* ---------- Foto o audio por pasaje (Agu, 12 dic) ---------- */
+// El joven sube una foto de su diario o un audio; se guarda en el Drive de la estaca
+// y queda con su link en la planilla, junto a sus respuestas.
+const SUBIR_MAX = 15 * 1024 * 1024;
+function aBase64(blob) {
+  return new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = mal; r.readAsDataURL(blob); });
+}
+function achicarFoto(file) {
+  return new Promise((ok) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob((b) => ok(b || file), "image/jpeg", 0.82);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ok(file); };
+    img.src = url;
+  });
+}
+function pintarSubidos(caja) {
+  const id = caja.dataset.subir, lista = (estado.archivos || {})[id] || [];
+  $(".subir__lista", caja).innerHTML = lista.map((a) => `<li>✓ ${a.tipo === "foto" ? "Foto enviada" : "Audio enviado"} a tu maestra (${a.hora})</li>`).join("");
+}
+async function subirArchivo(caja, blob, nombreArchivo) {
+  const est = $(".subir__estado", caja), c = estado.consejero;
+  if (!c || !c.nombre) { est.textContent = "Primero escribe tu nombre arriba."; return; }
+  if (!CONFIG.ENDPOINT) { est.textContent = "No se pudo enviar."; return; }
+  let tipo = blob.type || "";
+  if (tipo.indexOf("image/") === 0) { blob = await achicarFoto(blob); tipo = "image/jpeg"; nombreArchivo = "foto.jpg"; }
+  if (!/^(image|audio)\//.test(tipo)) { est.textContent = "Solo se pueden subir fotos o audios."; return; }
+  if (blob.size > SUBIR_MAX) { est.textContent = "El archivo es muy grande (máximo 15 MB). Prueba con un audio más corto."; return; }
+  const sec = caja.closest("[data-seccion]"), m = sec && sec.closest(".modulo");
+  est.textContent = "Enviando… no cierres la página.";
+  caja.classList.add("subir--enviando");
+  try {
+    const r = await llamarNube({
+      accion: "archivo", libro: CONFIG.CAPACITACION, nombre: c.nombre, barrio: c.barrio,
+      seccion: caja.dataset.subir, semana: m?.dataset.modulo || "", dia: sec?.dataset.dia || "",
+      pasaje: ($("h2", sec)?.textContent || "").trim(), tipo, nombreArchivo, datos: await aBase64(blob)
+    });
+    if (!r || !r.ok) throw new Error((r && r.error) || "error");
+    estado.archivos = estado.archivos || {};
+    (estado.archivos[caja.dataset.subir] = estado.archivos[caja.dataset.subir] || []).push({ tipo: tipo.indexOf("image") === 0 ? "foto" : "audio", hora: new Date().toLocaleString("es-CL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) });
+    guardar(); pintarSubidos(caja);
+    est.textContent = "";
+  } catch (e) {
+    est.textContent = e.message === "grande" ? "El archivo es muy grande. Prueba con uno más corto." : "No se pudo enviar. Revisa tu internet e inténtalo de nuevo.";
+  } finally { caja.classList.remove("subir--enviando"); }
+}
+function iniciarSubir() {
+  $$("[data-subir]").forEach((caja) => {
+    pintarSubidos(caja);
+    const inp = $("input[type=file]", caja);
+    inp.addEventListener("change", () => { const f = inp.files[0]; inp.value = ""; if (f) subirArchivo(caja, f, f.name); });
+    const bt = $(".subir__grabar", caja);
+    if (!navigator.mediaDevices || !window.MediaRecorder) { bt.hidden = true; return; }
+    let rec = null, trozos = [], tope = null;
+    bt.addEventListener("click", async () => {
+      if (rec) { rec.stop(); return; }
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+        rec = new MediaRecorder(s); trozos = [];
+        rec.ondataavailable = (e) => e.data.size && trozos.push(e.data);
+        rec.onstop = () => {
+          clearTimeout(tope); s.getTracks().forEach((t) => t.stop());
+          const tipo = (rec.mimeType || "audio/webm").split(";")[0];
+          rec = null; bt.textContent = "🎤 Grabar audio"; bt.classList.remove("subir__grabar--on");
+          subirArchivo(caja, new Blob(trozos, { type: tipo }), "audio" + (tipo.indexOf("mp4") > 0 ? ".m4a" : ".webm"));
+        };
+        rec.start(); bt.textContent = "⏹ Detener y enviar"; bt.classList.add("subir__grabar--on");
+        $(".subir__estado", caja).textContent = "Grabando… (máximo 5 minutos)";
+        tope = setTimeout(() => rec && rec.stop(), 5 * 60 * 1000);
+      } catch (e) { $(".subir__estado", caja).textContent = "No se pudo usar el micrófono. Puedes subir un audio grabado con tu celular."; }
+    });
+  });
+}
+
 /* ---------- Terminar la capacitación ---------- */
 function resumenAvance() {
   return modulos().map((m) => {
@@ -1036,5 +1115,6 @@ function iniciarFinal() {
   iniciarDias();
   iniciarPlan();
   iniciarNube();
+  iniciarSubir();
 
 })();

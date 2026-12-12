@@ -470,3 +470,13 @@ select, input { background-color: #fff; color: var(--texto); }
 .eval-intro{margin:1rem 0}
 /* (Agu, 11 dic) portada más alta y de la misma altura en los 3 libros */
 .foto-portada img { height: clamp(300px, 68vh, 760px); aspect-ratio: auto; max-height: none; }
+/* (Agu, 12 dic) subir foto o audio por pasaje */
+.subir { border: 1px dashed #b9c7cf; border-radius: 6px; padding: 10px 12px; margin: 0 0 14px; background: #f7fafb; }
+.subir__txt { margin: 0 0 8px; font-size: .92em; }
+.subir__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.subir__btns label { display: inline-flex; align-items: center; }
+.subir__grabar--on { background: #fdecea; border-color: #c62828; color: #c62828; }
+.subir__lista { list-style: none; margin: 8px 0 0; padding: 0; color: #2e7d32; font-size: .92em; }
+.subir__estado { margin: 6px 0 0; font-size: .9em; color: #555; }
+.subir__estado:empty { display: none; }
+.subir--enviando { opacity: .6; pointer-events: none; }
