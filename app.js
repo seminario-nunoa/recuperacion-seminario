@@ -33,6 +33,10 @@ const guardar = () => localStorage.setItem(CLAVE, JSON.stringify(estado));
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// (Agu, 20 dic) Modo "Estaca": quien escribe "Estaca" como nombre puede revisar cualquier libro y semana,
+// sin plan personal y sin guardar nada en la planilla.
+const sinTildes = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+const esEstaca = () => !!(estado.consejero && (estado.consejero.estaca || sinTildes(estado.consejero.nombre) === "estaca"));
 let DATOS = { estacas: {}, videos: [], fotos: [], infoSesiones: [], preguntas: [], modulos: [] };
 
 /* ---------- Contenido ---------- */
@@ -61,7 +65,7 @@ async function cargarDatos() {
 
 /* ---------- Envío a la planilla ---------- */
 function enviar(tipo, datos) {
-  if (!CONFIG.ENDPOINT || !estado.consejero) return;
+  if (!CONFIG.ENDPOINT || !estado.consejero || esEstaca()) return;
   const cuerpo = { tipo, capacitacion: CONFIG.CAPACITACION, fecha: new Date().toISOString(), ...estado.consejero, ...datos };
   // text/plain evita la verificación CORS; Apps Script lo recibe igual en e.postData.contents
   fetch(CONFIG.ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cuerpo) }).catch(() => {});
@@ -203,13 +207,18 @@ function iniciarRegistro() {
   const pintar = () => {
     const c = estado.consejero;
     reg.classList.toggle("registro--ok", !!c);
-    if (c) $("#reg-nombre-saludo").textContent = [c.nombre, c.barrio].filter(Boolean).join(" · ");
+    if (c) $("#reg-nombre-saludo").textContent = esEstaca() ? "Estaca (modo revisión: puedes ver todos los libros y semanas; nada se guarda en la planilla)" : [c.nombre, c.barrio].filter(Boolean).join(" · ");
   };
   $("#reg-form").addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const f = ev.target, msg = $("#reg-mensaje"), boton = $("button[type=submit]", f);
     const datos = { nombre: f.nombre.value.trim(), barrio: "" };
     msg.textContent = "";
+    if (sinTildes(datos.nombre) === "estaca") {
+      Object.keys(estado).forEach((k) => delete estado[k]);
+      Object.assign(estado, { secciones: {}, repasos: {}, bailes: [], respuestas: {}, consejero: { nombre: "Estaca", barrio: "", estaca: true }, plan: null, introAbierta: true });
+      guardar(); location.reload(); return;
+    }
     if (CONFIG.ENDPOINT) {
       boton.disabled = true; msg.textContent = "Revisando…";
       try {
@@ -702,10 +711,12 @@ function respuestasPlanas() {
   return out;
 }
 async function llamarNube(cuerpo) {
+  if (esEstaca() && cuerpo.accion !== "cargar") return { ok: false, estaca: true };
   const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cuerpo) });
   return r.json();
 }
 function subirNube() {
+  if (esEstaca()) { pintarNube("estaca"); return; }
   const c = estado.consejero;
   if (!CONFIG.ENDPOINT || !c || !c.nombre) return;
   const lecciones = $$(".m-leccion");
@@ -725,7 +736,7 @@ function programarNube() {
 function pintarNube(s) {
   const el = $("#nube-estado");
   if (!el) return;
-  el.textContent = { enviando: "Guardando…", ok: "✓ Guardado en línea", error: "Sin conexión: se guardará cuando vuelva internet" }[s] || "";
+  el.textContent = { estaca: "Modo estaca: no se guarda en la planilla", enviando: "Guardando…", ok: "✓ Guardado en línea", error: "Sin conexión: se guardará cuando vuelva internet" }[s] || "";
   el.className = "nube nube--" + s;
 }
 function iniciarNube() {
@@ -1034,6 +1045,7 @@ document.addEventListener("click", (ev) => {
 async function subirArchivo(caja, blob, nombreArchivo) {
   const est = $(".subir__estado", caja), c = estado.consejero;
   if (!c || !c.nombre) { est.textContent = "Primero escribe tu nombre arriba."; return; }
+  if (esEstaca()) { est.textContent = "En modo Estaca no se envían fotos ni audios."; return; }
   if (!CONFIG.ENDPOINT) { est.textContent = "No se pudo enviar."; return; }
   let tipo = blob.type || "";
   if (tipo.indexOf("image/") === 0) { blob = await achicarFoto(blob); tipo = "image/jpeg"; nombreArchivo = "foto.jpg"; }
@@ -1208,7 +1220,7 @@ function pintarTabs() {
 function introLeida() {
   // (Agu, 12 dic) Las semanas se abren recién al presionar "Siguiente: Semana 1"
   const m = $("#modulo-0"); if (!m) return true;
-  return !!estado.introAbierta;
+  return !!estado.introAbierta || esEstaca();
 }
 // (Agu, 12 dic) La introducción son 2 páginas: "Qué tienes que hacer" → "Los 3 principios"; sin botones arriba
 let introPag = null;
