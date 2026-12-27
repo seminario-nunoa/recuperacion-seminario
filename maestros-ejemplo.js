@@ -9,6 +9,7 @@
     { nombre: "Ejemplo Vera, Josefa", barrio: "Ejemplo", libros: { LDM: l(93, 0, "", 0, ["2024-1", 10, true], ["2024-2", 12, true]), AT: l(88, 0, "", 0, ["2026-1", 11, true], ["2026-2", 18, true]) } },
     { nombre: "Ejemplo Díaz, Tomás", barrio: "Ejemplo", libros: {} }
   ];
+  jovenes.forEach((j, i) => { j.con = i === 1 ? ["Otra maestra"] : []; });
   const filas = {};
   let n = 0;
   const poner = (j, c, semana, d, pasaje, pregunta, respuesta, extra = {}) => (filas[j + c] ||= []).push({ id: "ej|" + (extra.ev ? `eval${extra.ev}-` : "") + (++n) + (extra.diario ? "-diario" : ""), semana, dia: d, pasaje, pregunta, respuesta, archivo: "", fecha: hoy - dia, nota: "", comentario: "", pendiente: true, revisada: 0, reviso: "", ...extra });
@@ -44,7 +45,8 @@
   }
   window.EJEMPLO_MAESTROS = async (accion, d) => {
     if (accion === "maestroEntrar") return { ok: true, sesion: "ejemplo" };
-    if (accion === "maestroJovenes") { contar(); return { ok: true, nombre: "maestra de ejemplo", jovenes }; }
+    if (accion === "maestroJovenes") { contar(); return { ok: true, nombre: "maestra de ejemplo", elige: true, jovenes: jovenes.map((j) => ({ ...j, mio: j.con.includes("maestra de ejemplo") })) }; }
+    if (accion === "maestroElegir") { const yo = "maestra de ejemplo"; jovenes.forEach((j) => { j.con = j.con.filter((n) => n !== yo); if (d.jovenes.some((x) => x.nombre === j.nombre && x.barrio === j.barrio)) j.con.push(yo); }); return { ok: true }; }
     if (accion === "maestroRespuestas") return { ok: true, leido: Date.now(), filas: (filas[jovenes.findIndex((j) => j.nombre === d.joven) + d.libro] || []).map((f) => ({ ...f })) };
     if (accion === "maestroClases") {
       const c = d.libro, j = jovenes.find((x) => x.nombre === d.joven), L = { LDM: ["Helamán 5:1–13", "Dominio de la doctrina: Helamán 5:12", "2 Nefi 28:27–32", "Alma 7:1–13", "Mosíah 28", "Repaso del Dominio de la doctrina 1"], DYC: ["Doctrina y Convenios 21", "Doctrina y Convenios 64:1–17", "Fijar metas"], AT: ["Génesis 39", "Éxodo 20:12–17", "Rut"] }[c];
