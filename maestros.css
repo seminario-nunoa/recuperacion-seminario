@@ -146,3 +146,8 @@
 html:has(.pm-fijo) { scroll-padding-top: 76px; }
 .pm-fijo { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 20px; margin: 0 -16px 8px; padding: 10px 16px; background: #fff; border-bottom: 1px solid #cfd5d7; }
 .pm-fijo h1 { margin: 0; font-size: clamp(20px, 4vw, 28px); } .pm-fijo span { font-size: 14px; color: #4c5558; }
+
+.pm-porver { list-style: none; margin: 0; padding: 0; }
+.pm-porver li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid #e3e7e8; }
+.pm-porver small { display: block; font-size: 14px; color: #5a6366; } .pm-porver button { flex: none; }
+@media (max-width: 560px) { .pm-menu div { gap: 4px 15px; } .pm-menu button { font-size: 14.5px; } }
