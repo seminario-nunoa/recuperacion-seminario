@@ -336,20 +336,29 @@
       if (!ds.length) (/repaso|pr[aá]ctica|eval/i.test(x.leccion) ? repasos : otras).push(x);
     });
     const fila = (x) => {
-      const [s, t] = ESTADO[x.estado], [d, m, a] = x.fecha.split("-"), nombre = esc(x.leccion.replace(/^(Lecc(i[oó]n)?\.? ?)?\d+:? \*?(?=[A-Za-zÁÉÍÓÚÑ1-4“])/, "").replace(/ \d{3}$/, ""));
+      const [s, t] = ESTADO[x.estado], [d, m, a] = x.fecha.split("-"), nombre = esc(x.leccion.replace(/^(?![1-4] (?:Nefi|Samuel|Reyes|Cr[oó]nicas|Corintios|Tesalonicenses|Timoteo|Pedro|Juan)\b)(Lecc(i[oó]n)?\.? ?)?\d+:? \*?(?=[A-Za-zÁÉÍÓÚÑ1-4“])/, "").replace(/ \d{3}$/, ""));
       return `<li class="pm-clase pm-clase--${x.estado}"><b>${s} ${t}</b><span>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${nombre}</a>` : nombre}</span><small>${esc(a ? `${d}/${m}/${a.slice(2)}` : x.fecha)}</small></li>`;
     };
     const cuenta = (xs) => `fue o recuperó ${xs.filter((x) => x.estado === "fue" || x.estado === "recuperada").length} de ${xs.length}`;
     const otraUnidad = [...new Set(r.clases.filter((x) => x.estado === "nose").map((x) => x.sem))];
     const semestres = [...new Set(r.clases.map((x) => x.sem))].sort().map((x) => `${x.endsWith("-1") ? "primer" : "segundo"} semestre de ${x.slice(0, 4)}`);
+    // Qué pasó con las clases de un pasaje, dicho completo
+    const resumen = (d) => {
+      const xs = por[d] || [], falto = xs.filter((x) => x.estado === "falto").length, nose = xs.filter((x) => x.estado === "nose").length;
+      if (!xs.length) return `<b>No debe clases de este pasaje.</b> ${d} no aparece en la guía de clases del ${semestres.join(" ni del ")}, así que no faltó a ninguna.`;
+      if (falto) return `<b>Faltó a ${xs.length === 1 ? "la única clase" : falto === xs.length ? `las ${falto} clases` : `${falto} de las ${xs.length} clases`} de este pasaje.</b>`;
+      if (nose) return `<b>No se sabe a cuáles fue</b>, porque cursó ese semestre en otra unidad.`;
+      return `<b>No debe clases de este pasaje.</b> ${xs.length === 1 ? "Fue a la única clase que hubo o la recuperó." : `Fue a las ${xs.length} clases que hubo o las recuperó.`}`;
+    };
+    const conFalta = (DOMINIOS[libro] || []).filter((d) => (por[d] || []).some((x) => x.estado === "falto"));
     const hechos = DOMINIOS[libro] ? DOMINIOS[libro].filter((d) => pag.has(d)).length : 0;
     const resto = (t, xs) => xs.length ? `<details class="pm-pasaje"><summary><span>${t}</span><span class="pm-etq">${cuenta(xs)}</span></summary><ul class="pm-clases pm-pasaje__cuerpo">${xs.map(fila).join("")}</ul></details>` : "";
     caja.innerHTML = `<p class="pm-suave">Aquí están los ${(DOMINIOS[libro] || []).length} pasajes del Dominio de la doctrina de este libro. En cada uno se ve a qué clases fue y a cuáles faltó${semestres.length ? ` en ${semestres.length > 1 ? "los semestres" : "el semestre"} que tiene que recuperar (${semestres.join(" y ")})` : ""}.</p>
-      <p><b>Clases:</b> ${cuenta(r.clases)}.<br><b>Pasajes que ya trabajó en la página:</b> ${hechos} de ${(DOMINIOS[libro] || []).length}.</p>
+      <p><b>Clases:</b> ${cuenta(r.clases)}.<br><b>Pasajes con clases que faltó:</b> ${conFalta.length ? `${conFalta.length} de ${DOMINIOS[libro].length}${conFalta.length === DOMINIOS[libro].length ? "" : ` (números ${conFalta.map((d) => DOMINIOS[libro].indexOf(d) + 1).join(", ")})`}` : "ninguno"}.<br><b>Pasajes que ya trabajó en la página:</b> ${hechos} de ${(DOMINIOS[libro] || []).length}.</p>
       ${otraUnidad.length ? `<p class="pm-suave">El ${otraUnidad.join(" y el ")} lo cursó en otra unidad: se sabe cuántas clases le faltan, pero no cuáles.</p>` : ""}
       ${(DOMINIOS[libro] || []).map((d, i) => {
         const x = pag.get(d), [c, t] = x ? estadoDe(x) : ["", "Sin hacer"];
-        return `<div class="pm-dom"><div class="pm-dom__cab"><b>${i + 1}. ${d}</b><span class="pm-etq${c ? " pm-etq--" + c : ""}">En la página: ${t.toLowerCase()}</span></div>${por[d] ? `<ul class="pm-clases">${por[d].map(fila).join("")}</ul>` : `<p class="pm-suave">No faltó a ninguna clase de este pasaje: no estaba entre las clases de ${semestres.length > 1 ? "esos semestres" : "ese semestre"}.</p>`}</div>`;
+        return `<div class="pm-dom"><div class="pm-dom__cab"><b>${i + 1}. ${d}</b><span class="pm-etq${c ? " pm-etq--" + c : ""}">Tarea en la página: ${t.toLowerCase()}</span></div><p class="pm-dom__que">${resumen(d)}</p>${por[d] ? `<ul class="pm-clases">${por[d].map(fila).join("")}</ul>` : ""}</div>`;
       }).join("")}
       <h2>Clases que no son de un dominio</h2>${resto("Repasos, prácticas y evaluaciones", repasos)}${resto("Otras clases del libro", otras)}`;
   }
@@ -452,6 +461,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261227m"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261227n"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();

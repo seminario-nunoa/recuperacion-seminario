@@ -151,3 +151,4 @@ html:has(.pm-fijo) { scroll-padding-top: 76px; }
 .pm-porver li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid #e3e7e8; }
 .pm-porver small { display: block; font-size: 14px; color: #5a6366; } .pm-porver button { flex: none; }
 @media (max-width: 560px) { .pm-menu div { gap: 4px 15px; } .pm-menu button { font-size: 14.5px; } }
+.pm-dom .pm-dom__que { font-size: 15px; margin: 0 0 4px; }
