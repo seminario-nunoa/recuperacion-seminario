@@ -50,6 +50,13 @@
     j.libros[c].pasajes = u(fs); j.libros[c].pendientes = u(fs.filter((f) => f.pendiente));
     [1, 2].forEach((k) => { const e = fs.filter((f) => f.ev === k); if (e.length) j.libros[c].evs[k] = e.some((f) => f.pendiente) ? "revisar" : e.some((f) => f.nota === "Por completar") ? "completar" : "revisada"; });
   }));
+  // A cada "Leyó N de M" le pone los títulos de los N primeros capítulos que debe
+  const leer = (lecturasDe) => Promise.all(jovenes.flatMap((j) => Object.entries(j.libros).map(async ([c, x]) => {
+    const n = +(x.lectura.match(/^Leyó (\d+) de \d+$/) || [])[1];
+    if (!n) return;
+    const debe = (await lecturasDe(c)).flatMap((s) => { const y = x.sem.find((z) => z.sem === s.sem); return y ? s.caps.slice(s.caps.length - Math.min(s.caps.length, y.cap)) : []; });
+    x.lectura += ": " + debe.slice(0, n).map((k) => k.t).join(", ");
+  })));
   const b64 = (bytes) => { let s = ""; bytes.forEach((b) => { s += String.fromCharCode(b); }); return btoa(s); };
   function foto() {
     const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = 640; c.height = 400;
@@ -65,9 +72,9 @@
     for (let i = 0; i < m; i++) b[44 + i] = 128 + 30 * Math.sin(i / r * 2 * Math.PI * 330) * Math.min(1, (m - i) / r);
     return b64(b);
   }
-  window.EJEMPLO_MAESTROS = async (accion, d) => {
+  window.EJEMPLO_MAESTROS = async (accion, d, lecturasDe) => {
     if (accion === "maestroEntrar") return { ok: true, sesion: "ejemplo" };
-    if (accion === "maestroJovenes") { contar(); return { ok: true, nombre: ESTACA ? "Líderes de estaca" : YO, elige: !ESTACA, jovenes: jovenes.filter((j) => ESTACA || j.barrio === "Grecia").map((j) => ({ ...j, mio: j.con.includes(YO) })) }; }
+    if (accion === "maestroJovenes") { contar(); await leer(lecturasDe); return { ok: true, nombre: ESTACA ? "Líderes de estaca" : YO, elige: !ESTACA, jovenes: jovenes.filter((j) => ESTACA || j.barrio === "Grecia").map((j) => ({ ...j, mio: j.con.includes(YO) })) }; }
     if (accion === "maestroElegir") { const yo = YO; jovenes.forEach((j) => { j.con = j.con.filter((n) => n !== yo); if (d.jovenes.some((x) => x.nombre === j.nombre && x.barrio === j.barrio)) j.con.push(yo); }); return { ok: true }; }
     if (accion === "maestroRespuestas") return { ok: true, leido: Date.now(), filas: (filas[jovenes.findIndex((j) => j.nombre === d.joven) + d.libro] || []).map((f) => ({ ...f })) };
     if (accion === "maestroClases") {

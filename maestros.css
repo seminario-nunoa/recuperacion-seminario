@@ -154,12 +154,9 @@ html:has(.pm-fijo) { scroll-padding-top: 76px; }
 .pm-dom .pm-dom__que { font-size: 15px; margin: 0 0 4px; }
 
 /* Pasajes: el número va en un círculo, para que no se confunda con "1 Nefi" o "2 Nefi" */
-.pm-dom__t { display: inline-flex; align-items: center; gap: 10px; }
-.pm-num { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pfj-azul); color: #fff; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .pm-breve { list-style: none; margin: 0; padding: 0; }
 .pm-breve li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 16px; padding: 8px 0; border-top: 1px solid #e3e7e8; font-size: 15px; }
-.pm-breve small { font-size: 14px; color: #5a6366; } .pm-breve .pm-num { background: #e6eaeb; color: #4c5558; }
-
+.pm-breve small { font-size: 14px; color: #5a6366; } .pm-breve 
 /* Estaca: cifras, tabla por barrio y ficha */
 .pm-cifras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; list-style: none; margin: 0 0 12px; padding: 0; }
 .pm-cifras button { display: flex; flex-direction: column; gap: 4px; width: 100%; height: 100%; padding: 14px 16px; text-align: left; border: 1px solid #cfd5d7; border-radius: 4px; background: #fff; color: var(--texto); cursor: pointer; }
@@ -183,3 +180,7 @@ html:has(.pm-fijo) { scroll-padding-top: 76px; }
   .pm-papel .pm-clase { font-size: 11px; padding: 2px 0; break-inside: avoid; } .pm-papel .pm-suave { font-size: 11px; }
 }
 @media (max-width: 420px) { .pm-estaca th:first-child { width: 30%; } .pm-estaca thead th { font-size: 11px; } }
+.pm-seg { flex-wrap: wrap; } .pm-seg button { flex: 1 1 auto; }
+@media (max-width: 560px) { .pm-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--pfj-azul); } .pm-seg button:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+.pm-lect { list-style: none; margin: 0 0 14px; padding: 0; columns: 2; column-gap: 28px; } .pm-lect li { padding: 5px 0; break-inside: avoid; font-size: 16px; }
+.pm-lect--si span { color: #0a6130; font-weight: 700; } .pm-lect--no span { color: #a80028; }
