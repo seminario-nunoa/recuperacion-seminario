@@ -23,19 +23,11 @@
 .pm-filtro button { min-height: 44px; border: 1px solid #7c8689; border-radius: 22px; background: #fff; color: var(--texto); padding: 6px 16px; font-size: 15px; cursor: pointer; }
 .pm-filtro button[aria-pressed=true] { background: var(--pfj-azul); border-color: var(--pfj-azul); color: #fff; font-weight: 600; }
 
-.pm-lista { list-style: none; margin: 0; padding: 0; }
-.pm-joven { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid #cfd5d7; border-radius: 6px; padding: 16px 18px; margin: 0 0 12px; cursor: pointer; font-size: 16px; color: var(--texto); }
-.pm-joven:hover { border-color: var(--pfj-azul); }
-.pm-joven__cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
-.pm-joven__cab b { font-size: 18px; line-height: 1.3; overflow-wrap: anywhere; }
-.pm-joven small { display: block; font-size: 14px; color: #5a6366; font-weight: 400; }
 .pm-etq { flex: none; font-size: 13px; font-weight: 700; border-radius: 12px; padding: 3px 11px; background: #eef1f2; color: #4c5558; white-space: nowrap; }
 .pm-etq--falta { background: #fde9b8; color: #6b4700; }
 .pm-etq--lista { background: #dcf1e3; color: #0a6130; }
 .pm-etq--completar { background: #fbdfe4; color: #97002a; }
-.pm-libro { display: grid; grid-template-columns: 170px 1fr 82px; align-items: center; gap: 10px; font-size: 14px; margin-top: 6px; }
-.pm-libro span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-.pm-barra { height: 8px; border-radius: 4px; background: #e6eaeb; overflow: hidden; }
+.pm-barra { display: block; height: 6px; margin-top: 4px; border-radius: 4px; background: #e6eaeb; overflow: hidden; }
 .pm-barra i { display: block; height: 100%; background: var(--pfj-verde); }
 
 .pm-tabs { display: flex; gap: 4px; border-bottom: 1px solid #cfd5d7; margin: 18px 0 16px; overflow-x: auto; }
@@ -59,8 +51,6 @@
 .pm-pasaje textarea { display: block; width: 100%; min-height: 76px; resize: vertical; font-size: 16px; color: var(--texto); border: 1px solid #7c8689; border-radius: 3px; padding: 9px 11px; margin-top: 5px; }
 .pm-botones { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 8px; }
 @media (max-width: 560px) {
-  .pm-libro { grid-template-columns: 1fr auto; gap: 3px 10px; }
-  .pm-libro .pm-barra { grid-column: 1 / -1; grid-row: 2; }
   .pm-botones button { flex: 1 1 100%; }
 }
 
@@ -71,15 +61,8 @@
 .pm-req--ok { background: #dcf1e3; color: #0a6130; font-weight: 700 !important; }
 .pm-req--aviso { background: #fde9b8; color: #6b4700; font-weight: 700 !important; }
 .pm-req--no { color: #5a6366; }
-.pm-joven--req { cursor: default; }
-.pm-joven--req .pm-link { font-size: 18px; font-weight: 700; text-align: left; padding: 0; line-height: 1.3; overflow-wrap: anywhere; }
-.pm-joven--req .pm-joven__cab { align-items: center; }
 @media (max-width: 420px) { .pm-req { font-size: 13px; } .pm-req thead th { font-size: 12px; } }
 
-.pm-cifras { margin: 14px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; font-size: 15px; }
-.pm-cifras div { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid #e3e7e8; padding: 7px 0; }
-.pm-cifras dt { color: #4c5558; } .pm-cifras dd { margin: 0; font-weight: 700; white-space: nowrap; }
-.pm-joven--req .pm-suave { margin: 0; white-space: nowrap; }
 .pm-seg { display: flex; border: 1px solid var(--pfj-azul); border-radius: 4px; overflow: hidden; margin: 16px 0; }
 .pm-seg button { flex: 1; min-height: 44px; border: 0; background: #fff; color: var(--pfj-azul); font-size: 15px; font-weight: 600; cursor: pointer; padding: 8px; }
 .pm-seg button[aria-pressed=true] { background: var(--pfj-azul); color: #fff; }
@@ -91,7 +74,7 @@
 .pm-clase { display: grid; grid-template-columns: 112px 1fr auto; gap: 10px; font-size: 15px; padding: 4px 0; align-items: baseline; }
 .pm-clase span { overflow-wrap: anywhere; } .pm-clase small { color: #5a6366; font-variant-numeric: tabular-nums; }
 .pm-clase--fue b, .pm-clase--recuperada b { color: #0a6130; } .pm-clase--falto b { color: #a80028; } .pm-clase--nose b { color: #5a6366; }
-@media (max-width: 560px) { .pm-cifras { grid-template-columns: 1fr; } .pm-clase { grid-template-columns: 100px 1fr auto; font-size: 14px; } }
+@media (max-width: 560px) { .pm-clase { grid-template-columns: 100px 1fr auto; font-size: 14px; } }
 
 /* Elegir con quiénes trabajar */
 .pm-invita { border: 1px solid var(--pfj-azul); border-radius: 6px; padding: 16px 18px; margin: 18px 0; }
@@ -103,3 +86,30 @@
 .pm-elegir label:has(:checked) { border-color: var(--pfj-azul); background: #eef5f9; }
 .pm-elegir input { width: 22px; height: 22px; min-height: 0; margin: 0; flex: none; accent-color: var(--pfj-azul); }
 .pm-elegir small { display: block; font-size: 14px; color: #5a6366; }
+
+/* Resumen y Jóvenes: tablas con título de color, como el panel de PFJ */
+.pm-link--linea { padding: 0 4px; }
+.pm-banda { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 26px 0 0; padding: 10px 14px; background: var(--pfj-azul); color: #fff; font-size: 14px; }
+.pm-banda h2 { margin: 0; font-size: 18px; font-weight: 700; color: inherit; }
+.pm-LDM { background: var(--pfj-amarillo); color: #333; }
+.pm-DYC { background: #0b6f9a; color: #fff; }
+.pm-AT { background: var(--pfj-verde); color: #fff; }
+.pm-NT { background: var(--poster); color: #fff; }
+.pm-punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+.pm-hoja { margin: 0 0 10px; font-size: 15px; }
+.pm-hoja th, .pm-hoja td { padding: 9px 6px; border-top: 0; border-bottom: 1px solid #d5dadc; }
+.pm-hoja thead th { background: #e8f1f5; color: var(--pfj-azul); font-weight: 700; padding: 8px 4px; vertical-align: bottom; }
+.pm-hoja th:first-child { width: 36%; padding-left: 14px; }
+.pm-hoja td b { font-weight: 600; }
+.pm-hoja .pm-link { min-height: 32px; padding: 4px 0; text-align: left; line-height: 1.3; overflow-wrap: anywhere; }
+.pm-hoja small { display: block; font-size: 13px; color: #5a6366; }
+.pm-hoja abbr { text-decoration: none; }
+.pm-total th, .pm-total td { background: #f4f6f7; font-weight: 700; }
+@media (max-width: 560px) {
+  .pm-hoja { font-size: 13px; }
+  .pm-hoja th, .pm-hoja td { padding: 8px 3px; }
+  .pm-hoja thead th { font-size: 11.5px; padding: 7px 2px; }
+  .pm-hoja th:first-child { width: 35%; padding-left: 8px; }
+  .pm-hoja .pm-link { font-size: 14px; }
+  .pm-hoja small { font-size: 12px; }
+}

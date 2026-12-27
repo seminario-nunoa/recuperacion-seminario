@@ -18,7 +18,7 @@
   const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
   let sesion = EJEMPLO ? "ejemplo" : sessionStorage.getItem(KSES) || "";
-  let datos = null, barrio = "", actual = null, libro = "", solo = true, vista = "", parte = "respuestas", urls = [], pedido = 0;
+  let datos = null, barrio = "", actual = null, libro = "", solo = true, vista = "", parte = "respuestas", abre = "", urls = [], pedido = 0;
 
   async function api(accion, cuerpo = {}) {
     if (EJEMPLO) return window.EJEMPLO_MAESTROS(accion, cuerpo);
@@ -64,7 +64,7 @@
     try {
       const r = await api("maestroJovenes");
       if (!r.ok) { if (r.error === "sesion") return cerrar(MENSAJES.sesion); throw new Error(r.error); }
-      datos = r; mostrar();
+      datos = r; datos.hora = new Date().toLocaleString("es-CL", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", ""); mostrar();
     } catch (e) { reintentar(cargar); }
   }
   function reintentar(fn) {
@@ -75,10 +75,6 @@
   /* ---------- Lista de jóvenes ---------- */
   const codigos = (j) => Object.keys(LIBROS).filter((c) => j.libros[c] && (j.libros[c].sem.length || j.libros[c].pasajes));
   const pendientes = (j) => codigos(j).reduce((n, c) => n + j.libros[c].pendientes, 0);
-  const etiqueta = (j) => {
-    const p = pendientes(j), hay = codigos(j).some((c) => j.libros[c].pasajes);
-    return p ? `<span class="pm-etq pm-etq--falta">${p} por revisar</span>` : hay ? `<span class="pm-etq pm-etq--lista">Todo revisado</span>` : `<span class="pm-etq">Sin respuestas</span>`;
-  };
   const barra = (l) => `<span class="pm-barra"><i style="width:${l.debe ? Math.min(100, Math.round(l.clases / l.debe * 100)) : 0}%"></i></span>`;
   /* ---------- Clases por dominio ---------- */
   // Los 24 pasajes de cada libro, en el orden de las Escrituras. Una clase es de un dominio si su lección estudia ese pasaje.
@@ -128,15 +124,12 @@
     return r;
   }
   const todos = (j) => codigos(j).flatMap((c) => requisitos(j.libros[c])).filter((r) => !r.no);
-  function resumen(j) {
-    const r = todos(j), n = r.filter((x) => x.ok).length;
-    return !r.length ? `<span class="pm-etq pm-etq--lista">No debe nada</span>` : n === r.length ? `<span class="pm-etq pm-etq--lista">Completó todo</span>` : `<span class="pm-etq${n ? " pm-etq--falta" : ""}">${n} de ${r.length} listos</span>`;
-  }
+  const celdas = (l) => requisitos(l).map((r) => r.no ? `<td class="pm-req--no"><span aria-label="No la debe">–</span></td>` : r.ok ? `<td class="pm-req--ok"><span aria-label="Completo">✓</span></td>` : `<td${r.aviso ? ` class="pm-req--aviso"` : ""}>${r.d}</td>`).join("");
   function tabla(j) {
     const cs = codigos(j).filter((c) => j.libros[c].sem.length);
     if (!cs.length) return "";
     return `<table class="pm-req"><thead><tr><th scope="col">Libro</th>${["Clases", "Lectura", "Eval. 1", "Eval. 2"].map((t) => `<th scope="col">${t}</th>`).join("")}</tr></thead><tbody>${cs.map((c) =>
-      `<tr><th scope="row">${LIBROS[c]}</th>${requisitos(j.libros[c]).map((r) => r.no ? `<td class="pm-req--no"><span aria-label="No la debe">–</span></td>` : r.ok ? `<td class="pm-req--ok"><span aria-label="Completo">✓</span></td>` : `<td${r.aviso ? ` class="pm-req--aviso"` : ""}>${r.d}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+      `<tr><th scope="row">${LIBROS[c]}</th>${celdas(j.libros[c])}</tr>`).join("")}</tbody></table>`;
   }
   const CLAVE_REQ = `<p class="pm-suave">✓ completo · – no lo debe · los números son lo hecho de lo que debe. Una evaluación queda completa cuando la marcas como revisada. El crédito oficial lo confirma Seminario.</p>`;
   /* ---------- Con quiénes trabaja cada maestra ---------- */
@@ -162,61 +155,80 @@
       try { r = await api("maestroElegir", { jovenes: js.map((j) => ({ nombre: j.nombre, barrio: j.barrio })) }); } catch (e) { r = {}; }
       if (r.error === "sesion") return cerrar(MENSAJES.sesion);
       if (!r.ok) { b.disabled = false; cuenta(); $(".pm-error", f).textContent = "No se guardó. Revisa tu internet e inténtalo de nuevo."; return; }
-      vista = "respuestas"; await cargar(); window.scrollTo(0, 0);
+      vista = "resumen"; await cargar(); window.scrollTo(0, 0);
     });
   }
+  /* ---------- Inicio: Resumen (solo números) y Jóvenes (una tabla por libro), con el orden del panel de PFJ ---------- */
   function lista() {
     actual = null;
-    const barrios = [...new Set(datos.jovenes.map((j) => j.barrio))];
-    if (barrio && !barrios.includes(barrio)) barrio = "";
-    const mios = datos.jovenes.filter((j) => j.mio).length, inicio = datos.elige && vista !== "estaca" && vista !== "elegir";
-    const js = datos.jovenes.filter((j) => (!barrio || j.barrio === barrio) && (!inicio || j.mio))
-      .sort((a, b) => pendientes(b) - pendientes(a) || a.nombre.localeCompare(b.nombre, "es"));
-    const total = js.reduce((n, j) => n + pendientes(j), 0);
-    const estaca = barrios.length > 1;
-    if (!vista) { vista = estaca ? "estaca" : "respuestas"; return lista(); }
-    const con = (j) => quienes(j) ? `<small>${esc(quienes(j))}</small>` : "";
-    const invita = inicio && !mios;
-    pintar(`<div class="pm-arriba"><h1>Hola, ${esc(datos.nombre)}</h1><button class="pm-link" data-salir>Salir</button></div>
-      <p class="pm-suave">${barrios.length === 1 ? `Barrio ${esc(barrios[0])}. ` : ""}${invita ? "" : `${cuantos(js.length, "joven", "jóvenes")}, ${cuantos(total, "pasaje", "pasajes")} por revisar.`}</p>
-      ${estaca && vista !== "estaca" && vista !== "elegir" && !invita ? `<div class="pm-filtro" role="group" aria-label="Barrio">${["", ...barrios].map((b) => `<button data-barrio="${esc(b)}" aria-pressed="${b === barrio}">${esc(b || "Todos")}</button>`).join("")}</div>` : ""}
-      <div class="pm-tabs" role="tablist" aria-label="Qué ver">${[...(estaca ? [["estaca", "Estaca"]] : []), ["respuestas", "Respuestas"], ["requisitos", "Requisitos"], ...(datos.elige ? [["elegir", "Elegir jóvenes"]] : [])].map(([v, t]) => `<button role="tab" data-vista="${v}" aria-selected="${v === vista}">${t}</button>`).join("")}</div>
-      ${invita ? `<div class="pm-invita"><p><b>Todavía no eliges a tus jóvenes.</b> Los que elijas aparecerán aquí.</p><button class="boton-rojo" data-elegir>Elegir jóvenes</button></div>` : vista === "elegir" ? elegir(barrios) : vista === "estaca" ? general(barrios) : vista === "requisitos" ? CLAVE_REQ + `<ul class="pm-lista">${js.map((j) => `<li class="pm-joven pm-joven--req"><div class="pm-joven__cab"><button class="pm-link" data-joven="${datos.jovenes.indexOf(j)}">${esc(alDerecho(j.nombre))}${con(j)}</button>${resumen(j)}</div>${tabla(j)}</li>`).join("")}</ul>` : `
-      <ul class="pm-lista">${js.map((j) => `<li><button class="pm-joven" data-joven="${datos.jovenes.indexOf(j)}">
-        <span class="pm-joven__cab"><b>${esc(alDerecho(j.nombre))}${barrios.length > 1 ? `<small>${esc(j.barrio)}</small>` : ""}${con(j)}</b>${etiqueta(j)}</span>
-        ${codigos(j).map((c) => `<span class="pm-libro"><span>${LIBROS[c]}</span>${barra(j.libros[c])}<span>${j.libros[c].clases} de ${j.libros[c].debe}</span></span>`).join("") || `<small>No debe nada</small>`}
-      </button></li>`).join("")}</ul>
-      ${js.length ? `<p class="pm-suave">Los números son las clases recuperadas de las que debe en cada libro.</p>` : `<p>No hay jóvenes para mostrar.</p>`}`}`);
-    $$("[data-vista]").forEach((b) => b.addEventListener("click", () => { vista = b.dataset.vista; if (vista === "estaca" || vista === "elegir") barrio = ""; lista(); }));
-    $$("[data-ir]").forEach((b) => b.addEventListener("click", () => { barrio = b.dataset.ir; vista = "requisitos"; lista(); window.scrollTo(0, 0); }));
-    $("[data-salir]").addEventListener("click", () => { if (!EJEMPLO) api("maestroSalir").catch(() => {}); if (EJEMPLO) return entrada(); cerrar(); });
+    const barrios = [...new Set(datos.jovenes.map((j) => j.barrio))], estaca = barrios.length > 1;
+    if (!barrios.includes(barrio)) barrio = "";
+    if (!vista) vista = "resumen";
+    // Una maestra ve en su inicio solo a los que eligió; los líderes de estaca, a todos
+    const suyos = datos.jovenes.filter((j) => !datos.elige || j.mio), invita = datos.elige && !suyos.length && vista !== "elegir";
+    const tabs = [["resumen", "Resumen"], ["jovenes", "Jóvenes"], ...(datos.elige ? [["elegir", "Elegir jóvenes"]] : [])];
+    pintar(`<div class="pm-arriba"><h1>${estaca ? "Recuperación · Toda la estaca" : `Recuperación · Barrio ${esc(barrios[0] || "")}`}</h1><button class="pm-link" data-salir>Salir</button></div>
+      <p class="pm-suave">${esc(datos.nombre)}. Última actualización: ${datos.hora} <button class="pm-link pm-link--linea" data-actualizar>Actualizar</button></p>
+      <div class="pm-tabs" role="tablist" aria-label="Qué ver">${tabs.map(([v, t]) => `<button role="tab" data-vista="${v}" aria-selected="${v === vista}">${t}</button>`).join("")}</div>
+      ${invita ? `<div class="pm-invita"><p><b>Todavía no eliges a tus jóvenes.</b> Los que elijas aparecerán aquí.</p><button class="boton-rojo" data-elegir>Elegir jóvenes</button></div>`
+        : vista === "elegir" ? elegir(barrios) : vista === "jovenes" ? hojaJovenes(suyos, barrios) : hojaResumen(suyos, barrios)}`);
+    $("[data-salir]").addEventListener("click", () => { if (EJEMPLO) { vista = barrio = ""; return entrada(); } api("maestroSalir").catch(() => {}); cerrar(); });
+    $("[data-actualizar]").addEventListener("click", cargar);
+    $$("[data-vista]").forEach((b) => b.addEventListener("click", () => { vista = b.dataset.vista; barrio = ""; lista(); }));
+    $$("[data-ir]").forEach((b) => b.addEventListener("click", () => { barrio = b.dataset.ir; vista = "jovenes"; lista(); window.scrollTo(0, 0); }));
+    $$("[data-barrio]").forEach((b) => b.addEventListener("click", () => { barrio = b.dataset.barrio; lista(); }));
+    $$("[data-joven]").forEach((b) => b.addEventListener("click", () => { abre = b.dataset.abre || ""; location.hash = "joven-" + b.dataset.joven; }));
     if (vista === "elegir") escucharElegir();
     $("[data-elegir]")?.addEventListener("click", () => { vista = "elegir"; lista(); });
-    $$("[data-barrio]").forEach((b) => b.addEventListener("click", () => { barrio = b.dataset.barrio; lista(); }));
-    $$("[data-joven]").forEach((b) => b.addEventListener("click", () => { location.hash = "joven-" + b.dataset.joven; }));
   }
 
-  /* ---------- General de la estaca: el total y cada barrio ---------- */
-  function suma(js) {
-    const r = { libros: {}, req: 0, listos: 0, completos: 0, sinPartir: 0, deben: 0, porRevisar: js.reduce((n, j) => n + pendientes(j), 0) };
-    js.forEach((j) => {
-      const q = todos(j), n = q.filter((x) => x.ok).length;
-      if (!q.length) return;
-      r.deben++; r.req += q.length; r.listos += n;
-      if (n === q.length) r.completos++;
-      if (!codigos(j).some((c) => j.libros[c].pasajes || j.libros[c].clases)) r.sinPartir++;
-      codigos(j).forEach((c) => { const l = r.libros[c] = r.libros[c] || { clases: 0, debe: 0 }; l.clases += Math.min(j.libros[c].clases, j.libros[c].debe); l.debe += j.libros[c].debe; });
-    });
-    return r;
+  const debe = (j, c) => !!j.libros[c] && j.libros[c].sem.length > 0;
+  const porNombre = (a, b) => a.nombre.localeCompare(b.nombre, "es");
+  const nombreJoven = (j, c = "") => `<button class="pm-link" data-joven="${datos.jovenes.indexOf(j)}" data-abre="${c}">${esc(alDerecho(j.nombre))}</button>`;
+  // Avance de un grupo en un libro: clases recuperadas de las que deben entre todos
+  function avance(js, c) {
+    const con = js.filter((j) => debe(j, c));
+    return con.length && { clases: con.reduce((n, j) => n + Math.min(j.libros[c].clases, j.libros[c].debe), 0), debe: con.reduce((n, j) => n + j.libros[c].debe, 0) };
   }
-  function tarjetaGeneral(titulo, js, ir) {
-    const s = suma(js);
-    return `<li class="pm-joven pm-joven--req"><div class="pm-joven__cab">${ir ? `<button class="pm-link" data-ir="${esc(ir)}">${esc(titulo)}</button>` : `<b>${esc(titulo)}</b>`}<span class="pm-suave">${cuantos(js.length, "joven", "jóvenes")}</span></div>
-      ${Object.keys(LIBROS).filter((c) => s.libros[c]).map((c) => `<span class="pm-libro"><span>${LIBROS[c]}</span>${barra(s.libros[c])}<span>${Math.round(s.libros[c].clases / (s.libros[c].debe || 1) * 100)} %</span></span>`).join("")}
-      <dl class="pm-cifras">${[["Requisitos completos", `${s.listos} de ${s.req}`], ["Jóvenes que ya completaron todo", `${s.completos} de ${s.deben}`], ["Jóvenes sin empezar", s.sinPartir], ["Jóvenes sin maestra", js.filter((j) => todos(j).length && !(j.con || []).length).length], ["Pasajes por revisar", s.porRevisar]].map(([t, n]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join("")}</dl></li>`;
+  const pct = (a) => a.debe ? Math.floor(a.clases / a.debe * 100) : 100;
+  const celdaAvance = (js, c) => { const a = avance(js, c); return a ? `<td><b>${pct(a)} %</b>${barra(a)}</td>` : `<td class="pm-req--no"><span aria-label="No debe este libro">–</span></td>`; };
+  const celdaRevisar = (n) => `<td${n ? ` class="pm-req--aviso"` : ""}>${n}</td>`;
+  const titulo = (t, n = "", clase = "") => `<div class="pm-banda ${clase}"><h2>${t}</h2>${n ? `<span>${n}</span>` : ""}</div>`;
+  const CORTO = { LDM: "L. de Mormón", DYC: "D. y Conv.", AT: "A. Testam.", NT: "N. Testam." };
+
+  function hojaResumen(js, barrios) {
+    const cs = Object.keys(LIBROS).filter((c) => js.some((j) => debe(j, c))), estaca = barrios.length > 1;
+    const empezo = (l) => l.clases > 0 || l.pasajes > 0 || /[1-9]\d* de/.test(l.lectura);
+    const filaLibro = (c) => {
+      const con = js.filter((j) => debe(j, c)), listos = con.filter((j) => requisitos(j.libros[c]).every((r) => r.no || r.ok)), van = con.filter((j) => !listos.includes(j) && empezo(j.libros[c]));
+      const a = avance(js, c);
+      return `<tr><th scope="row"><i class="pm-punto pm-${c}"></i>${LIBROS[c]}</th><td>${con.length}</td><td>${listos.length}</td><td>${van.length}</td><td>${con.length - listos.length - van.length}</td><td><b>${pct(a)} %</b>${barra(a)}</td></tr>`;
+    };
+    const cab = `<thead><tr><th scope="col">${estaca ? "Barrio" : "Joven"}</th>${cs.map((c) => `<th scope="col"><abbr title="${LIBROS[c]}">${CORTO[c]}</abbr></th>`).join("")}<th scope="col">Por revisar</th></tr></thead>`;
+    const revisar = (x) => x.reduce((n, j) => n + pendientes(j), 0);
+    const filas = estaca
+      ? barrios.map((b) => { const x = js.filter((j) => j.barrio === b), sin = x.filter((j) => todos(j).length && !(j.con || []).length).length;
+        return `<tr><th scope="row"><button class="pm-link" data-ir="${esc(b)}">${esc(b)}</button><small>${cuantos(x.length, "joven", "jóvenes")}${sin ? ` · ${sin} sin maestra` : ""}</small></th>${cs.map((c) => celdaAvance(x, c)).join("")}${celdaRevisar(revisar(x))}</tr>`; })
+      : [...js].sort((a, b) => pendientes(b) - pendientes(a) || porNombre(a, b)).map((j) => `<tr><th scope="row">${nombreJoven(j)}${todos(j).length ? "" : `<small>No debe nada</small>`}</th>${cs.map((c) => celdaAvance([j], c)).join("")}${celdaRevisar(pendientes(j))}</tr>`);
+    return `${titulo("Por libro", cuantos(js.length, "joven", "jóvenes"))}
+      <table class="pm-req pm-hoja pm-hoja--libros"><thead><tr><th scope="col">Libro</th><th scope="col">Deben</th><th scope="col">Listos</th><th scope="col">En eso</th><th scope="col">Sin partir</th><th scope="col">Avance</th></tr></thead><tbody>${cs.map(filaLibro).join("")}</tbody></table>
+      <p class="pm-suave">Los números son jóvenes. "Listos" completaron todos los requisitos del libro. El avance es lo recuperado de las clases que deben.</p>
+      ${titulo(estaca ? "Por barrio" : "Por joven")}
+      <table class="pm-req pm-hoja">${cab}<tbody>${filas.join("")}${estaca ? `<tr class="pm-total"><th scope="row">Toda la estaca</th>${cs.map((c) => celdaAvance(js, c)).join("")}<td>${revisar(js)}</td></tr>` : ""}</tbody></table>
+      <p class="pm-suave">${estaca ? "Aprieta un barrio para ver a sus jóvenes." : "Aprieta un nombre para ver sus respuestas."} "Por revisar" son los pasajes que esperan revisión.</p>`;
   }
-  const general = (barrios) => `<ul class="pm-lista">${tarjetaGeneral("Toda la estaca", datos.jovenes)}</ul><h2>Por barrio</h2><ul class="pm-lista">${barrios.map((b) => tarjetaGeneral(b, datos.jovenes.filter((j) => j.barrio === b), b)).join("")}</ul>
-      <p class="pm-suave">El porcentaje es lo recuperado de las clases que deben entre todos. Aprieta un barrio para ver a sus jóvenes.</p>`;
+
+  function hojaJovenes(todosJs, barrios) {
+    const estaca = barrios.length > 1, js = todosJs.filter((j) => !barrio || j.barrio === barrio), nada = js.filter((j) => !codigos(j).length);
+    const detalle = (j, l) => [estaca && !barrio ? j.barrio : "", quienes(j), l.ultima ? `Última vez: ${fecha(l.ultima)}` : ""].filter(Boolean).map(esc).join(" · ");
+    return `${estaca ? `<div class="pm-filtro" role="group" aria-label="Barrio">${["", ...barrios].map((b) => `<button data-barrio="${esc(b)}" aria-pressed="${b === barrio}">${esc(b || "Todos")}</button>`).join("")}</div>` : ""}
+      ${Object.keys(LIBROS).map((c) => {
+        const con = js.filter((j) => debe(j, c)).sort((a, b) => barrios.indexOf(a.barrio) - barrios.indexOf(b.barrio) || porNombre(a, b));
+        return !con.length ? "" : `${titulo(LIBROS[c], cuantos(con.length, "joven", "jóvenes"), "pm-" + c)}
+      <table class="pm-req pm-hoja"><thead><tr><th scope="col">Joven</th>${["Clases", "Lectura", "Eval. 1", "Eval. 2", "Por revisar"].map((t) => `<th scope="col">${t}</th>`).join("")}</tr></thead><tbody>${con.map((j) => `<tr><th scope="row">${nombreJoven(j, c)}${detalle(j, j.libros[c]) ? `<small>${detalle(j, j.libros[c])}</small>` : ""}</th>${celdas(j.libros[c])}${celdaRevisar(j.libros[c].pendientes)}</tr>`).join("")}</tbody></table>`;
+      }).join("")}
+      ${nada.length ? `<p><b>No deben nada:</b> ${nada.map((j) => esc(alDerecho(j.nombre))).join(", ")}.</p>` : ""}${CLAVE_REQ}`;
+  }
 
   /* ---------- Un joven, por libro ---------- */
   function mostrar() {
@@ -226,8 +238,8 @@
     if (!j) return lista();
     actual = j;
     const cs = codigos(j);
-    libro = cs.find((c) => j.libros[c].pendientes) || cs.find((c) => j.libros[c].pasajes) || cs[0] || "";
-    solo = true;
+    libro = cs.find((c) => c === abre) || cs.find((c) => j.libros[c].pendientes) || cs.find((c) => j.libros[c].pasajes) || cs[0] || "";
+    abre = ""; solo = true;
     joven(); window.scrollTo(0, 0);
   }
   function joven() {
