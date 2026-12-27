@@ -17,13 +17,34 @@ const CONFIG = {
 };
 
 const CLAVE = "seminario-rec-" + CONFIG.CAPACITACION;
+const LIBROS = ["LDM", "DYC", "AT", "NT"];
+// (Agu, 27 dic) Cambiar de nombre: el avance de cada joven se guarda aparte en el aparato
+// ("seminario-rec-<LIBRO>@<nombre>") para que no pase a otro joven ni se pierda lo que no alcanzó a subir.
+const nombreClave = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+const claveRespaldo = (libro, nombre) => "seminario-rec-" + libro + "@" + nombreClave(nombre);
+function archivarTodo() {
+  for (const b of LIBROS) {
+    const k = "seminario-rec-" + b, raw = localStorage.getItem(k);
+    if (!raw) continue;
+    try { const e = JSON.parse(raw), c = e.consejero; if (c && c.nombre && !c.estaca && nombreClave(c.nombre) !== "estaca") localStorage.setItem(claveRespaldo(b, c.nombre), raw); } catch (e) { /* nada */ }
+    localStorage.removeItem(k);
+  }
+}
+function respaldoDe(libro, nombre) { try { return JSON.parse(localStorage.getItem(claveRespaldo(libro, nombre)) || "null"); } catch (e) { return null; } }
 const estado = JSON.parse(localStorage.getItem(CLAVE) || "{}");
 estado.secciones ||= {}; estado.repasos ||= {}; estado.bailes ||= []; estado.respuestas ||= {};
-// Si el alumno ya se registró en otro libro en este dispositivo, se usan los mismos datos.
+// Si el alumno ya se registró en otro libro en este dispositivo, se usan los mismos datos
+// (y su propio avance de este libro, si lo tiene guardado en el aparato o en la nube).
 if (!estado.consejero) {
-  for (const c of ["LDM", "DYC", "AT", "NT"]) {
+  for (const c of LIBROS) {
     if (c === CONFIG.CAPACITACION) continue;
     try { const otro = JSON.parse(localStorage.getItem("seminario-rec-" + c) || "{}").consejero; if (otro) { estado.consejero = otro; break; } } catch (e) { /* nada */ }
+  }
+  if (estado.consejero) {
+    const r = respaldoDe(CONFIG.CAPACITACION, estado.consejero.nombre);
+    if (r) { Object.assign(estado, r, { consejero: estado.consejero }); }
+    estado._heredado = true;
+    localStorage.setItem(CLAVE, JSON.stringify(estado));
   }
 }
 // Las preguntas de cada semana usan "LDM-1", "LDM-2"…
@@ -234,17 +255,30 @@ function iniciarRegistro() {
       } catch (e) { /* sin internet: sigue solo en este aparato */ }
       boton.disabled = false; msg.textContent = "";
     }
+    const resp = respaldoDe(CONFIG.CAPACITACION, datos.nombre);
+    if (resp) { // ya había avanzado en este aparato: se recupera lo suyo
+      localStorage.setItem(CLAVE, JSON.stringify({ ...resp, consejero: datos, plan: window._planNuevo || resp.plan || null, irAlPlan: true }));
+      location.reload();
+      return;
+    }
     Object.keys(estado).forEach((k) => delete estado[k]); // nombre nuevo: empieza de cero en este aparato
+    Object.assign(estado, { secciones: {}, repasos: {}, bailes: [], respuestas: {}, dias: {} });
     estado.consejero = datos; estado.plan = window._planNuevo || null;
     document.body.classList.remove("sin-registro");
     if (window._planNuevo && window._planNuevo.encontrado) { estado.plan = window._planNuevo; estado.irAlPlan = true; guardar(); if (typeof subirNube === "function") subirNube(); setTimeout(() => location.reload(), 600); return; }
-    guardar(); pintar(); pintarSegunSesion();
+    guardar();  // se recarga para que todo parta limpio con el nombre nuevo
     if (typeof subirNube === "function") subirNube();
+    setTimeout(() => location.reload(), 600);
   });
-  $("#reg-cambiar").addEventListener("click", () => {
-    const c = estado.consejero, f = $("#reg-form");
-    f.nombre.value = c.nombre;
-    delete estado.consejero; delete estado.plan; guardar(); location.reload();
+  $("#reg-cambiar").addEventListener("click", async (ev) => {
+    // (Agu, 27 dic) Antes estaba solo en este libro y al recargar volvía el nombre guardado en otro libro.
+    // Ahora: se sube lo pendiente, se guarda el avance de este joven aparte y se limpian todos los libros.
+    const b = ev.currentTarget; b.disabled = true; b.textContent = "Guardando…";
+    clearTimeout(_nubeTimer);
+    guardar();
+    try { await Promise.race([subirNube(), new Promise((ok) => setTimeout(ok, 4000))]); } catch (e) { /* queda en el aparato */ }
+    archivarTodo();
+    location.reload();
   });
   pintar();
 }
@@ -726,8 +760,8 @@ function subirNube() {
     diario: Object.values(estado.diario || {}).filter(Boolean).length, terminado: !!estado.finalizado,
     respuestas: respuestasPlanas()
   };
-  llamarNube(cuerpo).then((r) => pintarNube(r && r.ok ? "ok" : "error")).catch(() => pintarNube("error"));
   pintarNube("enviando");
+  return llamarNube(cuerpo).then((r) => pintarNube(r && r.ok ? "ok" : "error")).catch(() => pintarNube("error"));
 }
 function programarNube() {
   clearTimeout(_nubeTimer);
@@ -1350,6 +1384,22 @@ function iniciarFinal() {
   pintarFinal();
 }
 
+// (Agu, 27 dic) Si el nombre vino de otro libro, se trae de la nube lo que este joven ya hizo en este libro
+async function revisarHeredado() {
+  if (!estado._heredado) return false;
+  delete estado._heredado; guardar();
+  const c = estado.consejero;
+  if (!CONFIG.ENDPOINT || !c || !c.nombre || esEstaca() || Object.keys(estado.secciones || {}).length) return false;
+  try {
+    const r = await llamarNube({ accion: "cargar", libro: CONFIG.CAPACITACION, nombre: c.nombre, barrio: "" });
+    if (r && r.ok && r.existe && r.estado) {
+      localStorage.setItem(CLAVE, JSON.stringify({ ...r.estado, consejero: { ...c, barrio: r.barrio || c.barrio || "" }, plan: r.plan || null }));
+      location.reload(); return true;
+    }
+  } catch (e) { /* sin internet */ }
+  return false;
+}
+
 /* ---------- Inicio ---------- */
 (async () => {
   await cargarDatos();
@@ -1364,6 +1414,7 @@ function iniciarFinal() {
   aplicarPlan();
   pintarAvance(false);
   iniciarDias();
+  if (await revisarHeredado()) return;
   iniciarPlan();
   iniciarNube();
   iniciarSubir();
