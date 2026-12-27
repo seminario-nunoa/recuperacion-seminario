@@ -1254,7 +1254,9 @@ function pintarTabs() {
 function introLeida() {
   // (Agu, 12 dic) Las semanas se abren recién al presionar "Siguiente: Semana 1"
   const m = $("#modulo-0"); if (!m) return true;
-  return !!estado.introAbierta || esEstaca();
+  // (Agu, 27 dic) Si no debe clases de este libro, no hay introducción que leer: ve el aviso y los recursos
+  const p = estado.plan, sinDeuda = !!(p && p.encontrado && !(p.debe > 0));
+  return !!estado.introAbierta || esEstaca() || sinDeuda;
 }
 // (Agu, 12 dic) La introducción son 2 páginas: "Qué tienes que hacer" → "Los 3 principios"; sin botones arriba
 let introPag = null;
