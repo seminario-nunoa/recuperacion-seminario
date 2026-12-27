@@ -1,6 +1,6 @@
 /* Panel de maestros: usa los colores y letras de estilos.css */
 .pm { font-size: 16px; font-weight: 400; }
-.pm-ancho { max-width: 860px; margin: 0 auto; padding: 28px 16px 0; min-height: 70vh; }
+.pm-ancho { max-width: 980px; margin: 0 auto; padding: 28px 16px 0; min-height: 70vh; }
 .pm h1 { font-family: "Roboto Slab", serif; font-weight: 700; font-size: clamp(26px, 5vw, 36px); line-height: 1.2; margin: 0 0 6px; color: var(--texto); overflow-wrap: anywhere; }
 .pm h2 { font-family: "Roboto Slab", serif; font-weight: 500; font-size: 22px; margin: 34px 0 12px; }
 .pm p { margin: 0 0 12px; }
@@ -95,7 +95,6 @@
 .pm-DYC { background: #0b6f9a; color: #fff; }
 .pm-AT { background: var(--pfj-verde); color: #fff; }
 .pm-NT { background: var(--poster); color: #fff; }
-.pm-punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
 .pm-hoja { margin: 0 0 10px; font-size: 15px; }
 .pm-hoja th, .pm-hoja td { padding: 9px 6px; border-top: 0; border-bottom: 1px solid #d5dadc; }
 .pm-hoja thead th { background: #e8f1f5; color: var(--pfj-azul); font-weight: 700; padding: 8px 4px; vertical-align: bottom; }
@@ -113,3 +112,23 @@
   .pm-hoja .pm-link { font-size: 14px; }
   .pm-hoja small { font-size: 12px; }
 }
+
+/* Más parecido al panel de administrador de PFJ (Agu, 27 dic): franjas en mayúsculas, el color de cada libro en sus columnas, filas planas */
+.pm-banda { padding: 8px 14px; }
+.pm-banda h2 { font-family: inherit; font-size: 15px; text-transform: uppercase; letter-spacing: .01em; }
+.pm-hoja thead th { font-size: 14px; vertical-align: middle; }
+.pm-hoja .pm-s-LDM, .pm-t-LDM thead th { background: #fdefc2; color: #5c4300; font-weight: 700; }
+.pm-hoja .pm-s-DYC, .pm-t-DYC thead th { background: #d6ecf5; color: #0b3f66; font-weight: 700; }
+.pm-hoja .pm-s-AT, .pm-t-AT thead th { background: #d9efdc; color: #0b5a2c; font-weight: 700; }
+.pm-hoja .pm-s-NT, .pm-t-NT thead th { background: #e8f1f5; color: var(--pfj-azul); font-weight: 700; }
+.pm-gris td { color: #5a6366; }
+.pm-total th, .pm-total td { background: none; border-top: 2px solid var(--pfj-azul); }
+.pm-hoja--jovenes th:first-child { width: 28%; }
+.pm-hoja small.pm-angosta { display: none; }
+@media (max-width: 700px) {
+  .pm-ancha { display: none; }
+  .pm-hoja small.pm-angosta { display: block; }
+  .pm-hoja--jovenes th:first-child { width: 35%; }
+}
+.pm-banda span { white-space: nowrap; }
+@media (max-width: 560px) { .pm-hoja thead th { font-size: 11px; } .pm-hoja .pm-req--aviso { font-size: 12px; } .pm-banda h2 { font-size: 14px; } }

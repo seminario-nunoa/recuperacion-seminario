@@ -167,7 +167,7 @@
     // Una maestra ve en su inicio solo a los que eligió; los líderes de estaca, a los elegidos de cada barrio (Agu, 27 dic)
     const suyos = datos.jovenes.filter((j) => datos.elige ? j.mio : (j.con || []).length), invita = datos.elige && !suyos.length && vista !== "elegir";
     const tabs = [["resumen", "Resumen"], ["jovenes", "Jóvenes"], ...(datos.elige ? [["elegir", "Elegir jóvenes"]] : [])];
-    pintar(`<div class="pm-arriba"><h1>${estaca ? "Recuperación · Toda la estaca" : `Recuperación · Barrio ${esc(barrios[0] || "")}`}</h1><button class="pm-link" data-salir>Salir</button></div>
+    pintar(`<div class="pm-arriba"><h1>${estaca ? "Recuperación de Seminario · Toda la estaca" : `Recuperación de Seminario · Barrio ${esc(barrios[0] || "")}`}</h1><button class="pm-link" data-salir>Salir</button></div>
       <p class="pm-suave">${esc(datos.nombre)}. Última actualización: ${datos.hora} <button class="pm-link pm-link--linea" data-actualizar>Actualizar</button></p>
       <div class="pm-tabs" role="tablist" aria-label="Qué ver">${tabs.map(([v, t]) => `<button role="tab" data-vista="${v}" aria-selected="${v === vista}">${t}</button>`).join("")}</div>
       ${invita ? `<div class="pm-invita"><p><b>Todavía no eliges a tus jóvenes.</b> Los que elijas aparecerán aquí.</p><button class="boton-rojo" data-elegir>Elegir jóvenes</button></div>`
@@ -185,7 +185,7 @@
 
   function faltanElegir(barrios) {
     const f = barrios.map((b) => [b, datos.jovenes.filter((j) => j.barrio === b && todos(j).length && !(j.con || []).length).length]).filter(([, n]) => n);
-    return f.length ? `<p class="pm-suave">Aquí salen solo los jóvenes elegidos por sus maestros. Sin elegir: ${f.map(([b, n]) => `${esc(b)} ${n}`).join(", ")}.</p>` : "";
+    return f.length ? `<p class="pm-suave">Aquí salen solo los jóvenes elegidos por sus maestros. Sin elegir: ${f.map(([b, n]) => `${esc(b)} (${n})`).join(", ")}.</p>` : "";
   }
 
   const debe = (j, c) => !!j.libros[c] && j.libros[c].sem.length > 0;
@@ -197,7 +197,7 @@
     return con.length && { clases: con.reduce((n, j) => n + Math.min(j.libros[c].clases, j.libros[c].debe), 0), debe: con.reduce((n, j) => n + j.libros[c].debe, 0) };
   }
   const pct = (a) => a.debe ? Math.floor(a.clases / a.debe * 100) : 100;
-  const celdaAvance = (js, c) => { const a = avance(js, c); return a ? `<td><b>${pct(a)} %</b>${barra(a)}</td>` : `<td class="pm-req--no"><span aria-label="No debe este libro">–</span></td>`; };
+  const celdaAvance = (js, c) => { const a = avance(js, c); return a ? `<td>${pct(a)} %</td>` : `<td class="pm-req--no"><span aria-label="No debe este libro">–</span></td>`; };
   const celdaRevisar = (n) => `<td${n ? ` class="pm-req--aviso"` : ""}>${n}</td>`;
   const titulo = (t, n = "", clase = "") => `<div class="pm-banda ${clase}"><h2>${t}</h2>${n ? `<span>${n}</span>` : ""}</div>`;
   const CORTO = { LDM: "L. de Mormón", DYC: "D. y Conv.", AT: "A. Testam.", NT: "N. Testam." };
@@ -208,17 +208,18 @@
     const filaLibro = (c) => {
       const con = js.filter((j) => debe(j, c)), listos = con.filter((j) => requisitos(j.libros[c]).every((r) => r.no || r.ok)), van = con.filter((j) => !listos.includes(j) && empezo(j.libros[c]));
       const a = avance(js, c);
-      return `<tr><th scope="row"><i class="pm-punto pm-${c}"></i>${LIBROS[c]}</th><td>${con.length}</td><td>${listos.length}</td><td>${van.length}</td><td>${con.length - listos.length - van.length}</td><td><b>${pct(a)} %</b>${barra(a)}</td></tr>`;
+      return `<tr><th scope="row" class="pm-s-${c}">${LIBROS[c]}</th><td>${con.length}</td><td>${listos.length}</td><td>${van.length}</td><td>${con.length - listos.length - van.length}</td><td><b>${pct(a)} %</b>${barra(a)}</td></tr>`;
     };
-    const cab = `<thead><tr><th scope="col">${estaca ? "Barrio" : "Joven"}</th>${cs.map((c) => `<th scope="col"><abbr title="${LIBROS[c]}">${CORTO[c]}</abbr></th>`).join("")}<th scope="col">Por revisar</th></tr></thead>`;
+    const cab = `<thead><tr><th scope="col">${estaca ? "Barrio" : "Joven"}</th>${cs.map((c) => `<th scope="col" class="pm-s-${c}"><abbr title="${LIBROS[c]}">${CORTO[c]}</abbr></th>`).join("")}<th scope="col">Por revisar</th></tr></thead>`;
+    const total = (x) => cs.reduce((n, c) => n + (avance(x, c)?.clases || 0), 0);
     const revisar = (x) => x.reduce((n, j) => n + pendientes(j), 0);
     const filas = estaca
-      ? barrios.filter((b) => js.some((j) => j.barrio === b)).map((b) => { const x = js.filter((j) => j.barrio === b);
-        return `<tr><th scope="row"><button class="pm-link" data-ir="${esc(b)}">${esc(b)}</button><small>${cuantos(x.length, "joven", "jóvenes")}</small></th>${cs.map((c) => celdaAvance(x, c)).join("")}${celdaRevisar(revisar(x))}</tr>`; })
-      : [...js].sort((a, b) => pendientes(b) - pendientes(a) || porNombre(a, b)).map((j) => `<tr><th scope="row">${nombreJoven(j)}${todos(j).length ? "" : `<small>No debe nada</small>`}</th>${cs.map((c) => celdaAvance([j], c)).join("")}${celdaRevisar(pendientes(j))}</tr>`);
-    return `${titulo("Por libro", cuantos(js.length, "joven", "jóvenes"))}
+      ? barrios.filter((b) => js.some((j) => j.barrio === b)).sort((a, b) => total(js.filter((j) => j.barrio === b)) - total(js.filter((j) => j.barrio === a)) || a.localeCompare(b, "es")).map((b) => { const x = js.filter((j) => j.barrio === b);
+        return `<tr${total(x) ? "" : ` class="pm-gris"`}><th scope="row"><button class="pm-link" data-ir="${esc(b)}">${esc(b)}</button><small>${cuantos(x.length, "joven", "jóvenes")}</small></th>${cs.map((c) => celdaAvance(x, c)).join("")}${celdaRevisar(revisar(x))}</tr>`; })
+      : [...js].sort((a, b) => pendientes(b) - pendientes(a) || total([b]) - total([a]) || porNombre(a, b)).map((j) => `<tr${total([j]) || pendientes(j) ? "" : ` class="pm-gris"`}><th scope="row">${nombreJoven(j)}${todos(j).length ? "" : `<small>No debe nada</small>`}</th>${cs.map((c) => celdaAvance([j], c)).join("")}${celdaRevisar(pendientes(j))}</tr>`);
+    return `${titulo("Jóvenes que terminaron cada libro", cuantos(js.length, "joven", "jóvenes"))}
       <table class="pm-req pm-hoja pm-hoja--libros"><thead><tr><th scope="col">Libro</th><th scope="col">Deben</th><th scope="col">Listos</th><th scope="col">En eso</th><th scope="col">Sin partir</th><th scope="col">Avance</th></tr></thead><tbody>${cs.map(filaLibro).join("")}</tbody></table>
-      <p class="pm-suave">Los números son jóvenes. "Listos" completaron todos los requisitos del libro. El avance es lo recuperado de las clases que deben.</p>
+      <p class="pm-suave">"Listos" = completaron clases, lectura y evaluaciones. El avance es lo recuperado de las clases que deben.</p>
       ${titulo(estaca ? "Por barrio" : "Por joven")}
       <table class="pm-req pm-hoja">${cab}<tbody>${filas.join("")}${estaca ? `<tr class="pm-total"><th scope="row">Toda la estaca</th>${cs.map((c) => celdaAvance(js, c)).join("")}<td>${revisar(js)}</td></tr>` : ""}</tbody></table>
       <p class="pm-suave">${estaca ? "Aprieta un barrio para ver a sus jóvenes." : "Aprieta un nombre para ver sus respuestas."} "Por revisar" son los pasajes que esperan revisión.</p>`;
@@ -231,7 +232,7 @@
       ${Object.keys(LIBROS).map((c) => {
         const con = js.filter((j) => debe(j, c)).sort((a, b) => barrios.indexOf(a.barrio) - barrios.indexOf(b.barrio) || porNombre(a, b));
         return !con.length ? "" : `${titulo(LIBROS[c], cuantos(con.length, "joven", "jóvenes"), "pm-" + c)}
-      <table class="pm-req pm-hoja"><thead><tr><th scope="col">Joven</th>${["Clases", "Lectura", "Eval. 1", "Eval. 2", "Por revisar"].map((t) => `<th scope="col">${t}</th>`).join("")}</tr></thead><tbody>${con.map((j) => `<tr><th scope="row">${nombreJoven(j, c)}${detalle(j, j.libros[c]) ? `<small>${detalle(j, j.libros[c])}</small>` : ""}</th>${celdas(j.libros[c])}${celdaRevisar(j.libros[c].pendientes)}</tr>`).join("")}</tbody></table>`;
+      <table class="pm-req pm-hoja pm-hoja--jovenes pm-t-${c}"><thead><tr><th scope="col">Nombre</th>${estaca ? `<th scope="col" class="pm-ancha">Barrio</th>` : ""}${["Clases", "Lectura", "Eval. 1", "Eval. 2", "Por revisar"].map((t) => `<th scope="col">${t}</th>`).join("")}<th scope="col" class="pm-ancha">Última vez</th></tr></thead><tbody>${con.map((j) => `<tr><th scope="row">${nombreJoven(j, c)}${detalle(j, j.libros[c]) ? `<small class="pm-angosta">${detalle(j, j.libros[c])}</small>` : ""}</th>${estaca ? `<td class="pm-ancha">${esc(j.barrio)}</td>` : ""}${celdas(j.libros[c])}${celdaRevisar(j.libros[c].pendientes)}<td class="pm-ancha">${j.libros[c].ultima ? new Date(j.libros[c].ultima).toLocaleDateString("es-CL", { day: "2-digit", month: "2-digit", year: "numeric" }) : "–"}</td></tr>`).join("")}</tbody></table>`;
       }).join("")}
       ${nada.length ? `<p><b>No deben nada:</b> ${nada.map((j) => esc(alDerecho(j.nombre))).join(", ")}.</p>` : ""}${CLAVE_REQ}`;
   }
@@ -392,6 +393,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261227b"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261227i"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();
