@@ -1,16 +1,17 @@
 /* Jóvenes y respuestas INVENTADOS para maestros.html?ejemplo. Nada de esto es real ni se guarda. */
 (() => {
   const dia = 864e5, hoy = Date.now();
-  const l = (debe, clases, lectura, ultima) => ({ debe, clases, lectura, ultima: ultima ? hoy - ultima * dia : 0, final: false, pasajes: 0, pendientes: 0 });
+  // sem: [semestre, capítulos que debe, debe la evaluación]
+  const l = (debe, clases, lectura, ultima, ...sem) => ({ debe, clases, lectura, ultima: ultima ? hoy - ultima * dia : 0, final: false, pasajes: 0, pendientes: 0, sem: sem.map(([s, cap, ev]) => ({ sem: s, cap, ev })), evs: {} });
   const jovenes = [
-    { nombre: "Ejemplo Rojas, Martina", barrio: "Ejemplo", libros: { LDM: l(57, 14, "Leyó 6 de 18", 1), DYC: l(90, 4, "Leyó 0 de 15", 6) } },
-    { nombre: "Ejemplo Soto, Benjamín", barrio: "Ejemplo", libros: { AT: l(44, 40, "Leyó 11 de 11", 3) } },
-    { nombre: "Ejemplo Vera, Josefa", barrio: "Ejemplo", libros: { LDM: l(93, 0, "", 0), AT: l(88, 0, "", 0) } },
+    { nombre: "Ejemplo Rojas, Martina", barrio: "Ejemplo", libros: { LDM: l(57, 14, "Leyó 6 de 18", 1, ["2024-1", 6, false], ["2024-2", 12, true]), DYC: l(90, 4, "Leyó 0 de 15", 6, ["2025-1", 8, true], ["2025-2", 7, true]) } },
+    { nombre: "Ejemplo Soto, Benjamín", barrio: "Ejemplo", libros: { AT: l(44, 44, "Leyó 11 de 11", 3, ["2026-1", 11, true]) } },
+    { nombre: "Ejemplo Vera, Josefa", barrio: "Ejemplo", libros: { LDM: l(93, 0, "", 0, ["2024-1", 10, true], ["2024-2", 12, true]), AT: l(88, 0, "", 0, ["2026-1", 11, true], ["2026-2", 18, true]) } },
     { nombre: "Ejemplo Díaz, Tomás", barrio: "Ejemplo", libros: {} }
   ];
   const filas = {};
   let n = 0;
-  const poner = (j, c, semana, d, pasaje, pregunta, respuesta, extra = {}) => (filas[j + c] ||= []).push({ id: "ej-" + (++n) + (extra.diario ? "-diario" : ""), semana, dia: d, pasaje, pregunta, respuesta, archivo: "", fecha: hoy - dia, nota: "", comentario: "", pendiente: true, revisada: 0, reviso: "", ...extra });
+  const poner = (j, c, semana, d, pasaje, pregunta, respuesta, extra = {}) => (filas[j + c] ||= []).push({ id: "ej|" + (extra.ev ? `eval${extra.ev}-` : "") + (++n) + (extra.diario ? "-diario" : ""), semana, dia: d, pasaje, pregunta, respuesta, archivo: "", fecha: hoy - dia, nota: "", comentario: "", pendiente: true, revisada: 0, reviso: "", ...extra });
   const lista = { nota: "Revisada", pendiente: false, revisada: hoy };
   poner(0, "LDM", "1", "1", "2 Nefi 28:30", "¿En qué sentido es una bendición que Dios nos enseñe poco a poco en lugar de todo a la vez?", "Porque así alcanzo a practicar lo que aprendo antes de que venga lo siguiente.", { ...lista, comentario: "Muy buena idea, cuéntala en la clase." });
   poner(0, "LDM", "1", "2", "Helamán 5:12", "¿En qué sentido Jesucristo es como una roca y un fundamento seguro en nuestra vida?", "Cuando estuve mal en el colegio, orar me ayudó a no sentirme sola. Eso no cambia aunque cambie todo lo demás.");
@@ -20,9 +21,11 @@
   poner(0, "LDM", "2", "1", "Alma 7:11–13", "Audio subido", "", { archivo: "audio" });
   poner(0, "DYC", "1", "1", "Doctrina y Convenios 1:30", "(todo el pasaje)", "", { diario: true, nota: "Por completar", pendiente: false, comentario: "Falta que subas la foto de tu diario." });
   poner(1, "AT", "1", "1", "Amós 3:7", "¿Por qué crees que el Señor nos da profetas?", "Para que sepamos qué hacer hoy.", lista);
+  poner(1, "AT", "5", "", "Evalúa tu aprendizaje 5", "¿Cómo demuestra Jesucristo ese título en el Antiguo Testamento?", "Como Pastor, porque guio a Israel en el desierto y nunca los dejó.", { ev: 1 });
   const contar = () => jovenes.forEach((j, i) => Object.keys(j.libros).forEach((c) => {
     const fs = filas[i + c] || [], u = (x) => new Set(x.map((f) => f.pasaje)).size;
     j.libros[c].pasajes = u(fs); j.libros[c].pendientes = u(fs.filter((f) => f.pendiente));
+    [1, 2].forEach((k) => { const e = fs.filter((f) => f.ev === k); if (e.length) j.libros[c].evs[k] = e.some((f) => f.pendiente) ? "revisar" : e.some((f) => f.nota === "Por completar") ? "completar" : "revisada"; });
   }));
   const b64 = (bytes) => { let s = ""; bytes.forEach((b) => { s += String.fromCharCode(b); }); return btoa(s); };
   function foto() {
@@ -43,6 +46,10 @@
     if (accion === "maestroEntrar") return { ok: true, sesion: "ejemplo" };
     if (accion === "maestroJovenes") { contar(); return { ok: true, nombre: "maestra de ejemplo", jovenes }; }
     if (accion === "maestroRespuestas") return { ok: true, leido: Date.now(), filas: (filas[jovenes.findIndex((j) => j.nombre === d.joven) + d.libro] || []).map((f) => ({ ...f })) };
+    if (accion === "maestroClases") {
+      const c = d.libro, j = jovenes.find((x) => x.nombre === d.joven), L = { LDM: ["Helamán 5:1–13", "Dominio de la doctrina: Helamán 5:12", "2 Nefi 28:27–32", "Alma 7:1–13", "Mosíah 28", "Repaso del Dominio de la doctrina 1"], DYC: ["Doctrina y Convenios 21", "Doctrina y Convenios 64:1–17", "Fijar metas"], AT: ["Génesis 39", "Éxodo 20:12–17", "Rut"] }[c];
+      return { ok: true, clases: L.map((x, i) => ({ sem: j.libros[c].sem[0].sem, fecha: `${10 + i}-04-${j.libros[c].sem[0].sem.slice(0, 4)}`, leccion: x, link: "", estado: i % 3 === 1 ? "fue" : "falto" })) };
+    }
     if (accion === "maestroRevisar") { Object.values(filas).flat().forEach((f) => { if (d.ids.includes(f.id)) Object.assign(f, { nota: d.nota, pendiente: false, comentario: f.id === d.ids[0] ? d.comentario : "" }); }); return { ok: true }; }
     if (accion === "maestroArchivo") { const f = Object.values(filas).flat().find((x) => x.id === d.id); return f.archivo === "foto" ? { ok: true, tipo: "image/jpeg", datos: foto() } : { ok: true, tipo: "audio/wav", datos: audio() }; }
     return { ok: true };
