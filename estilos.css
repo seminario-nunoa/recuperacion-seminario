@@ -590,3 +590,8 @@ p.ev-escr { font-weight: 400 !important; color: #3d4a55; }
 .entrada-maestros{display:flex;justify-content:flex-end;max-width:1100px;margin:0 auto;padding:14px 20px 0}
 .entrada-maestros a{padding:9px 18px;border:2px solid currentColor;border-radius:4px;font-size:15px;font-weight:700;text-decoration:none}
 .entrada-maestros a:hover,.entrada-maestros a:focus-visible{text-decoration:underline}
+
+/* (Agu, 27 dic) Tareas cerradas hasta que su maestra lo elija: solo se ve el aviso y los recursos */
+.tareas-cerradas .bienvenida,.tareas-cerradas .meta,.tareas-cerradas .modulo,.tareas-cerradas .indice,.tareas-cerradas #indice-modulos,.tareas-cerradas #ir-plan,.tareas-cerradas #finalizar,.tareas-cerradas #reunion-maestra,.tareas-cerradas .progreso,.tareas-cerradas #avance{display:none!important}
+body.tareas-cerradas #plan-aviso{display:block!important}
+.tareas-cerradas #registro > h2,.tareas-cerradas #registro > p:not(.registro__saludo){display:none!important}

@@ -18,6 +18,13 @@ const CONFIG = {
 
 const CLAVE = "seminario-rec-" + CONFIG.CAPACITACION;
 const LIBROS = ["LDM", "DYC", "AT", "NT"];
+// (Agu, 27 dic) Todas las tareas partieron de cero: lo guardado antes en este aparato eran pruebas.
+// Es el mismo valor que REINICIO en el código de la planilla.
+const REINICIO = "2026-12-27";
+if (localStorage.getItem("seminario-reinicio") !== REINICIO) {
+  Object.keys(localStorage).filter((k) => k.startsWith("seminario-rec-")).forEach((k) => localStorage.removeItem(k));
+  localStorage.setItem("seminario-reinicio", REINICIO);
+}
 // (Agu, 27 dic) Cambiar de nombre: el avance de cada joven se guarda aparte en el aparato
 // ("seminario-rec-<LIBRO>@<nombre>") para que no pase a otro joven ni se pierda lo que no alcanzó a subir.
 const nombreClave = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
@@ -746,13 +753,13 @@ function respuestasPlanas() {
 }
 async function llamarNube(cuerpo) {
   if (esEstaca() && cuerpo.accion !== "cargar") return { ok: false, estaca: true };
-  const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cuerpo) });
+  const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...cuerpo, reinicio: REINICIO }) });
   return r.json();
 }
 function subirNube() {
   if (esEstaca()) { pintarNube("estaca"); return; }
   const c = estado.consejero;
-  if (!CONFIG.ENDPOINT || !c || !c.nombre) return;
+  if (!CONFIG.ENDPOINT || !c || !c.nombre || tareasCerradas()) return;
   const lecciones = $$(".m-leccion");
   const cuerpo = {
     accion: "guardar", libro: CONFIG.CAPACITACION, nombre: c.nombre, barrio: c.barrio, estado,
@@ -847,10 +854,23 @@ function aplicarPlan() {
   if (!mios.size) document.body.classList.add("plan-cero");
   guardar();  setTimeout(actualizarProgreso, 0);
 }
+// (Agu, 27 dic) Las tareas se abren solo a los jóvenes que sus maestros eligieron en el panel
+function tareasCerradas() {
+  const p = estado.plan;
+  return !!estado.consejero && !esEstaca() && !(p && p.encontrado && (p.aprobado || !(p.debe > 0)));
+}
 function primerPendienteDelPlan() { return pasajesDelPlan().find((s) => !$$(".m-leccion", s).every(bloqueHecho)); }
 function pintarPlan() {
   const p = estado.plan, reg = $("#registro");
   let caja = $("#plan-aviso");
+  const cerradas = tareasCerradas();
+  document.body.classList.toggle("tareas-cerradas", cerradas);
+  if (cerradas && reg) {
+    if (!caja) { caja = document.createElement("section"); caja.id = "plan-aviso"; caja.className = "plan-aviso"; reg.after(caja); }
+    caja.hidden = false;
+    caja.innerHTML = `<h2>Tus tareas todavía no están abiertas</h2><p>Tu maestra las abre cuando empiezas a trabajar con ella. Habla con ella y después vuelve a entrar aquí.</p>`;
+    return;
+  }
   if (!p || !p.encontrado || !reg) { if (caja) caja.hidden = true; return; }
   if (!caja) { caja = document.createElement("section"); caja.id = "plan-aviso"; caja.className = "plan-aviso"; reg.after(caja); }
   caja.hidden = false;
