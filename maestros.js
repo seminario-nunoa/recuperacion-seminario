@@ -52,7 +52,7 @@
       const f = ev.target, b = $("button", f), e = $(".pm-error", f);
       b.disabled = true; b.textContent = "Entrando…"; e.textContent = "";
       try {
-        const r = await api("maestroEntrar", { clave: f.clave.value });
+        const r = await api("maestroEntrar", { clave: f.clave.value.normalize("NFD").replace(/[\u0300-\u036f]/g, "") });
         if (r.ok) { sesion = r.sesion; sessionStorage.setItem(KSES, sesion); return cargar(); }
         e.textContent = MENSAJES[r.error] || SIN_RED;
       } catch (x) { e.textContent = SIN_RED; }
