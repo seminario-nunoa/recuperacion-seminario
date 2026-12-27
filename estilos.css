@@ -585,3 +585,8 @@ p.ev-escr { font-weight: 400 !important; color: #3d4a55; }
 .volver-inicio{margin:0 0 1rem;font-size:.95rem}
 .volver-inicio a{text-decoration:none;font-weight:600}
 .volver-inicio a:hover{text-decoration:underline}
+
+/* (Agu, 27 dic) Entrada al panel de maestros arriba en la página de inicio */
+.entrada-maestros{display:flex;justify-content:flex-end;max-width:1100px;margin:0 auto;padding:14px 20px 0}
+.entrada-maestros a{padding:9px 18px;border:2px solid currentColor;border-radius:4px;font-size:15px;font-weight:700;text-decoration:none}
+.entrada-maestros a:hover,.entrada-maestros a:focus-visible{text-decoration:underline}
