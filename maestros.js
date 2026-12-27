@@ -33,7 +33,7 @@
     sesion: "Pasó mucho rato y se cerró tu entrada. Vuelve a escribir tu clave."
   };
   const SIN_RED = "No se pudo conectar. Revisa tu internet e inténtalo de nuevo.";
-  const aviso = EJEMPLO ? `<p class="pm-ejemplo"><b>Demo.</b> Los jóvenes, los maestros y las respuestas son inventados. Lo que marques aquí no se guarda.</p>` : "";
+  const aviso = EJEMPLO ? `<p class="pm-ejemplo"><b>Demo.</b> Los jóvenes, los maestros y las respuestas son inventados. Lo que marques aquí no se guarda. Ver como: <a href="?ejemplo">maestros de Grecia</a> · <a href="?ejemplo=estaca">líderes de estaca</a></p>` : "";
   function pintar(html) {
     urls.forEach((u) => URL.revokeObjectURL(u)); urls = [];
     raiz.innerHTML = aviso + html;
@@ -165,7 +165,7 @@
      y "Jóvenes" con filtro, conteos, buscador y una sola tabla que se ordena por columna. El diseño es el de esta página. ---------- */
   function menu(activa) {
     const tabs = [["resumen", "Mi panel"], ...(datos.elige ? [["elegir", `Elegir jóvenes<span class="pm-largo"> para trabajar</span>`]] : []), ["jovenes", "Jóvenes"]];
-    return `<nav class="pm-menu" aria-label="Panel de graduación para maestros"><b>Panel de graduación para maestros</b><div>${tabs.map(([v, t]) => `<button data-vista="${v}"${v === activa ? ` aria-current="page"` : ""}>${t}</button>`).join("")}<button data-salir>Salir</button></div></nav>`;
+    return `<nav class="pm-menu" aria-label="Panel de graduación"><b>${datos.elige ? "Panel de graduación para maestros" : "Panel de graduación de la estaca"}</b><div>${tabs.map(([v, t]) => `<button data-vista="${v}"${v === activa ? ` aria-current="page"` : ""}>${t}</button>`).join("")}<button data-salir>Salir</button></div></nav>`;
   }
   function irA(v, cambios = {}) {
     vista = v; barrio = ""; filtro = { ...SIN_FILTRO, ...cambios };
@@ -302,7 +302,7 @@
   function joven() {
     const j = actual, cs = codigos(j), l = j.libros[libro];
     pintar(`${menu(vista === "elegir" ? "elegir" : "jovenes")}<button class="pm-link pm-volver" data-volver>‹ ${vista === "elegir" ? "Elegir jóvenes para trabajar" : "Jóvenes"}</button>
-      <h1>${esc(alDerecho(j.nombre))}</h1><p class="pm-suave">Barrio ${esc(j.barrio)} · ${estadoJoven(j)} · Tareas ${j.con?.length ? "abiertas" : "cerradas"}</p>
+      <div class="pm-fijo"><h1>${esc(alDerecho(j.nombre))}</h1>${libro ? `<span>${LIBROS[libro]}</span>` : ""}</div><p class="pm-suave">Barrio ${esc(j.barrio)} · ${estadoJoven(j)} · Tareas ${j.con?.length ? "abiertas" : "cerradas"}</p>
       ${tabla(j) ? `<h2>Requisitos</h2><div id="pm-req">${tabla(j)}</div>${CLAVE_REQ}<h2>Por libro</h2>` : ""}
       ${cs.length ? `<div class="pm-tabs" id="pm-libros" role="tablist" aria-label="Libros">${cs.map((c) => `<button role="tab" data-libro="${c}" aria-selected="${c === libro}">${LIBROS[c]}${j.libros[c].pendientes ? ` (${j.libros[c].pendientes})` : ""}</button>`).join("")}</div>
       <div class="pm-datos"><span><b>${l.clases} de ${l.debe}</b> clases recuperadas</span>${l.lectura ? `<span>Lectura: ${esc(l.lectura.charAt(0).toLowerCase() + l.lectura.slice(1))}</span>` : ""}${l.ultima ? `<span>Última vez: ${fecha(l.ultima)}</span>` : ""}${l.final ? `<span><b>Ya envió el final</b></span>` : ""}</div>
@@ -335,13 +335,15 @@
     };
     const cuenta = (xs) => `fue o recuperó ${xs.filter((x) => x.estado === "fue" || x.estado === "recuperada").length} de ${xs.length}`;
     const otraUnidad = [...new Set(r.clases.filter((x) => x.estado === "nose").map((x) => x.sem))];
+    const semestres = [...new Set(r.clases.map((x) => x.sem))].sort().map((x) => `${x.endsWith("-1") ? "primer" : "segundo"} semestre de ${x.slice(0, 4)}`);
     const hechos = DOMINIOS[libro] ? DOMINIOS[libro].filter((d) => pag.has(d)).length : 0;
     const resto = (t, xs) => xs.length ? `<details class="pm-pasaje"><summary><span>${t}</span><span class="pm-etq">${cuenta(xs)}</span></summary><ul class="pm-clases pm-pasaje__cuerpo">${xs.map(fila).join("")}</ul></details>` : "";
-    caja.innerHTML = `<p class="pm-suave">Clases de los semestres que debe: ${cuenta(r.clases)}. Dominios que ya trabajó en la página: ${hechos} de ${(DOMINIOS[libro] || []).length}.</p>
+    caja.innerHTML = `<p class="pm-suave">Aquí están los ${(DOMINIOS[libro] || []).length} pasajes del Dominio de la doctrina de este libro. En cada uno se ve a qué clases fue y a cuáles faltó${semestres.length ? ` en ${semestres.length > 1 ? "los semestres" : "el semestre"} que tiene que recuperar (${semestres.join(" y ")})` : ""}.</p>
+      <p><b>Clases:</b> ${cuenta(r.clases)}.<br><b>Pasajes que ya trabajó en la página:</b> ${hechos} de ${(DOMINIOS[libro] || []).length}.</p>
       ${otraUnidad.length ? `<p class="pm-suave">El ${otraUnidad.join(" y el ")} lo cursó en otra unidad: se sabe cuántas clases le faltan, pero no cuáles.</p>` : ""}
-      ${(DOMINIOS[libro] || []).map((d) => {
+      ${(DOMINIOS[libro] || []).map((d, i) => {
         const x = pag.get(d), [c, t] = x ? estadoDe(x) : ["", "Sin hacer"];
-        return `<div class="pm-dom"><div class="pm-dom__cab"><b>${d}</b><span class="pm-etq${c ? " pm-etq--" + c : ""}">En la página: ${t.toLowerCase()}</span></div>${por[d] ? `<ul class="pm-clases">${por[d].map(fila).join("")}</ul>` : `<p class="pm-suave">Sin clase de este dominio en los semestres que debe.</p>`}</div>`;
+        return `<div class="pm-dom"><div class="pm-dom__cab"><b>${i + 1}. ${d}</b><span class="pm-etq${c ? " pm-etq--" + c : ""}">En la página: ${t.toLowerCase()}</span></div>${por[d] ? `<ul class="pm-clases">${por[d].map(fila).join("")}</ul>` : `<p class="pm-suave">No faltó a ninguna clase de este pasaje: no estaba entre las clases de ${semestres.length > 1 ? "esos semestres" : "ese semestre"}.</p>`}</div>`;
       }).join("")}
       <h2>Clases que no son de un dominio</h2>${resto("Repasos, prácticas y evaluaciones", repasos)}${resto("Otras clases del libro", otras)}`;
   }
@@ -444,6 +446,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261227k"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261227l"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();

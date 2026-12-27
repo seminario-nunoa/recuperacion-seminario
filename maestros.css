@@ -141,3 +141,8 @@
   .pm-hoja thead th { font-size: 11.5px; padding: 0 2px; } .pm-hoja th:first-child { width: 33%; } .pm-hoja .pm-link { font-size: 14px; } .pm-hoja small { font-size: 12px; }
   .pm-hoja .pm-req--aviso { font-size: 12px; }
 }
+
+/* El nombre del joven queda arriba al bajar */
+html:has(.pm-fijo) { scroll-padding-top: 76px; }
+.pm-fijo { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 20px; margin: 0 -16px 8px; padding: 10px 16px; background: #fff; border-bottom: 1px solid #cfd5d7; }
+.pm-fijo h1 { margin: 0; font-size: clamp(20px, 4vw, 28px); } .pm-fijo span { font-size: 14px; color: #4c5558; }

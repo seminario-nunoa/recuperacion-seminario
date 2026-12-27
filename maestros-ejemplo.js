@@ -8,9 +8,17 @@
     { nombre: "Ejemplo Rojas, Martina", barrio: "Grecia", libros: { LDM: l(57, 14, "Leyó 6 de 18", 1, ["2024-1", 6, false], ["2024-2", 12, true]), DYC: l(90, 4, "Leyó 0 de 15", 6, ["2025-1", 8, true], ["2025-2", 7, true]) } },
     { nombre: "Ejemplo Soto, Benjamín", barrio: "Grecia", libros: { AT: l(44, 44, "Leyó 11 de 11", 3, ["2026-1", 11, true]) } },
     { nombre: "Ejemplo Vera, Josefa", barrio: "Grecia", libros: { LDM: l(93, 0, "", 0, ["2024-1", 10, true], ["2024-2", 12, true]), AT: l(88, 0, "", 0, ["2026-1", 11, true], ["2026-2", 18, true]) } },
-    { nombre: "Ejemplo Díaz, Tomás", barrio: "Grecia", libros: {} }
+    { nombre: "Ejemplo Díaz, Tomás", barrio: "Grecia", libros: {} },
+    { nombre: "Ejemplo Pino, Camila", barrio: "Ñuñoa 1", libros: { LDM: l(60, 60, "Leyó 14 de 14", 2, ["2024-1", 7, false], ["2024-2", 7, false]), DYC: l(80, 32, "Leyó 5 de 12", 2, ["2025-1", 12, false]) } },
+    { nombre: "Ejemplo Lagos, Matías", barrio: "Ñuñoa 1", libros: { AT: l(70, 21, "Leyó 4 de 16", 4, ["2026-2", 16, true]) } },
+    { nombre: "Ejemplo Reyes, Valentina", barrio: "Ñuñoa 2", libros: { DYC: l(96, 48, "Leyó 9 de 15", 1, ["2025-1", 8, true], ["2025-2", 7, true]) } },
+    { nombre: "Ejemplo Mora, Joaquín", barrio: "Ñuñoa 2", libros: { LDM: l(75, 0, "", 0, ["2024-2", 12, true]) } },
+    { nombre: "Ejemplo Silva, Antonia", barrio: "Macul 2", libros: { AT: l(66, 50, "Leyó 12 de 14", 1, ["2026-1", 14, true]) } },
+    { nombre: "Ejemplo Bravo, Diego", barrio: "Los Plátanos", libros: { LDM: l(88, 9, "Leyó 2 de 20", 8, ["2024-1", 9, true], ["2024-2", 11, true]) } }
   ];
-  jovenes.forEach((j, i) => { j.con = i < 3 ? [YO] : []; });
+  const ESTACA = new URLSearchParams(location.search).get("ejemplo") === "estaca"; // ?ejemplo=estaca: lo que ven los líderes de estaca
+  const OTRAS = { "Ñuñoa 1": "Elena Ejemplo", "Ñuñoa 2": "Marta Ejemplo", "Macul 2": "Pedro Ejemplo" }; // Los Plátanos todavía no elige
+  jovenes.forEach((j, i) => { j.con = i < 3 ? [YO] : OTRAS[j.barrio] && !j.nombre.includes("Mora") ? [OTRAS[j.barrio]] : []; });
   const filas = {};
   let n = 0;
   const poner = (j, c, semana, d, pasaje, pregunta, respuesta, extra = {}) => (filas[j + c] ||= []).push({ id: "ej|" + (extra.ev ? `eval${extra.ev}-` : "") + (++n) + (extra.diario ? "-diario" : ""), semana, dia: d, pasaje, pregunta, respuesta, archivo: "", fecha: hoy - dia, nota: "", comentario: "", pendiente: true, revisada: 0, reviso: "", ...extra });
@@ -24,6 +32,12 @@
   poner(0, "DYC", "1", "1", "Doctrina y Convenios 1:30", "(todo el pasaje)", "", { diario: true, nota: "Por completar", pendiente: false, comentario: "Falta que subas la foto de tu diario." });
   poner(1, "AT", "1", "1", "Amós 3:7", "¿Por qué crees que el Señor nos da profetas?", "Para que sepamos qué hacer hoy.", lista);
   poner(1, "AT", "5", "", "Evalúa tu aprendizaje 5", "¿Cómo demuestra Jesucristo ese título en el Antiguo Testamento?", "Como Pastor, porque guio a Israel en el desierto y nunca los dejó.", { ev: 1 });
+  poner(4, "LDM", "1", "1", "1 Nefi 3:7", "¿Qué aprendes de la fe de Nefi?", "Que si el Señor me pide algo, también me prepara el camino.", lista);
+  poner(4, "DYC", "1", "2", "Doctrina y Convenios 6:36", "¿Cómo puedes confiar más en el Señor?", "Orando antes de decidir y no después.");
+  poner(5, "AT", "1", "1", "Moisés 1:39", "¿Qué te enseña este pasaje sobre lo que Dios quiere para ti?", "Que quiere que vuelva a vivir con Él.");
+  poner(6, "DYC", "1", "1", "Doctrina y Convenios 1:30", "¿Qué significa para ti que la Iglesia sea viva?", "Que el Señor la sigue guiando hoy.", lista);
+  poner(6, "DYC", "2", "1", "Doctrina y Convenios 18:10–11", "¿Cuánto vales para Dios?", "Tanto que Jesucristo murió por mí.");
+  poner(8, "AT", "1", "1", "Amós 3:7", "¿Por qué crees que el Señor nos da profetas?", "Para no andar perdidos.", lista);
   const contar = () => jovenes.forEach((j, i) => Object.keys(j.libros).forEach((c) => {
     const fs = filas[i + c] || [], u = (x) => new Set(x.map((f) => f.pasaje)).size;
     j.libros[c].pasajes = u(fs); j.libros[c].pendientes = u(fs.filter((f) => f.pendiente));
@@ -46,7 +60,7 @@
   }
   window.EJEMPLO_MAESTROS = async (accion, d) => {
     if (accion === "maestroEntrar") return { ok: true, sesion: "ejemplo" };
-    if (accion === "maestroJovenes") { contar(); return { ok: true, nombre: YO, elige: true, jovenes: jovenes.map((j) => ({ ...j, mio: j.con.includes(YO) })) }; }
+    if (accion === "maestroJovenes") { contar(); return { ok: true, nombre: ESTACA ? "Líderes de estaca" : YO, elige: !ESTACA, jovenes: jovenes.filter((j) => ESTACA || j.barrio === "Grecia").map((j) => ({ ...j, mio: j.con.includes(YO) })) }; }
     if (accion === "maestroElegir") { const yo = YO; jovenes.forEach((j) => { j.con = j.con.filter((n) => n !== yo); if (d.jovenes.some((x) => x.nombre === j.nombre && x.barrio === j.barrio)) j.con.push(yo); }); return { ok: true }; }
     if (accion === "maestroRespuestas") return { ok: true, leido: Date.now(), filas: (filas[jovenes.findIndex((j) => j.nombre === d.joven) + d.libro] || []).map((f) => ({ ...f })) };
     if (accion === "maestroClases") {
