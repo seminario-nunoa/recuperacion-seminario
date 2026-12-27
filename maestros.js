@@ -369,11 +369,11 @@
     $("[data-imprimir]")?.addEventListener("click", (ev) => imprimir(ev.target));
     if (cs.length) ver();
   }
-  const ESTADO = { fue: ["✓", "Fue"], recuperada: ["✓", "Recuperada"], falto: ["✗", "Faltó"], nose: ["?", "No se sabe"] };
+  const ESTADO = { fue: ["✓", "Fue"], recuperada: ["✓", "Recuperada"], falto: ["✗", "Faltó"], nose: ["?", "No se sabe"], enEso: ["", "Recuperando"] };
   const nombreClase = (t) => esc(t.replace(/^(?![1-4] (?:Nefi|Samuel|Reyes|Cr[oó]nicas|Corintios|Tesalonicenses|Timoteo|Pedro|Juan)\b)(Lecc(i[oó]n)?\.? ?)?\d+:? \*?(?=[A-Za-zÁÉÍÓÚÑ1-4“])/, "").replace(/ \d{3}$/, ""));
   const filaClase = (x) => {
     const [s, t] = ESTADO[x.estado], [d, m, a] = x.fecha.split("-"), nombre = nombreClase(x.leccion);
-    return `<li class="pm-clase pm-clase--${x.estado}"><b>${s} ${t}</b><span>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${nombre}</a>` : nombre}</span><small>${esc(a ? `${d}/${m}/${a.slice(2)}` : x.fecha)}</small></li>`;
+    return `<li class="pm-clase pm-clase--${x.estado}"><b>${s ? s + " " : ""}${t}</b><span>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${nombre}</a>` : nombre}</span><small>${esc(a ? `${d}/${m}/${a.slice(2)}` : x.fecha)}</small></li>`;
   };
   const faltaron = (xs) => xs.filter((x) => x.estado === "falto"), semestre = (x) => `${x.endsWith("-1") ? "primer" : "segundo"} semestre de ${x.slice(0, 4)}`;
   const plegado = (t, etq, cuerpo, abierto = false) => `<details class="pm-pasaje"${abierto ? " open" : ""}><summary><span>${t}</span>${etq ? `<span class="pm-etq">${etq}</span>` : ""}</summary><div class="pm-pasaje__cuerpo">${cuerpo}</div></details>`;
@@ -381,11 +381,11 @@
   async function traerClases() {
     const caja = $("#pm-resp"), yo = ++pedido, de = { joven: actual.nombre, barrio: actual.barrio, libro };
     caja.innerHTML = `<p class="pm-suave">Cargando sus clases…</p>`;
-    let r = {}, p = {};
-    try { [r, p] = await Promise.all([api("maestroClases", de), actual.libros[libro].pasajes ? api("maestroRespuestas", de) : { ok: true, filas: [] }]); } catch (e) { /* se avisa abajo */ }
+    let r = {}, p = {}, lib;
+    try { [lib, r, p] = await Promise.all([libroDe(libro), api("maestroClases", de), actual.libros[libro].pasajes ? api("maestroRespuestas", de) : { ok: true, filas: [] }]); } catch (e) { /* se avisa abajo */ }
     if (yo !== pedido) return;
     if (r.error === "sesion" || p.error === "sesion") return cerrar(MENSAJES.sesion);
-    if (!r.ok || !p.ok) { caja.innerHTML = `<p class="pm-error" role="alert">${SIN_RED}</p><button class="boton-borde">Intentar de nuevo</button>`; $("button", caja).addEventListener("click", traerClases); return; }
+    if (!lib || !r.ok || !p.ok) { caja.innerHTML = `<p class="pm-error" role="alert">${SIN_RED}</p><button class="boton-borde">Intentar de nuevo</button>`; $("button", caja).addEventListener("click", traerClases); return; }
     const pag = new Map(agrupar(p.filas).map((x) => [x.pasaje, x])), por = {}, repasos = [], otras = [];
     r.clases.forEach((x) => {
       const ds = dominiosDe(x.leccion, libro);
@@ -399,17 +399,29 @@
       const xs = por[d] || [];
       (faltaron(xs).length ? debeD : xs.some((x) => x.estado === "nose") ? noSabe : alDia).push([d, xs]);
     });
-    const tarea = (d) => { const x = pag.get(d), [c, t] = x ? estadoDe(x) : ["", "Sin hacer"]; return `<span class="pm-etq${c ? " pm-etq--" + c : ""}">Tarea en la página: ${t.toLowerCase()}</span>`; };
+    // Cada tarea de la página recupera las clases de su pasaje: en qué semana está y cómo va (Agu, 27 dic)
+    const plan = new Map(leTocan(libro, actual.libros[libro].debe, r.clases, lib.pasajes).map((x) => [x.ref, x]));
+    const va = (d) => { const x = pag.get(d); return !x ? ["", "Sin hacer", 0] : [...estadoDe(x), x.pendiente || x.completar ? 1 : 2]; }; // 0 sin hacer, 1 en eso, 2 revisada
+    const etiqueta = (d) => { const [c, t] = va(d); return `<span class="pm-etq${c ? " pm-etq--" + c : ""}">Tarea: ${t.toLowerCase()}</span>`; };
+    const semana = (x) => `<b>Semana ${x.semana}</b> (${esc(x.tema)})`;
+    const donde = (d, n) => {
+      const x = plan.get(d), e = va(d)[2], la = n === 1 ? "esta clase" : `estas ${n} clases`;
+      return !x && !e ? "Este pasaje no está entre sus tareas: completa lo que debe con otros pasajes."
+        : `${["Va a recuperar", "Está recuperando", "Ya recuperó"][e]} ${la} con la tarea de ${d}${x ? `, en la ${semana(x)}` : ""}.`;
+    };
     const porque = (xs) => !xs.length ? "No hubo clase de este pasaje en lo que debe" : xs.length === 1 ? "Fue a la clase o la recuperó" : `Fue a las ${xs.length} clases o las recuperó`;
     const breve = (xs, dice) => `<ul class="pm-breve">${xs.map(([d, x]) => `<li><b>${d}</b><small>${dice(x)}</small></li>`).join("")}</ul>`;
+    const conSemana = (xs) => `<ul class="pm-breve">${xs.map(([d]) => `<li><span><b>${d}</b><br><small>${plan.has(d) ? `Semana ${plan.get(d).semana} (${esc(plan.get(d).tema)})` : "No está entre sus tareas"}</small></span>${plan.has(d) || pag.has(d) ? etiqueta(d) : ""}</li>`).join("")}</ul>`;
+    const ademas = alDia.filter(([d]) => plan.has(d)), libres = alDia.filter(([d]) => !plan.has(d)), vale = Math.round(valePasaje(libro));
     const resto = (t, xs) => { const f = faltaron(xs); return f.length ? plegado(t, `Faltó a ${f.length} de ${xs.length}`, lineas(f)) : ""; };
     const otros = resto("Repasos, prácticas y evaluaciones", repasos) + resto("Otras clases del libro", otras);
     caja.innerHTML = `<p class="pm-suave">Los ${doms.length} pasajes del Dominio de la doctrina de este libro${semestres.length ? `, con las clases del ${semestres.join(" y del ")}, que es lo que debe` : ""}.</p>
       <h2>Faltó a clases de ${debeD.length} de los ${doms.length} pasajes</h2>
-      ${debeD.map(([d, xs]) => `<div class="pm-dom"><div class="pm-dom__cab"><b>${d}</b>${tarea(d)}</div><p class="pm-dom__que">Faltó a ${xs.length === 1 ? "la única clase" : faltaron(xs).length === xs.length ? `las ${xs.length} clases` : `${faltaron(xs).length} de las ${xs.length} clases`} de este pasaje:</p>${lineas(faltaron(xs))}</div>`).join("") || `<p>No faltó a ninguna.</p>`}
-      ${noSabe.length ? plegado(`No se sabe: ${cuantos(noSabe.length, "pasaje", "pasajes")}`, "", `<p class="pm-suave">Cursó ese semestre en otra unidad: se sabe cuántas clases le faltan, pero no cuáles.</p>${breve(noSabe, (xs) => cuantos(xs.length, "clase", "clases"))}`) : ""}
-      ${alDia.length ? plegado(`No faltó: ${cuantos(alDia.length, "pasaje", "pasajes")}`, "", breve(alDia, porque)) : ""}
-      ${otros ? `<h2>Otras clases que faltó</h2>${otros}` : ""}`;
+      ${debeD.map(([d, xs]) => { const f = faltaron(xs), e = va(d)[2]; return `<div class="pm-dom"><div class="pm-dom__cab"><b>${d}</b>${etiqueta(d)}</div><p class="pm-dom__que">Faltó a ${xs.length === 1 ? "la única clase" : f.length === xs.length ? `las ${xs.length} clases` : `${f.length} de las ${xs.length} clases`} de este pasaje:</p>${lineas(f.map((x) => ({ ...x, estado: ["falto", "enEso", "recuperada"][e] })))}<p class="pm-recupera">${donde(d, f.length)}</p></div>`; }).join("") || `<p>No faltó a ninguna.</p>`}
+      ${noSabe.length ? plegado(`No se sabe a cuáles faltó: ${cuantos(noSabe.length, "pasaje", "pasajes")}`, "", `<p class="pm-suave">Cursó ese semestre en otra unidad: se sabe cuántas clases le faltan, pero no cuáles. Estas son las tareas con que las recupera.</p>${conSemana(noSabe)}`) : ""}
+      ${ademas.length ? plegado(`También le ${ademas.length === 1 ? "toca" : "tocan"}: ${cuantos(ademas.length, "pasaje", "pasajes")}`, "", `<p class="pm-suave">No faltó a clases de estos pasajes, pero los hace para completar las otras clases que debe.</p>${conSemana(ademas)}`) : ""}
+      ${libres.length ? plegado(`No faltó y no le ${libres.length === 1 ? "toca" : "tocan"}: ${cuantos(libres.length, "pasaje", "pasajes")}`, "", breve(libres, porque)) : ""}
+      ${otros ? `<h2>Otras clases que faltó</h2><p class="pm-suave">Se recuperan con las mismas tareas: cada pasaje terminado cuenta como unas ${vale} clases del libro.</p>${otros}` : ""}`;
   }
 
   /* ---------- Ficha: lo mismo de la ficha del Excel, con lo que va avanzando ---------- */
@@ -454,14 +466,47 @@
   /* ---------- Lecturas: qué capítulos leyó y cuáles le faltan (Agu, 27 dic) ----------
      La lista de capítulos está en la página de cada libro y lo que marcó el joven llega con sus títulos.
      Seminario registra cuántos leyó en clases, no cuáles: se dan por leídos los primeros, igual que en la página del joven. */
-  const LECTURAS = window.LECTURAS || {}, PAGINA = { LDM: "libro-de-mormon", DYC: "doctrina-y-convenios", AT: "antiguo-testamento" };
-  async function lecturasDe(c) {
-    if (!LECTURAS[c]) {
+  const LIBRO = window.DATOS_LIBROS || {}, PAGINA = { LDM: "libro-de-mormon", DYC: "doctrina-y-convenios", AT: "antiguo-testamento" };
+  // Lo que está en la página de cada libro: las lecturas y, en orden, sus pasajes con la semana y el bloque del manual
+  async function libroDe(c) {
+    if (!LIBRO[c]) {
       const r = await fetch(PAGINA[c] + ".html");
-      if (!r.ok) throw new Error("lecturas");
-      LECTURAS[c] = JSON.parse(new DOMParser().parseFromString(await r.text(), "text/html").querySelector("#lect-datos").textContent);
+      if (!r.ok) throw new Error("libro");
+      const h = new DOMParser().parseFromString(await r.text(), "text/html");
+      LIBRO[c] = {
+        lecturas: JSON.parse(h.querySelector("#lect-datos").textContent),
+        pasajes: $$('[data-seccion][id^="dd-"]', h).map((s) => { const m = s.closest(".modulo"); return { ref: $("h2", s).textContent.trim(), semana: m.dataset.modulo, tema: $(".modulo__cabecera h2", m).textContent.trim(), bloques: $$(".m-fuente a", s).map((a) => (a.getAttribute("href").match(/\/(\d\d-[a-z0-9-]+)\/\d{3}-/) || [])[1]).filter(Boolean) }; })
+      };
     }
-    return LECTURAS[c];
+    return LIBRO[c];
+  }
+  const lecturasDe = async (c) => (await libroDe(c)).lecturas;
+
+  /* ---------- Qué pasajes le tocan en su página ----------
+     Mismo cálculo que pasajesDelPlan() de app.js y temasQueFaltan() de la planilla: si cambia allá, cambiarlo aquí. */
+  const METAS = { LDM: 93, DYC: 113, AT: 95 }, valePasaje = (c) => METAS[c] / 24;
+  const BLOQUES_LDM = "1 nefi,1,5,03-1-nephi-1-5|1 nefi,6,10,04-1-nephi-6-10|1 nefi,11,15,05-1-nephi-11-15|1 nefi,16,22,06-1-nephi-16-22|2 nefi,1,2,07-2-nephi-1-2|2 nefi,3,5,08-2-nephi-3-5|2 nefi,6,10,09-2-nephi-6-10|2 nefi,11,19,10-2-nephi-11-19|2 nefi,20,25,11-2-nephi-20-25|2 nefi,26,30,12-2-nephi-26-30|2 nefi,31,33,13-2-nephi-31-33|jacob,1,4,14-jacob-1-4|jacob,5,7,15-jacob-5-7|enos,1,1,16-enos-words-of-mormon|jarom,1,1,16-enos-words-of-mormon|omni,1,1,16-enos-words-of-mormon|palabras de mormon,1,1,16-enos-words-of-mormon|mosiah,1,3,17-mosiah-1-3|mosiah,4,6,18-mosiah-4-6|mosiah,7,10,19-mosiah-7-10|mosiah,11,17,20-mosiah-11-17|mosiah,18,24,21-mosiah-18-24|mosiah,25,28,22-mosiah-25-28|mosiah,29,29,23-mosiah-29-alma-4|alma,1,4,23-mosiah-29-alma-4|alma,5,7,24-alma-5-7|alma,8,12,25-alma-8-12|alma,13,16,26-alma-13-16|alma,17,22,27-alma-17-22|alma,23,29,28-alma-23-29|alma,30,31,29-alma-30-31|alma,32,35,30-alma-32-35|alma,36,38,31-alma-36-38|alma,39,42,32-alma-39-42|alma,43,52,33-alma-43-52|alma,53,63,34-alma-53-63|helaman,1,6,35-helaman-1-6|helaman,7,12,36-helaman-7-12|helaman,13,16,37-helaman-13-16|3 nefi,1,7,38-3-nephi-1-7|3 nefi,8,11,39-3-nephi-8-11|3 nefi,12,16,40-3-nephi-12-16|3 nefi,17,19,41-3-nephi-17-19|3 nefi,20,26,42-3-nephi-20-26|3 nefi,27,30,43-3-nephi-27-4-nephi|4 nefi,1,1,43-3-nephi-27-4-nephi|mormon,1,6,44-mormon-1-6|mormon,7,9,45-mormon-7-9|eter,1,5,46-ether-1-5|eter,6,11,47-ether-6-11|eter,12,15,48-ether-12-15|moroni,1,6,49-moroni-1-6|moroni,7,9,50-moroni-7-9|moroni,10,10,51-moroni-10".split("|").map((x) => x.split(","));
+  function bloqueDe(x) {
+    const m = x.link.match(/\/(\d\d-[a-z0-9-]+)\/\d+-teacher/);
+    if (m) return m[1];
+    const t = x.leccion.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/(1 nefi|2 nefi|3 nefi|4 nefi|jacob|enos|jarom|omni|palabras de mormon|mosiah|alma|helaman|mormon|eter|moroni)\s*(\d+)?/), cap = t && +(t[2] || 1);
+    return ((t && BLOQUES_LDM.find((b) => b[0] === t[1] && cap >= +b[1] && cap <= +b[2])) || [])[3] || "";
+  }
+  function leTocan(c, debe, clases, pasajes) {
+    const n = Math.ceil(Math.min(debe, METAS[c]) / valePasaje(c) - 1e-9);
+    if (n <= 0) return [];
+    if (n >= pasajes.length) return pasajes;
+    const faltan = {}, num = (b) => parseInt(b, 10) || 0, hecha = (x) => x.estado === "fue" || x.estado === "recuperada";
+    let sinDetalle = false;
+    [...new Set(clases.map((x) => x.sem))].forEach((s) => {
+      const xs = clases.filter((x) => x.sem === s);
+      if (!xs.some(bloqueDe) && !xs.every(hecha)) sinDetalle = true;
+      xs.forEach((x) => { const b = bloqueDe(x); if (b && !hecha(x)) faltan[b] = (faltan[b] || 0) + 1; });
+    });
+    const max = Math.max(0, ...Object.keys(faltan).map(num));
+    const v = pasajes.map((p, i) => ({ p, i, v: p.bloques.reduce((t, b) => t + (faltan[b] || 0) + (sinDetalle && num(b) > max ? 5 : 0), 0) }));
+    const si = new Set(v.sort((a, b) => b.v - a.v || a.i - b.i).slice(0, n).map((x) => x.p));
+    return pasajes.filter((p) => si.has(p));
   }
   async function traerLecturas() {
     const caja = $("#pm-resp"), yo = ++pedido, l = actual.libros[libro];
@@ -597,6 +642,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261227q"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261227r"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();
