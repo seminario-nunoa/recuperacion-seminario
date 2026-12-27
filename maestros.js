@@ -138,7 +138,7 @@
   // Quiénes tienen a este joven, sin contar a la que está mirando
   const quienes = (j) => {
     const otras = (j.con || []).filter((n) => !j.mio || n !== datos.nombre);
-    return otras.length ? `${j.mio ? "También con" : "Con"} ${otras.join(" y ")}` : j.mio ? "" : "Sin elegir";
+    return otras.length ? `${j.mio ? "También con" : "Con"} ${otras.join(" y ")}` : j.mio ? "" : "Sin asignar";
   };
   // Pestaña aparte con todo el barrio: los marcados son los que salen en el inicio de la maestra
   function elegir(barrios) {
@@ -213,17 +213,27 @@
   const pct = (a) => a.debe ? Math.floor(a.clases / a.debe * 100) : 100;
   const empezo = (l) => l.clases > 0 || l.pasajes > 0 || /[1-9]\d* de/.test(l.lectura);
   // Estado de un joven en un libro, o en todos los que debe
-  const ESTADOS = ["Terminó", "En eso", "Sin partir", "No debe"];
+  const ESTADOS = ["Terminó", "En recuperación", "Aún no empieza", "No debe"];
   function estadoJoven(j, c = "") {
     const cs = c ? [c] : codigos(j).filter((x) => debe(j, x));
     if (!cs.some((x) => debe(j, x))) return "No debe";
-    return cs.every((x) => requisitos(j.libros[x]).every((r) => r.no || r.ok)) ? "Terminó" : cs.some((x) => empezo(j.libros[x])) ? "En eso" : "Sin partir";
+    return cs.every((x) => requisitos(j.libros[x]).every((r) => r.no || r.ok)) ? "Terminó" : cs.some((x) => empezo(j.libros[x])) ? "En recuperación" : "Aún no empieza";
   }
+  // Qué quiere decir cada estado (Agu, 27 dic)
+  const SIGNIFICA = {
+    "Terminó": "completó las clases, las lecturas y las evaluaciones que debía.",
+    "Cumple": "tiene completas las clases, las lecturas y las evaluaciones de 2024 a 2026.",
+    "En recuperación": "ya empezó sus tareas en la página, pero todavía le faltan.",
+    "Aún no empieza": "ya tiene maestro para trabajar, pero no ha hecho ninguna tarea.",
+    "Sin asignar": "ningún maestro lo ha elegido todavía para trabajar. Sus tareas siguen cerradas.",
+    "No debe": "no tiene nada que recuperar."
+  };
+  const definiciones = (es) => `<dl class="pm-define">${es.map((e) => `<div><dt>${e}:</dt> <dd>${SIGNIFICA[e]}</dd></div>`).join("")}</dl>`;
   // Para la estaca: cumple quien no debe nada de 2024 a 2026 o ya lo recuperó todo
-  const EN_ESTACA = ["Cumple", "En eso", "Sin partir", "Sin elegir"];
+  const EN_ESTACA = ["Cumple", "En recuperación", "Aún no empieza", "Sin asignar"];
   function situacion(j, c = "") {
     const e = estadoJoven(j, c);
-    return e === "Terminó" || e === "No debe" ? "Cumple" : (j.con || []).length ? e : "Sin elegir";
+    return e === "Terminó" || e === "No debe" ? "Cumple" : (j.con || []).length ? e : "Sin asignar";
   }
   // Evaluaciones respondidas que esperan a la maestra
   const evsPorVer = (l) => [1, 2].filter((n) => l.evs[n] === "revisar");
@@ -253,14 +263,13 @@
   const creditos = (j) => parseFloat(String(j.s4?.tiene ?? "").replace(",", "."));
   function resumenEstaca(suyos, barrios) {
     const js = datos.jovenes, de = (xs, e) => xs.filter((j) => situacion(j) === e).length;
-    const DICE = { "Cumple": "Cumplen los requisitos de 2024 a 2026", "En eso": "Están recuperando", "Sin partir": "Elegidos, pero no han partido", "Sin elegir": "Sus maestros todavía no los eligen" };
     const tramos = [["3 o más", (n) => n >= 3], ["2 a 2,5", (n) => n >= 2 && n < 3], ["1 a 1,5", (n) => n >= 1 && n < 2], ["Menos de 1", (n) => n < 1]].map(([t, f]) => [t, js.filter((j) => f(creditos(j))).length]);
     const orden = [...barrios].sort((a, b) => a.localeCompare(b, "es")), num = (n, b, e) => `<td>${n ? (e ? `<button class="pm-link" data-ir="${esc(b)}" data-estado="${e}" aria-label="${n} en ${esc(b || "toda la estaca")}: ${e}">${n}</button>` : n) : `<span class="pm-cero">0</span>`}</td>`;
     const filaB = (t, xs, b) => `<tr><th scope="row"><button class="pm-link" data-ir="${esc(b)}">${esc(t)}</button></th>${num(xs.length, b, "")}${EN_ESTACA.map((e) => num(de(xs, e), b, e)).join("")}</tr>`;
     return `${quien("Toda la estaca")}
-      <ul class="pm-cifras">${EN_ESTACA.map((e) => `<li><button data-ir="" data-estado="${e}"><b>${de(js, e)}</b><span>${DICE[e]}</span></button></li>`).join("")}</ul>
+      <ul class="pm-cifras">${EN_ESTACA.map((e) => `<li><button data-ir="" data-estado="${e}"><b>${de(js, e)}</b><span>${e}</span></button></li>`).join("")}</ul>${definiciones(EN_ESTACA)}
       <p class="pm-suave">Son ${js.length} jóvenes en total. Los que cumplen están al día hasta 2026; para graduarse les falta aprobar 2027.</p>
-      <h2>Por barrio</h2><table class="pm-req pm-hoja pm-estaca"><thead><tr><th scope="col">Barrio</th><th scope="col">Total</th>${["Cumplen", "En eso", "Sin partir", "Sin elegir"].map((t) => `<th scope="col">${t}</th>`).join("")}</tr></thead>
+      <h2>Por barrio</h2><table class="pm-req pm-hoja pm-estaca"><thead><tr><th scope="col">Barrio</th><th scope="col">Total</th>${EN_ESTACA.map((t) => `<th scope="col">${t}</th>`).join("")}</tr></thead>
       <tbody>${orden.map((b) => filaB(b, js.filter((j) => j.barrio === b), b)).join("")}</tbody></table>
       <div class="pm-mitad"><section class="pm-tarjeta"><h2>Créditos que ya tienen</h2>${tramos.map(([t, n]) => `<div class="pm-libro"><p><b>${t}</b><b>${cuantos(n, "joven", "jóvenes")}</b></p><span class="pm-barra"><i style="width:${js.length ? n / js.length * 100 : 0}%"></i></span></div>`).join("")}<p class="pm-suave pm-pie">Para graduarse se necesitan 4.</p></section>
       <section class="pm-tarjeta"><h2>Avance por libro</h2>${librosDe(suyos).map((c) => {
@@ -323,6 +332,7 @@
     $("#pm-tabla").innerHTML = `<p class="pm-total"><span>${js.length === base.length ? cuantos(js.length, "joven", "jóvenes") : `${js.length} de ${cuantos(base.length, "joven", "jóvenes")}`}</span></p>
       ${js.length ? `<table class="pm-req pm-hoja"><thead><tr>${cab("nombre", "Nombre", true)}${cols.map(([k, t, v, , cl]) => cab(k, t, v, cl)).join("")}</tr></thead><tbody>${js.map(fila).join("")}</tbody></table>` : `<p>No hay jóvenes con ese filtro.</p>`}
       ${c ? claveReq() : !datos.elige ? `<p class="pm-suave">Créditos: los que ya tiene de los 4 que necesita. Por recuperar: los que debe de 2024 a 2026, según la S4 2027; baja cuando Seminario registra el crédito. Clases, lectura y evaluaciones: lo hecho de lo que debe; ✓ es completo.</p>` : `<p class="pm-suave">El porcentaje es lo recuperado de las clases que debe de cada libro. Elige un libro arriba para ver clases, lectura y evaluaciones.</p>`}`;
+    $("#pm-tabla").insertAdjacentHTML("beforeend", `<h2>Qué significa cada estado</h2>${definiciones(ESTS)}`);
     $$("[data-orden]").forEach((b) => b.addEventListener("click", () => {
       const k = b.dataset.orden; filtro.baja = filtro.orden === k ? !filtro.baja : k === "revisar"; filtro.orden = k;
       tablaJovenes(todosJs, barrios); $(`[data-orden="${k}"]`).focus();
@@ -401,7 +411,7 @@
     });
     // Cada tarea de la página recupera las clases de su pasaje: en qué semana está y cómo va (Agu, 27 dic)
     const plan = new Map(leTocan(libro, actual.libros[libro].debe, r.clases, lib.pasajes).map((x) => [x.ref, x]));
-    const va = (d) => { const x = pag.get(d); return !x ? ["", "Sin hacer", 0] : [...estadoDe(x), x.pendiente || x.completar ? 1 : 2]; }; // 0 sin hacer, 1 en eso, 2 revisada
+    const va = (d) => { const x = pag.get(d); return !x ? ["", "Sin hacer", 0] : [...estadoDe(x), x.pendiente || x.completar ? 1 : 2]; }; // 0 sin hacer, 1 en curso, 2 revisada
     const etiqueta = (d) => { const [c, t] = va(d); return `<span class="pm-etq${c ? " pm-etq--" + c : ""}">Tarea: ${t.toLowerCase()}</span>`; };
     const semana = (x) => `<b>Semana ${x.semana}</b> (${esc(x.tema)})`;
     const donde = (d, n) => {
@@ -642,6 +652,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261227r"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261227s"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();
