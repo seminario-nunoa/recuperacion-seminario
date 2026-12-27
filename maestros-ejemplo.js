@@ -2,7 +2,7 @@
 (() => {
   const dia = 864e5, hoy = Date.now();
   // sem: [semestre, capítulos que debe, debe la evaluación]
-  const l = (debe, clases, lectura, ultima, ...sem) => ({ debe, clases, lectura, ultima: ultima ? hoy - ultima * dia : 0, final: false, pasajes: 0, pendientes: 0, sem: sem.map(([s, cap, ev]) => ({ sem: s, cap, ev })), evs: {} });
+  const l = (debe, clases, lectura, ultima, ...sem) => ({ debe, clases, lectura, ultima: ultima ? hoy - ultima * dia : 0, final: false, pasajes: 0, pendientes: 0, sem: sem.map(([s, cap, ev]) => ({ sem: s, cap, ev, como: cap > 9 ? "No lo cursó" : "En nuestras clases", asis: cap > 9 ? "0 de 60" : "20 de 60", dias: Math.round(debe / sem.length) })), evs: {} });
   const YO = "Ana Ejemplo y Rosa Ejemplo"; // maestras inventadas
   const jovenes = [
     { nombre: "Ejemplo Rojas, Martina", barrio: "Grecia", libros: { LDM: l(57, 14, "Leyó 6 de 18", 1, ["2024-1", 6, false], ["2024-2", 12, true]), DYC: l(90, 4, "Leyó 0 de 15", 6, ["2025-1", 8, true], ["2025-2", 7, true]) } },
@@ -16,6 +16,13 @@
     { nombre: "Ejemplo Silva, Antonia", barrio: "Macul 2", libros: { AT: l(66, 50, "Leyó 12 de 14", 1, ["2026-1", 14, true]) } },
     { nombre: "Ejemplo Bravo, Diego", barrio: "Los Plátanos", libros: { LDM: l(88, 9, "Leyó 2 de 20", 8, ["2024-1", 9, true], ["2024-2", 11, true]) } }
   ];
+  // Lo que saldría de la hoja "Resumen" de la S4 (inventado)
+  jovenes.forEach((j) => {
+    const debe = Object.values(j.libros).flatMap((x) => x.sem.map((s) => s.sem)), por = {};
+    ["2024", "2025", "2026"].forEach((a) => { const n = debe.filter((s) => s.startsWith(a)).length; por[a] = n === 2 ? ["18%", "10%", "0,0"] : n ? ["62%", "50%", "0,5"] : ["88%", "100%", "1,0"]; });
+    const t = (n) => n.toFixed(1).replace(".", ",");
+    j.s4 = { miembro: "Sí", anios: "2024, 2025, 2026", por, tiene: t(3 - debe.length / 2), recuperar: t(debe.length / 2) };
+  });
   const ESTACA = new URLSearchParams(location.search).get("ejemplo") === "estaca"; // ?ejemplo=estaca: lo que ven los líderes de estaca
   const OTRAS = { "Ñuñoa 1": "Elena Ejemplo", "Ñuñoa 2": "Marta Ejemplo", "Macul 2": "Pedro Ejemplo" }; // Los Plátanos todavía no elige
   jovenes.forEach((j, i) => { j.con = i < 3 ? [YO] : OTRAS[j.barrio] && !j.nombre.includes("Mora") ? [OTRAS[j.barrio]] : []; });

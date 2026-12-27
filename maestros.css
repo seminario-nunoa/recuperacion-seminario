@@ -152,3 +152,34 @@ html:has(.pm-fijo) { scroll-padding-top: 76px; }
 .pm-porver small { display: block; font-size: 14px; color: #5a6366; } .pm-porver button { flex: none; }
 @media (max-width: 560px) { .pm-menu div { gap: 4px 15px; } .pm-menu button { font-size: 14.5px; } }
 .pm-dom .pm-dom__que { font-size: 15px; margin: 0 0 4px; }
+
+/* Pasajes: el número va en un círculo, para que no se confunda con "1 Nefi" o "2 Nefi" */
+.pm-dom__t { display: inline-flex; align-items: center; gap: 10px; }
+.pm-num { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pfj-azul); color: #fff; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pm-breve { list-style: none; margin: 0; padding: 0; }
+.pm-breve li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 16px; padding: 8px 0; border-top: 1px solid #e3e7e8; font-size: 15px; }
+.pm-breve small { font-size: 14px; color: #5a6366; } .pm-breve .pm-num { background: #e6eaeb; color: #4c5558; }
+
+/* Estaca: cifras, tabla por barrio y ficha */
+.pm-cifras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; list-style: none; margin: 0 0 12px; padding: 0; }
+.pm-cifras button { display: flex; flex-direction: column; gap: 4px; width: 100%; height: 100%; padding: 14px 16px; text-align: left; border: 1px solid #cfd5d7; border-radius: 4px; background: #fff; color: var(--texto); cursor: pointer; }
+.pm-cifras button:hover { border-color: var(--pfj-azul); }
+.pm-cifras b { font-family: "Roboto Slab", serif; font-size: 34px; line-height: 1; color: var(--pfj-azul); font-variant-numeric: tabular-nums; }
+.pm-cifras span { font-size: 15px; line-height: 1.35; }
+.pm-estaca .pm-link { min-width: 40px; } .pm-estaca td .pm-link { text-align: center; } .pm-cero { color: #5a6366; }
+.pm-mitad { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px; align-items: start; } .pm .pm-pie { margin: 16px 0 0; }
+.pm-ficha { border: 1px solid #d5dadc; border-radius: 4px; padding: 18px 20px; margin: 12px 0 0; }
+.pm-ficha dl, .pm-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 24px; margin: 0 0 16px; }
+.pm-ficha dt, .pm-dl dt { font-size: 14px; color: #5a6366; } .pm-ficha dd, .pm-dl dd { margin: 0; font-weight: 600; }
+.pm-papel { display: none; }
+@media (max-width: 700px) {
+  .pm-cifras { grid-template-columns: 1fr 1fr; } .pm-mitad { grid-template-columns: 1fr; gap: 0; } .pm-ficha { padding: 14px; } .pm-ficha dl, .pm-dl { grid-template-columns: 1fr 1fr; }
+  .pm-estaca td .pm-link { width: 100%; min-height: 44px; }
+}
+@media print {
+  body.pm:has(.pm-papel) > :not(.pm-papel) { display: none; }
+  .pm-papel { display: block; font-size: 12px; } .pm-papel [data-imprimir] { display: none; }
+  .pm-papel h1 { font-size: 22px; } .pm-papel h2 { font-size: 16px; margin: 16px 0 8px; break-after: avoid; } .pm-papel__libro { break-before: page; }
+  .pm-papel .pm-clase { font-size: 11px; padding: 2px 0; break-inside: avoid; } .pm-papel .pm-suave { font-size: 11px; }
+}
+@media (max-width: 420px) { .pm-estaca th:first-child { width: 30%; } .pm-estaca thead th { font-size: 11px; } }
