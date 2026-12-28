@@ -41,3 +41,14 @@
 .t-buscar { display: block; font-weight: 600; font-size: 15px; }
 .t-buscar input { display: block; width: 100%; margin-top: 6px; padding: 11px 12px; border: 1px solid #c9cdd2; border-radius: 6px; font: inherit; font-size: 16px; }
 .t-clase { overflow-wrap: anywhere; }
+.t-registro { margin-bottom: 26px; }
+.t-registro .t-soy, .t-sin-nombre #t-form { display: block; }
+.t27:not(.t-sin-nombre) #t-form, .t-sin-nombre .t-soy { display: none; }
+.t-registro .t-soy { margin: 0; }
+.t-soy button { margin-left: 8px; padding: 0; border: 0; background: none; color: #157493; font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+.t-sin-nombre .bienvenida, .t-sin-nombre .t-clase, .t-sin-nombre .t-fin, .t-sin-nombre .t-buscar, .t-sin-nombre .t-lista, .t-sin-nombre .columna > h2, .t-sin-nombre #t-nada { display: none; }
+.t-archivo { display: inline-flex; align-items: center; min-height: 40px; }
+.t-archivo:focus-within { outline: 2px solid #157493; }
+.t-archivo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#t-nube { font-size: 13px; color: var(--gris-medio); min-height: 1.4em; }
+.t-estado { float: right; font-style: normal; font-size: 13px; font-weight: 600; color: #1b7a4b; }
