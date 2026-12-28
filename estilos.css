@@ -646,3 +646,7 @@ body.tareas-cerradas #plan-aviso{display:block!important}
   .entrada-maestros a{padding:9px 12px}
   .po-hola{margin-bottom:-12px}
 }
+
+/* Autor de la obra y escritura vinculada: datos chicos, sin cargar la lección */
+.m-leccion .m-credito { font-size: 13px; line-height: 1.4; color: var(--gris-medio); margin: 6px 0 14px; }
+.m-leccion .m-vinculo { font-size: 14px; color: var(--gris-medio); margin: 8px 0 0; }
