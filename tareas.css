@@ -46,6 +46,9 @@
 .t27:not(.t-sin-nombre) #t-form, .t-sin-nombre .t-soy { display: none; }
 .t-registro .t-soy { margin: 0; }
 .t-soy button { margin-left: 8px; padding: 0; border: 0; background: none; color: #157493; font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+.t-espera { display: none; }
+.t-cerrado .t-espera { display: block; margin: 12px 0 0; }
+.t-cerrado .bienvenida, .t-cerrado .t-clase, .t-cerrado .t-fin, .t-cerrado .t-buscar, .t-cerrado .t-lista, .t-cerrado .columna > h2, .t-cerrado #t-nada,
 .t-sin-nombre .bienvenida, .t-sin-nombre .t-clase, .t-sin-nombre .t-fin, .t-sin-nombre .t-buscar, .t-sin-nombre .t-lista, .t-sin-nombre .columna > h2, .t-sin-nombre #t-nada { display: none; }
 .t-archivo { display: inline-flex; align-items: center; min-height: 40px; }
 .t-archivo:focus-within { outline: 2px solid #157493; }

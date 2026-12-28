@@ -40,8 +40,13 @@
     if (traido || !enLinea()) return;
     const r = await llamar({ accion: "cargar" });
     if (!r.ok) throw new Error(r.error || "error");
+    revisarElegido(r);
+    if (est.cerrado) throw new Error("noaprobado");
     if (r.existe) { juntar(r.estado); guardar(); }
     traido = true;
+  }
+  function revisarElegido(r) { // solo hace tareas quien fue elegido por su maestra (Agu, 28 dic)
+    est.cerrado = !(r.plan && r.plan.aprobado); guardar(); pintarNombre();
   }
   function respuestasEnviadas() {
     const out = [];
@@ -63,13 +68,14 @@
     guardar();
     if (!enLinea()) { decir(est.nombre && !esEstaca() ? "Guardado en este aparato." : ""); return; }
     decir("Guardando…"); clearTimeout(reloj);
-    reloj = setTimeout(() => subir().then(() => decir("Guardado.")).catch(() => decir("Sin conexión. Quedó guardado en este aparato.")), 3000);
+    reloj = setTimeout(() => subir().then(() => decir("Guardado.")).catch((e) => decir(e.message === "noaprobado" ? "" : "Sin conexión. Quedó guardado en este aparato.")), 3000);
   }
   window.addEventListener("online", () => { if (est.nombre) programar(); });
 
   /* ---------- Nombre ---------- */
   function pintarNombre() {
     document.body.classList.toggle("t-sin-nombre", !est.nombre);
+    document.body.classList.toggle("t-cerrado", !!(enLinea() && est.cerrado));
     if ($("t-hola")) $("t-hola").textContent = esEstaca() ? "Estaca: puedes revisar todas las clases y no se guarda nada." : est.nombre || "";
   }
   if ($("t-form")) {
@@ -84,7 +90,7 @@
         try {
           const r = await llamar({ accion: "cargar" });
           if (!r.ok && r.error === "noencontrado") { est = { clases: {} }; b.disabled = false; msg.textContent = "No encontramos ese nombre. Escribe tu primer nombre y tu primer apellido. Si sigue sin aparecer, habla con tu maestra."; return; }
-          if (r.ok) { est.barrio = r.barrio || ""; if (r.existe) juntar(r.estado); }
+          if (r.ok) { est.barrio = r.barrio || ""; revisarElegido(r); if (r.existe) juntar(r.estado); }
         } catch (e) { /* sin internet: sigue en este aparato */ }
       }
       guardar(); location.reload();
@@ -149,7 +155,7 @@
         msg.textContent = "Listo. Tu maestra ya puede leerla."; programar();
       } catch (e) {
         const d = clase(); if (antes) d.envio = antes; else delete d.envio; guardar();
-        msg.textContent = e.message === "noencontrado" ? "No encontramos tu nombre. Habla con tu maestra." : e.message === "recargar" ? "Vuelve a cargar la página e inténtalo otra vez." : "No se pudo enviar. Revisa tu internet e inténtalo de nuevo.";
+        msg.textContent = e.message === "noencontrado" ? "No encontramos tu nombre. Habla con tu maestra." : e.message === "noaprobado" ? "Tus tareas todavía no están abiertas. Habla con tu maestra." : e.message === "recargar" ? "Vuelve a cargar la página e inténtalo otra vez." : "No se pudo enviar. Revisa tu internet e inténtalo de nuevo.";
       }
       contar();
     });
@@ -219,6 +225,6 @@
 
   if (est.cambio) delete est.cambio;
   pintarNombre();
-  if (NUM) iniciarClase();
+  if (NUM) { iniciarClase(); if (enLinea() && est.cerrado) traer().then(() => location.reload()).catch(() => {}); }
   if ($("t-busca")) iniciarLista();
 })();
