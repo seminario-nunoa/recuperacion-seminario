@@ -2,8 +2,8 @@
    Usa la misma planilla que los otros libros, con el código T27. Los borradores se guardan solos;
    a la maestra le llegan solo las clases que el joven envía. */
 (function () {
-  // Mientras sea false, nada sale de este aparato. Pasar a true cuando la planilla acepte el libro T27.
-  const ABIERTO = false;
+  // En false, nada sale de este aparato.
+  const ABIERTO = true;
   const ENDPOINT = "https://script.google.com/macros/s/AKfycbypZ7tE8Ldmd-Umi1ZrmEOsA6CKqILwZ8QRbHNXbuuIn77Xoad4OoVaZSm_u68-OSU/exec";
   const LIBRO = "T27", REINICIO = "2026-12-27"; // el mismo REINICIO de app.js y de la planilla
   const CLAVE = "seminario-tareas-2027", MAX_ARCHIVO = 15 * 1024 * 1024;
