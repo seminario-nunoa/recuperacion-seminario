@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Portal estudiantes (demo) · Recuperación de Seminario</title>
+<link rel="stylesheet" href="estilos.css?v=20261228t27">
+<style>
+.po-demo{background:#fff4cf;font-size:14px;padding:12px 20px}
+.po-demo>div,.po-panel>div{max-width:1100px;margin:0 auto}
+.po-demo p{margin:0 0 4px}
+.po-demo button,.po-link{background:none;border:0;padding:8px 0;margin-right:18px;min-height:40px;font:600 14px "Open Sans",sans-serif;color:var(--enlace);cursor:pointer;text-align:left}
+.po-demo button:hover,.po-link:hover{text-decoration:underline}
+.po-panel{background:var(--gris-suave);border-bottom:1px solid #dfe3e4;padding:26px 20px 24px}
+.po-panel h2{font:700 28px/1.2 "Roboto Slab",serif;margin:0 0 4px}
+.po-panel p{margin:0;font-size:15px;color:#4c5457;font-weight:400}
+.po-form{display:grid;grid-template-columns:1.3fr 1fr auto;gap:16px;align-items:start;margin:18px 0 6px}
+.po-form label{display:block;font-weight:600;font-size:15px;line-height:24px}
+.po-form input{display:block;width:100%;height:48px;margin-top:5px;padding:0 12px;font:400 17px "Open Sans",sans-serif;border:1px solid #7c8689;border-radius:3px;background:#fff;color:var(--texto)}
+.po-form small{display:block;font-weight:400;font-size:13px;color:#4c5457;margin-top:5px}
+.po-clave{position:relative;display:block}
+.po-clave input{padding-right:64px}
+.po-clave button{position:absolute;right:0;top:0;height:48px;padding:0 14px;background:none;border:0;font:600 14px "Open Sans",sans-serif;color:var(--enlace);cursor:pointer}
+.po-form .boton-rojo{height:48px;margin-top:29px;padding:0 34px;font-size:16px;font-weight:600}
+.po-panel .po-error{color:#a80028;font-weight:600;margin:6px 0}
+.po-error:empty{display:none}
+.po-mio{max-width:760px;margin:0 auto;padding:36px 20px 60px}
+.po-mio header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.po-mio h1{font:700 32px/1.2 "Roboto Slab",serif;margin:0}
+.po-mio header p{margin:4px 0 0;font-size:15px;font-weight:400;color:#4c5457}
+.po-mio h2{font-size:20px;font-weight:700;margin:38px 0 4px}
+.po-libro{display:grid;grid-template-columns:1fr auto;gap:4px 24px;align-items:center;padding:20px 0;border-bottom:1px solid #d9dedf}
+.po-libro h3{margin:0;font-size:18px;font-weight:700}
+.po-libro p{margin:0;font-size:15px;font-weight:400;color:#4c5457}
+.po-libro .boton-rojo{grid-row:1/4;grid-column:2;padding:12px 24px;font-size:15px;font-weight:600;min-height:44px}
+.po-libro .po-listo{grid-row:1/4;grid-column:2;font-weight:700;color:#0b6f36}
+.po-va{height:8px;margin:6px 0;border-radius:4px;background:#e1e6e7;overflow:hidden}
+.po-va i{display:block;height:100%;background:var(--pfj-verde)}
+.po-aviso{font-weight:400;background:var(--gris-suave);padding:16px 18px;margin:26px 0 0}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--pfj-celeste);outline-offset:2px}
+@media (max-width:760px){
+  .po-form{grid-template-columns:1fr;gap:14px}
+  .po-form .boton-rojo{margin-top:4px;width:100%}
+  .po-libro{grid-template-columns:1fr}
+  .po-libro .boton-rojo,.po-libro .po-listo{grid-row:auto;grid-column:1;margin-top:8px}
+  .po-demo button{display:block}
+}
+</style>
+</head>
+<body>
+<div class="barra-sup"></div>
+<aside class="po-demo"><div>
+  <p><b>Demo.</b> Las personas y las fechas son inventadas y no se guarda nada. Elige con quién quieres probar:</p>
+  <div id="probar"></div>
+</div></aside>
+<section class="po-panel" id="portal"><div>
+  <h2>Portal estudiantes</h2>
+  <p>Maestros y líderes también entran por aquí.</p>
+  <form class="po-form" novalidate>
+    <label>Nombre y apellido<input name="nombre" autocomplete="name" autocapitalize="words" spellcheck="false"></label>
+    <div><label for="fecha">Fecha de nacimiento</label>
+      <span class="po-clave"><input id="fecha" name="fecha" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-describedby="fecha-ayuda"><button type="button" aria-label="Ver la fecha que escribí">Ver</button></span>
+      <small id="fecha-ayuda">Día, mes y año, todo junto. Si naciste el 5 de marzo de 2010: 05032010</small></div>
+    <button class="boton-rojo">Entrar</button>
+  </form>
+  <p class="po-error" role="alert"></p>
+  <button type="button" class="po-link" id="nopuedo" aria-expanded="false">No puedo entrar</button>
+  <p id="ayuda" hidden>Revisa que tu fecha tenga 8 números y que hayas escrito tu primer nombre y tu primer apellido. Si sigue sin funcionar, habla con tu maestro o maestra: puede corregir tu fecha en su panel.</p>
+</div></section>
+<div id="mio" hidden></div>
+<div id="inicio"></div>
+<footer class="pie">Recuperación de Seminario · Estaca Santiago Chile Ñuñoa</footer>
+<script>
+/* DEMO del ingreso con nombre y fecha de nacimiento (Agu, 28 dic). Todo inventado: no se conecta a la planilla.
+   En la página real la fecha se comprueba en la planilla; aquí nunca puede haber nombres ni fechas de verdad. */
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const GENTE = [
+    { nombre: "Martina Ejemplo", fecha: "05032010", quien: "estudiante", barrio: "Grecia", libros: [["Libro de Mormón", 2024, 14, 57], ["Doctrina y Convenios", 2025, 0, 90], ["Antiguo Testamento", 2026, 0, 0]] },
+    { nombre: "Emilia Ejemplo", fecha: "21072011", quien: "estudiante sin tareas abiertas", barrio: "Grecia", cerrado: true },
+    { nombre: "Rosa Ejemplo", fecha: "10101998", quien: "maestra", va: "maestros.html?ejemplo" },
+    { nombre: "Andrés Ejemplo", fecha: "03121975", quien: "líder de estaca", va: "maestros.html?ejemplo=estaca" }
+  ];
+  const limpio = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+  const form = $(".po-form"), error = $(".po-error"), clave = form.fecha, ver = $(".po-clave button");
+  let fallos = 0;
+
+  $("#probar").innerHTML = GENTE.map((g, i) => `<button type="button" data-i="${i}">${g.nombre}, ${g.quien}</button>`).join("");
+  $("#probar").addEventListener("click", (ev) => {
+    const g = GENTE[ev.target.dataset.i];
+    if (!g) return;
+    salir(); form.nombre.value = g.nombre; clave.value = g.fecha; mostrarFecha(true); form.querySelector(".boton-rojo").focus();
+  });
+  function mostrarFecha(si) { clave.type = si ? "text" : "password"; ver.textContent = si ? "Ocultar" : "Ver"; ver.setAttribute("aria-label", si ? "Ocultar la fecha" : "Ver la fecha que escribí"); }
+  ver.addEventListener("click", () => mostrarFecha(clave.type === "password"));
+  $("#nopuedo").addEventListener("click", (ev) => { const a = $("#ayuda"); a.hidden = !a.hidden; ev.target.setAttribute("aria-expanded", String(!a.hidden)); });
+
+  form.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const nombre = limpio(form.nombre.value), fecha = clave.value.replace(/\D/g, "");
+    if (nombre.split(" ").length < 2) { error.textContent = "Escribe tu primer nombre y tu primer apellido."; return form.nombre.focus(); }
+    const dia = +fecha.slice(0, 2), mes = +fecha.slice(2, 4), d = new Date(+fecha.slice(4), mes - 1, dia);
+    if (fecha.length !== 8 || d.getDate() !== dia || d.getMonth() !== mes - 1) { error.textContent = "Escribe tu fecha con 8 números: día, mes y año. Por ejemplo, 05032010."; return clave.focus(); }
+    if (fallos >= 5) { error.textContent = "Hubo muchos intentos. Espera 15 minutos o habla con tu maestro o maestra."; return; }
+    const g = GENTE.find((x) => limpio(x.nombre) === nombre && x.fecha === fecha);
+    // El mismo mensaje si falla el nombre o la fecha: así nadie averigua quién está inscrito
+    if (!g) { fallos++; error.textContent = "El nombre y la fecha no coinciden. Revísalos e inténtalo de nuevo."; return; }
+    fallos = 0; error.textContent = "";
+    if (g.va) { location.href = g.va; return; }
+    entrar(g);
+  });
+
+  function entrar(g) {
+    const filas = (g.libros || []).map(([t, anio, va, debe]) => `<div class="po-libro"><h3>${t}, ${anio}</h3>` + (debe
+      ? `<p>${va ? `Llevas ${va} de ${debe} clases por recuperar` : `Tienes ${debe} clases por recuperar`}</p><div class="po-va" aria-hidden="true"><i style="width:${Math.round(va / debe * 100)}%"></i></div><button type="button" class="boton-rojo" data-libro="${t}">${va ? "Seguir" : "Empezar"}</button>`
+      : `<p>No debes clases de este libro.</p><span class="po-listo">Listo</span>`) + `</div>`).join("");
+    $("#mio").innerHTML = `<main class="po-mio"><header><div><h1 tabindex="-1">Hola, ${g.nombre.split(" ")[0]}</h1><p>Barrio ${g.barrio}</p></div><button type="button" class="boton-borde" id="salir">Salir</button></header>` +
+      (g.cerrado ? `<p class="po-aviso"><b>Tus tareas todavía no están abiertas.</b> Habla con tu maestro o maestra para que te las abra. Después entra de nuevo aquí.</p>`
+        : `<h2>Recupera un año</h2>${filas}<h2>Tareas de 2027</h2><div class="po-libro"><h3>Nuevo Testamento, 2027</h3><p style="grid-column:1/-1">Próximamente. Si faltas a una clase, aquí la harás.</p></div><p class="po-error" role="status" style="color:inherit"></p>`) + `</main>`;
+    $("#salir").addEventListener("click", salir);
+    $("#mio").onclick = (ev) => { const l = ev.target.dataset.libro; if (l) $("#mio .po-error").textContent = `Aquí se abre ${l}, sin pedir el nombre otra vez. En la demo los libros no se abren.`; };
+    $("#mio").hidden = false; $("#portal").hidden = $("#inicio").hidden = true;
+    scrollTo(0, 0); $("#mio h1").focus({ preventScroll: true });
+  }
+  function salir() {
+    $("#mio").hidden = true; $("#portal").hidden = $("#inicio").hidden = false;
+    form.reset(); error.textContent = ""; mostrarFecha(false); scrollTo(0, 0);
+  }
+
+  // Debajo va la misma página de inicio de siempre
+  fetch("index.html").then((r) => r.text()).then((t) => {
+    const m = new DOMParser().parseFromString(t, "text/html").querySelector("main");
+    m.querySelector(".intro-texto p").textContent = "Aquí recuperas las clases de Seminario que te faltan. Entra arriba con tu nombre y tu fecha de nacimiento, y verás solo lo que te toca.";
+    m.querySelector("#antes li:nth-child(2)").textContent = "Tu nombre y tu fecha de nacimiento: con ellos entras y guardas tu avance, aunque cambies de celular o computador.";
+    $("#inicio").append(m);
+    m.addEventListener("click", (ev) => {
+      const a = ev.target.closest('a[href$=".html"]');
+      if (!a) return;
+      ev.preventDefault(); error.textContent = "Primero entra con tu nombre y tu fecha de nacimiento."; scrollTo(0, 0); form.nombre.focus();
+    });
+  });
+})();
+</script>
+</body>
+</html>
