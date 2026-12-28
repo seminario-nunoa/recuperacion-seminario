@@ -666,3 +666,13 @@ body.tareas-cerradas #plan-aviso{display:block!important}
 
 /* Objetivo de la lección, tal como lo trae el manual */
 .m-leccion .m-objetivo { margin: 0 0 18px; }
+
+/* Un supervisor mira la página como la ve el joven */
+.po-vista{position:sticky;top:0;z-index:60;display:flex;gap:16px;align-items:center;justify-content:center;background:#fff3cd;color:#3a3000;border-bottom:1px solid #e2cf8a;padding:10px 20px;font-size:15px}
+.po-vista p{margin:0;max-width:70ch;line-height:1.4;font-weight:400}
+.po-vista button{flex:none;font:inherit;font-weight:700;padding:9px 16px;border:2px solid currentColor;border-radius:4px;background:none;color:inherit;cursor:pointer}
+.po-vista--ojo{animation:po-ojo .5s}
+@keyframes po-ojo{50%{background:#ffd970}}
+@media (max-width:760px){.po-vista{padding:8px 14px;gap:10px;font-size:14px}.po-vista button{padding:8px 10px}}
+@media print{.po-vista{display:none}}
+.con-vista #avance{top:var(--vista,0)}

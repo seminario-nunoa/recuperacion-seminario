@@ -8,7 +8,10 @@
   const ENDPOINT = "https://script.google.com/macros/s/AKfycbypZ7tE8Ldmd-Umi1ZrmEOsA6CKqILwZ8QRbHNXbuuIn77Xoad4OoVaZSm_u68-OSU/exec";
   const K = "seminario-portal", LIBROS = ["LDM", "DYC", "AT", "NT"], T27 = "seminario-tareas-2027";
   const RAIZ = document.currentScript.src.replace(/[^/]*$/, ""), EN_PORTAL = !!document.getElementById("portal");
-  const leer = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+  // Un supervisor mira la página como la ve un joven (Agu, 28 dic). Todo vive en esta pestaña (sessionStorage), aparte de lo que
+  // haya en el aparato. La planilla le da una sesión que solo lee.
+  const VISTA = (() => { try { return JSON.parse(sessionStorage.getItem("seminario-vista") || "null"); } catch (e) { return null; } })(), ALMACEN = VISTA ? sessionStorage : localStorage;
+  const leer = (k) => { try { return JSON.parse(ALMACEN.getItem(k) || "null"); } catch (e) { return null; } };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const plano = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
   let ses = leer(K); // { sesion, nombre: "Nombres Apellidos", corto: "Nombre Apellido", barrio, estaca, portal }
@@ -21,7 +24,7 @@
   const enPt = (p) => PARES[enEs(p)] || (/^tareas-2027\/./.test(p) ? enEs(p).replace("tareas-2027/", "tareas-2027/pt/") : "");
   const PAG_PT = document.body.dataset.idioma === "pt";
   // Manda lo que eligió en el selector; si no ha elegido, el idioma que tiene en la planilla
-  const elegido = () => localStorage.getItem(K_ID) || (ses && ses.portal ? (ses.portal.idioma === "pt" ? "pt" : "es") : "");
+  const elegido = () => ALMACEN.getItem(K_ID) || (ses && ses.portal ? (ses.portal.idioma === "pt" ? "pt" : "es") : "");
   if (!EN_PORTAL && elegido() && (elegido() === "pt") !== PAG_PT) {
     const otra = PAG_PT ? enEs(PAGINA) : enPt(PAGINA);
     if (otra && otra !== PAGINA) { window.IDIOMA_CAMBIA = true; document.documentElement.style.visibility = "hidden"; location.replace(RAIZ + otra + location.search + location.hash); return; }
@@ -35,10 +38,34 @@
   function guardarSesion(sesion, p) {
     const x = String(p.nombre).split(","), de = (s) => String(s || "").trim(), ap = de(x[0]), no = de(x[1]);
     ses = { sesion, nombre: `${no} ${ap}`.trim(), corto: no ? `${no.split(" ")[0]} ${ap.split(" ")[0]}` : ap, barrio: p.barrio, portal: p };
-    localStorage.setItem(K, JSON.stringify(ses));
+    ALMACEN.setItem(K, JSON.stringify(ses));
     // Se recuerda el idioma que eligió cada joven en este aparato
-    const suyo = `${K_ID}@${plano(ses.nombre)}`, ya = localStorage.getItem(K_ID);
-    if (ya) localStorage.setItem(suyo, ya); else if (localStorage.getItem(suyo)) localStorage.setItem(K_ID, localStorage.getItem(suyo));
+    const suyo = `${K_ID}@${plano(ses.nombre)}`, ya = ALMACEN.getItem(K_ID);
+    if (ya) ALMACEN.setItem(suyo, ya); else if (ALMACEN.getItem(suyo)) ALMACEN.setItem(K_ID, ALMACEN.getItem(suyo));
+  }
+  function volverAlPanel() {
+    Object.keys(sessionStorage).filter((k) => /^seminario-(rec-|portal|idioma|tareas|reinicio|vista)/.test(k)).forEach((k) => sessionStorage.removeItem(k));
+    document.documentElement.style.visibility = "hidden";
+    location.replace(RAIZ + "maestros.html" + ((VISTA && VISTA.vuelve) || ""));
+  }
+  if (VISTA && (!VISTA.sesion || new URLSearchParams(location.search).has("salio"))) return volverAlPanel();
+  if (VISTA && !ses) guardarSesion(VISTA.sesion, VISTA.portal);
+  function franjaVista() {
+    const f = document.createElement("div"); f.className = "po-vista"; f.setAttribute("role", "status");
+    f.innerHTML = `<p><b>Así lo ve ${esc(ses.corto)}.</b> Solo es para mirar: no se guarda nada.${VISTA.abierto || !EN_PORTAL ? "" : " Ojo: su maestro todavía no lo elige, así que él ve sus tareas cerradas."}</p><button type="button">Volver al panel</button>`;
+    f.querySelector("button").addEventListener("click", volverAlPanel);
+    document.body.prepend(f);
+    // Lo que ya quedaba fijo arriba baja para no quedar tapado
+    const alto = () => document.documentElement.style.setProperty("--vista", f.offsetHeight + "px");
+    document.body.classList.add("con-vista"); alto(); addEventListener("resize", alto);
+    // No se puede escribir, marcar, subir ni enviar
+    const no = (ev) => { ev.preventDefault(); ev.stopImmediatePropagation(); f.classList.remove("po-vista--ojo"); void f.offsetWidth; f.classList.add("po-vista--ojo"); };
+    document.addEventListener("beforeinput", no, true);
+    document.addEventListener("click", (ev) => {
+      const t = ev.target.closest("input,label,button,select"); if (!t || f.contains(t)) return;
+      const i = t.matches("label") ? t.control : t;
+      if ((i && i.matches("input[type=checkbox],input[type=radio],input[type=file],input[type=range]")) || t.matches("#final-enviar,#t-enviar,.subir__borrar")) no(ev);
+    }, true);
   }
   async function llamar(cuerpo) {
     const r = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cuerpo) });
@@ -47,19 +74,19 @@
   // Lo de este joven se guarda aparte en el aparato, para que el siguiente que entre no lo vea ni lo pise
   function archivar() {
     for (const b of LIBROS) {
-      const k = "seminario-rec-" + b, raw = localStorage.getItem(k), c = (leer(k) || {}).consejero;
-      if (c && c.nombre && plano(c.nombre) !== "estaca") localStorage.setItem(`${k}@${plano(c.nombre)}`, raw);
-      localStorage.removeItem(k);
+      const k = "seminario-rec-" + b, raw = ALMACEN.getItem(k), c = (leer(k) || {}).consejero;
+      if (c && c.nombre && plano(c.nombre) !== "estaca") ALMACEN.setItem(`${k}@${plano(c.nombre)}`, raw);
+      ALMACEN.removeItem(k);
     }
     const t = leer(T27);
-    if (t && t.nombre && plano(t.nombre) !== "estaca") localStorage.setItem(`${T27}@${plano(t.nombre)}`, JSON.stringify(t));
-    localStorage.removeItem(T27);
+    if (t && t.nombre && plano(t.nombre) !== "estaca") ALMACEN.setItem(`${T27}@${plano(t.nombre)}`, JSON.stringify(t));
+    ALMACEN.removeItem(T27);
   }
   async function salir(b) {
     b.textContent = T("Saliendo…", "Saindo…");
     // La página del libro sube lo último antes de salir
     if (window.antesDeSalir) try { await Promise.race([window.antesDeSalir(), new Promise((ok) => setTimeout(ok, 4000))]); } catch (e) { /* queda en el aparato */ }
-    archivar(); localStorage.removeItem(K); localStorage.removeItem(K_ID);
+    archivar(); ALMACEN.removeItem(K); ALMACEN.removeItem(K_ID);
     location.href = inicio();
   }
 
@@ -78,8 +105,8 @@
   }
   function cambiarIdioma(a) {
     if (document.activeElement) document.activeElement.blur(); // con esto se guarda el cuadro que estaba escribiendo
-    localStorage.setItem(K_ID, a);
-    if (ses && !ses.estaca) localStorage.setItem(`${K_ID}@${plano(ses.nombre)}`, a);
+    ALMACEN.setItem(K_ID, a);
+    if (ses && !ses.estaca) ALMACEN.setItem(`${K_ID}@${plano(ses.nombre)}`, a);
     if (EN_PORTAL) return location.reload();
     const s = sitio();
     sessionStorage.setItem(K_SITIO, JSON.stringify(s || {}));
@@ -111,7 +138,7 @@
     const esInicio = /(^|\/)(index(-pt)?\.html)?$/.test(location.pathname) && !location.pathname.includes("/tareas-2027/");
     const ini = esInicio ? "" : `<a href="${inicio()}">${T("Inicio", "Início")}</a>`;
     nav.innerHTML = selector() + (ses
-      ? `${ini}<b>${esc(ses.corto)}</b>${ses.estaca ? "" : `<a href="${RAIZ}portal.html"${EN_PORTAL ? ' aria-current="page"' : ""}>${T("Mi portal", "Meu portal")}</a>`}<a href="#" data-salir>${T("Salir", "Sair")}</a>`
+      ? `${ini}<b>${esc(ses.corto)}</b>${ses.estaca ? "" : `<a href="${RAIZ}portal.html"${EN_PORTAL ? ' aria-current="page"' : ""}>${T("Mi portal", "Meu portal")}</a>`}${VISTA ? "" : `<a href="#" data-salir>${T("Salir", "Sair")}</a>`}`
       : EN_PORTAL ? ini : `<a href="${RAIZ}maestros.html">${T("Panel de maestros", "Painel de professores")}</a><a href="${RAIZ}portal.html${PT ? "?ir=index-pt.html" : ""}">${T("Portal estudiantes", "Portal dos alunos")}</a>`);
     nav.querySelectorAll("[data-idioma-ir]").forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); cambiarIdioma(a.dataset.idiomaIr); }));
     const s = nav.querySelector("[data-salir]");
@@ -123,6 +150,7 @@
     }
   }
   botones();
+  if (VISTA) franjaVista();
   if (!EN_PORTAL) return;
 
   /* ---------- portal.html: la entrada, y adentro "Mi portal" ---------- */
@@ -151,7 +179,7 @@
       ev.preventDefault();
       const nombre = f.nombre.value.trim();
       // Modo "Estaca" (Agu, 20 dic): para revisar los libros, sin datos de nadie y sin guardar nada
-      if (plano(nombre) === "estaca") { archivar(); ses = { nombre: "Estaca", corto: "Estaca", barrio: "", estaca: true }; localStorage.setItem(K, JSON.stringify(ses)); return seguir(); }
+      if (plano(nombre) === "estaca") { archivar(); ses = { nombre: "Estaca", corto: "Estaca", barrio: "", estaca: true }; ALMACEN.setItem(K, JSON.stringify(ses)); return seguir(); }
       if (nombre.split(/\s+/).length < 2) { e.textContent = T("Escribe tu primer nombre y tu primer apellido.", "Escreva seu primeiro nome e seu primeiro sobrenome."); return f.nombre.focus(); }
       if (!f.clave.value.trim()) { e.textContent = T("Escribe tu clave.", "Escreva sua senha."); return f.clave.focus(); }
       b.disabled = true; b.textContent = "Entrando…"; e.textContent = "";
@@ -190,7 +218,8 @@
     try {
       const r = await llamar({ accion: "portal", sesion: ses.sesion });
       if (r.ok) { guardarSesion(ses.sesion, r.portal); return pintar(r.portal); }
-      if (r.error === "sesion") { localStorage.removeItem(K); ses = null; botones(); return entrada(SE_CERRO); }
+      if (r.error === "sesion" && VISTA) return volverAlPanel();
+      if (r.error === "sesion") { ALMACEN.removeItem(K); ses = null; botones(); return entrada(SE_CERRO); }
       throw 0;
     } catch (e) { pintar(ses.portal, T("No se pudo actualizar. Revisa tu internet.", "Não foi possível atualizar. Verifique sua internet.")); }
   }

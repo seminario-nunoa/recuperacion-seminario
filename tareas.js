@@ -8,9 +8,10 @@
   const ENDPOINT = "https://script.google.com/macros/s/AKfycbypZ7tE8Ldmd-Umi1ZrmEOsA6CKqILwZ8QRbHNXbuuIn77Xoad4OoVaZSm_u68-OSU/exec";
   const LIBRO = "T27", REINICIO = "2026-12-27"; // el mismo REINICIO de app.js y de la planilla
   const CLAVE = "seminario-tareas-2027", MAX_ARCHIVO = 15 * 1024 * 1024;
+  const VISTA = !!sessionStorage.getItem("seminario-vista"), ALMACEN = VISTA ? sessionStorage : localStorage; // un supervisor mirando: nada se guarda
   const $ = (id) => document.getElementById(id), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const plano = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/\s+/g, " ");
-  const leer = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+  const leer = (k) => { try { return JSON.parse(ALMACEN.getItem(k) || "null"); } catch (e) { return null; } };
   const NUM = document.body.dataset.clase || "";
   // tareas-2027/pt/ son las mismas clases en portugués. A la planilla siempre llega lo mismo
   const PT = document.body.dataset.idioma === "pt", T = (es, pt) => PT ? pt : es;
@@ -23,15 +24,15 @@
     location.replace(RAIZ + "portal.html?ir=tareas-2027/" + (PT ? "pt/" : "") + (location.pathname.split("/").pop() || "index.html") + (salio ? "&salio=1" : ""));
   }
   if (!SES) return pedirEntrada();
-  const barra = document.createElement("script"); barra.src = RAIZ + "portal.js?v=20261228if"; barra.onload = () => { if (window.IDIOMA_CAMBIADO && NUM) programar(); }; document.body.append(barra); // botones de arriba
+  const barra = document.createElement("script"); barra.src = RAIZ + "portal.js?v=20261228ih"; barra.onload = () => { if (window.IDIOMA_CAMBIADO && NUM) programar(); }; document.body.append(barra); // botones de arriba
   let est = leer(CLAVE) || {};
   if (est.nombre && plano(est.nombre) !== plano(SES.nombre)) { // lo de otro joven se guarda aparte
-    if (plano(est.nombre) !== "estaca") localStorage.setItem(CLAVE + "@" + plano(est.nombre), JSON.stringify(est));
+    if (plano(est.nombre) !== "estaca") ALMACEN.setItem(CLAVE + "@" + plano(est.nombre), JSON.stringify(est));
     est = {};
   }
   if (!est.nombre) est = leer(CLAVE + "@" + plano(SES.nombre)) || {};
   est.nombre = SES.nombre; est.barrio = SES.barrio || ""; est.clases = est.clases || {};
-  const guardar = () => localStorage.setItem(CLAVE, JSON.stringify(esEstaca() ? { nombre: est.nombre, clases: {} } : est)); // Estaca solo mira
+  const guardar = () => ALMACEN.setItem(CLAVE, JSON.stringify(esEstaca() ? { nombre: est.nombre, clases: {} } : est)); // Estaca solo mira
   const esEstaca = () => plano(est.nombre) === "estaca";
   const enLinea = () => ABIERTO && est.nombre && !esEstaca();
   const clase = () => (est.clases[NUM] = est.clases[NUM] || { r: {}, a: [] });
@@ -39,9 +40,10 @@
     Object.entries((otro && otro.clases) || {}).forEach(([n, c]) => { if (!est.clases[n] || (c.mod || 0) > (est.clases[n].mod || 0)) est.clases[n] = c; });
   }
   async function llamar(cuerpo) {
+    if (VISTA && cuerpo.accion !== "cargar") return { ok: false, error: "vista" };
     const r = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ libro: LIBRO, reinicio: REINICIO, nombre: est.nombre, barrio: est.barrio || "", sesion: SES.sesion, ...cuerpo }) });
     const x = await r.json();
-    if (x && x.error === "sesion") { guardar(); localStorage.removeItem(K_SESION); pedirEntrada(true); }
+    if (x && x.error === "sesion") { guardar(); ALMACEN.removeItem(K_SESION); pedirEntrada(true); }
     return x;
   }
 
@@ -83,6 +85,7 @@
   function decir(t) { if ($("t-nube")) $("t-nube").textContent = t; }
   function programar() {
     guardar();
+    if (VISTA) return;
     if (!enLinea()) { decir(est.nombre && !esEstaca() ? T("Guardado en este aparato.", "Salvo neste aparelho.") : ""); return; }
     decir(T("Guardando…", "Salvando…")); clearTimeout(reloj);
     reloj = setTimeout(() => subir().then(() => decir(T("Guardado.", "Salvo."))).catch((e) => decir(e.message === "noaprobado" ? "" : T("Sin conexión. Quedó guardado en este aparato.", "Sem conexão. Ficou salvo neste aparelho."))), 3000);

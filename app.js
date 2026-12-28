@@ -21,9 +21,11 @@ const LIBROS = ["LDM", "DYC", "AT", "NT"];
 // (Agu, 27 dic) Todas las tareas partieron de cero: lo guardado antes en este aparato eran pruebas.
 // Es el mismo valor que REINICIO en el código de la planilla.
 const REINICIO = "2026-12-27";
-if (localStorage.getItem("seminario-reinicio") !== REINICIO) {
-  Object.keys(localStorage).filter((k) => k.startsWith("seminario-rec-")).forEach((k) => localStorage.removeItem(k));
-  localStorage.setItem("seminario-reinicio", REINICIO);
+// Un supervisor mira la página como la ve el joven (Agu, 28 dic): todo queda en esta pestaña y nada se guarda en la planilla
+const VISTA = !!sessionStorage.getItem("seminario-vista"), ALMACEN = VISTA ? sessionStorage : localStorage;
+if (ALMACEN.getItem("seminario-reinicio") !== REINICIO) {
+  Object.keys(ALMACEN).filter((k) => k.startsWith("seminario-rec-")).forEach((k) => ALMACEN.removeItem(k));
+  ALMACEN.setItem("seminario-reinicio", REINICIO);
 }
 // (Agu, 27 dic) Cambiar de nombre: el avance de cada joven se guarda aparte en el aparato
 // ("seminario-rec-<LIBRO>@<nombre>") para que no pase a otro joven ni se pierda lo que no alcanzó a subir.
@@ -31,17 +33,17 @@ const nombreClave = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u0
 const claveRespaldo = (libro, nombre) => "seminario-rec-" + libro + "@" + nombreClave(nombre);
 function archivarTodo() {
   for (const b of LIBROS) {
-    const k = "seminario-rec-" + b, raw = localStorage.getItem(k);
+    const k = "seminario-rec-" + b, raw = ALMACEN.getItem(k);
     if (!raw) continue;
-    try { const e = JSON.parse(raw), c = e.consejero; if (c && c.nombre && !c.estaca && nombreClave(c.nombre) !== "estaca") localStorage.setItem(claveRespaldo(b, c.nombre), raw); } catch (e) { /* nada */ }
-    localStorage.removeItem(k);
+    try { const e = JSON.parse(raw), c = e.consejero; if (c && c.nombre && !c.estaca && nombreClave(c.nombre) !== "estaca") ALMACEN.setItem(claveRespaldo(b, c.nombre), raw); } catch (e) { /* nada */ }
+    ALMACEN.removeItem(k);
   }
 }
-function respaldoDe(libro, nombre) { try { return JSON.parse(localStorage.getItem(claveRespaldo(libro, nombre)) || "null"); } catch (e) { return null; } }
+function respaldoDe(libro, nombre) { try { return JSON.parse(ALMACEN.getItem(claveRespaldo(libro, nombre)) || "null"); } catch (e) { return null; } }
 // (Agu, 28 dic) Portal estudiantes: el joven entra una vez en portal.html y aquí ya se sabe quién es.
 // Sin haber entrado, un libro lo lleva a la entrada y después lo trae de vuelta.
 const K_SESION = "seminario-portal";
-const SES = (() => { try { return JSON.parse(localStorage.getItem(K_SESION) || "null"); } catch (e) { return null; } })();
+const SES = (() => { try { return JSON.parse(ALMACEN.getItem(K_SESION) || "null"); } catch (e) { return null; } })();
 const PAGINA = location.pathname.split("/").pop() || "index.html";
 const ES_LIBRO = !!document.body.dataset.capacitacion;
 function pedirEntrada(salio) {
@@ -53,10 +55,10 @@ if (ES_LIBRO && !SES) { pedirEntrada(); throw new Error("Falta entrar por el por
 if (SES) for (const b of LIBROS) {
   // Lo que haya en el aparato de otro joven se guarda aparte
   let c = null;
-  try { c = JSON.parse(localStorage.getItem("seminario-rec-" + b) || "{}").consejero; } catch (e) { /* nada */ }
+  try { c = JSON.parse(ALMACEN.getItem("seminario-rec-" + b) || "{}").consejero; } catch (e) { /* nada */ }
   if (c && nombreClave(c.nombre) !== nombreClave(SES.nombre)) { archivarTodo(); break; }
 }
-const estado = JSON.parse(localStorage.getItem(CLAVE) || "{}");
+const estado = JSON.parse(ALMACEN.getItem(CLAVE) || "{}");
 if (ES_LIBRO && !estado.consejero) {
   Object.assign(estado, respaldoDe(CONFIG.CAPACITACION, SES.nombre) || {});
   estado.consejero = { nombre: SES.nombre, barrio: SES.barrio || "" };
@@ -64,7 +66,7 @@ if (ES_LIBRO && !estado.consejero) {
   else estado._heredado = true; // falta traer de la planilla lo que ya hizo en este libro
 }
 estado.secciones ||= {}; estado.repasos ||= {}; estado.bailes ||= []; estado.respuestas ||= {};
-if (ES_LIBRO) localStorage.setItem(CLAVE, JSON.stringify(estado));
+if (ES_LIBRO) ALMACEN.setItem(CLAVE, JSON.stringify(estado));
 // (Agu, 28 dic) Dos idiomas: portal.js pone el selector y lleva a la versión que toca. Las dos tienen los mismos ids y guardan
 // en el mismo lugar, así lo respondido en una se ve en la otra; a la planilla todo llega en español. Los textos de aquí los traduce pt.js.
 const sinTildes = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
@@ -74,7 +76,7 @@ const tituloEs = (h) => (h ? h.dataset.es || h.textContent : "").trim();
 // Las preguntas de cada semana usan "LDM-1", "LDM-2"…
 const etiquetaModulo = (n) => `${CONFIG.CAPACITACION}-${n}`;
 const capDePregunta = (q) => { const m = String(q.modulo).match(/^([A-Z]+)-/); return m ? m[1] : "LDM"; };
-const guardar = () => localStorage.setItem(CLAVE, JSON.stringify(estado));
+const guardar = () => ALMACEN.setItem(CLAVE, JSON.stringify(estado));
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -662,7 +664,7 @@ function iniciarTraspaso() {
       const d = JSON.parse(await f.text());
       if (s.classList.contains("no-necesita")) s.dataset.dia = -1;
       else if (d.clave !== CLAVE || !d.estado) throw new Error("otro libro");
-      localStorage.setItem(CLAVE, JSON.stringify(d.estado));
+      ALMACEN.setItem(CLAVE, JSON.stringify(d.estado));
       location.reload();
     } catch (e) { alert("Ese archivo no es un avance de este libro."); }
   });
@@ -710,14 +712,15 @@ function respuestasPlanas() {
 }
 async function llamarNube(cuerpo) {
   if (esEstaca()) return { ok: false, estaca: true };
+  if (VISTA && !/^(cargar|plan)$/.test(cuerpo.accion)) return { ok: false, error: "vista" };
   const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...cuerpo, sesion: SES.sesion, reinicio: REINICIO }) });
   const x = await r.json();
   // La sesión terminó o su maestro le cambió la clave: entra de nuevo. Lo que alcanzó a hacer queda en el aparato
-  if (x && x.error === "sesion") { guardar(); localStorage.removeItem(K_SESION); pedirEntrada(true); }
+  if (x && x.error === "sesion") { guardar(); ALMACEN.removeItem(K_SESION); pedirEntrada(true); }
   return x;
 }
 function subirNube() {
-  if (esEstaca()) { pintarNube("estaca"); return; }
+  if (esEstaca() || VISTA) { pintarNube(VISTA ? "vista" : "estaca"); return; }
   const c = estado.consejero;
   if (!CONFIG.ENDPOINT || !c || !c.nombre || tareasCerradas()) return;
   guardar();
@@ -739,7 +742,7 @@ function programarNube(ev) {
 function pintarNube(s) {
   const el = $("#nube-estado");
   if (!el) return;
-  el.textContent = { estaca: "Modo estaca: no se guarda en la planilla", enviando: "Guardando…", ok: "✓ Guardado en línea", error: "Sin conexión: se guardará cuando vuelva internet" }[s] || "";
+  el.textContent = { vista: "Vista: no se guarda nada", estaca: "Modo estaca: no se guarda en la planilla", enviando: "Guardando…", ok: "✓ Guardado en línea", error: "Sin conexión: se guardará cuando vuelva internet" }[s] || "";
   el.className = "nube nube--" + s;
 }
 function iniciarNube() {
@@ -1409,7 +1412,7 @@ function iniciarFinal() {
 }
 
 function ponerDeLaNube(r) {
-  localStorage.setItem(CLAVE, JSON.stringify({ ...r.estado, consejero: estado.consejero, plan: r.plan || null, _heredado: undefined, irAlPlan: true }));
+  ALMACEN.setItem(CLAVE, JSON.stringify({ ...r.estado, consejero: estado.consejero, plan: r.plan || null, _heredado: undefined, irAlPlan: true }));
 }
 // La primera vez que abre este libro en el aparato: se trae su plan y lo que ya hizo. Si en el aparato quedó algo más nuevo, vale eso
 async function revisarHeredado() {
