@@ -114,10 +114,11 @@
       datos = r; datos.hora = new Date().toLocaleString("es-CL", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", ""); mostrar(); avisarPrimero();
     } catch (e) { reintentar(cargar); }
   }
+  // (La fecha de la clave es la del último reinicio: al cambiarla, todos ven la bienvenida otra vez)
   // La primera vez que entran en ese aparato se les da la bienvenida, con los pasos. Después, los pasos salen solo mientras no hayan elegido a nadie (Agu y una maestra, 27 dic)
   function avisarPrimero() {
     if (!datos.elige || location.hash) return;
-    const barrio = datos.jovenes[0]?.barrio || "", K = "seminario-panel-bienvenida-" + barrio, eligio = datos.jovenes.some((j) => j.mio);
+    const barrio = datos.jovenes[0]?.barrio || "", K = "seminario-panel-bienvenida-20261228-" + barrio, eligio = datos.jovenes.some((j) => j.mio);
     let nueva = !eligio; // la demo no guarda nada: saluda siempre a quien no ha elegido
     if (!EJEMPLO) try { nueva = !localStorage.getItem(K); localStorage.setItem(K, "1"); } catch (e) { nueva = false; }
     if (eligio && !nueva) return;
@@ -408,7 +409,7 @@
     if (cs.length) ponerSemestres($("#pm-lado-sem", caja), j, c);
   }
   function conFicha() {
-    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228t"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
+    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228u"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
   }
   async function ladoFicha(j, volver = null) {
     const nombre = alDerecho(j.nombre), aqui = location.hash === `#joven-${datos.jovenes.indexOf(j)}`;
@@ -907,6 +908,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228t"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228u"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();
