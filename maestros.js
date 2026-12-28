@@ -611,7 +611,7 @@
     if (foco) { const x = $(`[data-avance="${foco}"]`, caja); x.closest("li").scrollIntoView({ block: "start", behavior: "instant" }); x.focus({ preventScroll: true }); }
   }
   function conFicha() {
-    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zo"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
+    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zp"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
   }
   async function ladoFicha(j, volver = null) {
     const nombre = alDerecho(j.nombre), aqui = location.hash === `#joven-${datos.jovenes.indexOf(j)}`;
@@ -924,7 +924,7 @@
       const sems = semestresAlDia(l, c, lib, r.clases, p.filas);
       return { sems, plan: planDe(l, c, lib, r.clases, p.filas, sems) };
     }));
-    return { nombre: alDerecho(j.nombre), barrio: j.barrio, tiene: creditos(j), recuperar: numero(j.s4?.recuperar), sems: libros.flatMap((x) => x.sems).sort((a, b) => a.s.localeCompare(b.s)), planes: !window.PLAN_EN_FICHA ? [] : libros.map((x) => x.plan).sort((a, b) => a.anio.localeCompare(b.anio)), ...(j.otro ? { situacion: j.situacion, cursos: j.cursos } : {}) };
+    return { nombre: alDerecho(j.nombre), barrio: j.barrio, tiene: creditos(j), recuperar: numero(j.s4?.recuperar), sems: libros.flatMap((x) => x.sems).sort((a, b) => a.s.localeCompare(b.s)), planes: libros.map((x) => x.plan).sort((a, b) => a.anio.localeCompare(b.anio)), ...(j.otro ? { situacion: j.situacion, cursos: j.cursos } : {}) };
   }
   function semestresAlDia(l, c, lib, clases, filas) {
     const ya = leidos(l), DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
@@ -1218,7 +1218,7 @@
   window.PANEL27.iniciar({ raiz, esc, cuantos, llano, alDerecho, alLado, pintar, partes, espera, reintentar, api, abrirDoc, SIN_RED, entrar: () => { en27 = true; mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); }, activa: () => en27 && !!datos, cerrada: () => cerrar(MENSAJES.sesion), salir,
     barrio: () => [...new Set(datos.jovenes.map((j) => j.barrio))].join(", "), verBarrio: () => verBarrio, cambiarBarrio: (b) => { guardaBarrio(b); viejo = true; } });
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zo"; s.onload = cargar;
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zp"; s.onload = cargar;
     document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();
