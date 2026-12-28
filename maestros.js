@@ -496,15 +496,15 @@
     // Cada tarea de la página recupera las clases de su pasaje: en qué semana está y cómo va (Agu, 27 dic)
     const plan = new Map(leTocan(libro, actual.libros[libro].debe, r.clases, lib.pasajes).map((x) => [x.ref, x]));
     const va = (d) => { const x = pag.get(d); return !x ? ["", "Sin hacer", 0] : [...estadoDe(x), x.pendiente || x.completar ? 1 : 2]; }; // 0 sin hacer, 1 en curso, 2 revisada
-    const etiqueta = (d) => { const [c, t] = va(d); return `<span class="pm-etq${c ? " pm-etq--" + c : ""}">Tarea: ${t.toLowerCase()}</span>`; };
+    const etiqueta = (d) => { const [c, t, e] = va(d); if (!e && !plan.has(d)) return `<span class="pm-etq">Sin tarea propia</span>`; return `<span class="pm-etq${c ? " pm-etq--" + c : ""}">Tarea: ${t.toLowerCase()}</span>`; };
     const semana = (x) => `<b>Semana ${x.semana}</b> (${esc(x.tema)})`;
     const donde = (d, n) => {
       const x = plan.get(d), e = va(d)[2], la = n === 1 ? "esta clase" : `estas ${n} clases`;
-      return !x && !e ? "Este pasaje no está entre sus tareas: completa lo que debe con otros pasajes."
+      return !x && !e ? "No necesita hacer la tarea de este pasaje: completa las clases que debe con otros pasajes."
         : `${["Va a recuperar", "Está recuperando", "Ya recuperó"][e]} ${la} con la tarea de ${d}${x ? `, en la ${semana(x)}` : ""}.`;
     };
     // Las que faltan, las que está recuperando y las recuperadas van en el mismo lugar, pero cada grupo con su color (Agu, 27 dic)
-    const GRUPO = [["Por recuperar", "falta", "Todavía no hace la tarea."], ["Recuperando", "va", "Ya hizo la tarea. Falta que su maestro la revise o que la complete."], ["Recuperadas", "lista", "Su maestro ya revisó la tarea, o Seminario registró la clase como recuperada."]];
+    const GRUPO = [["Por recuperar", "falta", "Todavía no las recupera."], ["Recuperando", "va", "Ya hizo la tarea. Falta que su maestro la revise o que la complete."], ["Recuperadas", "lista", "Su maestro ya revisó la tarea, o Seminario registró la clase como recuperada."]];
     const enGrupo = [[], [], []];
     debeD.forEach((x) => enGrupo[faltaron(x[1]).length ? va(x[0])[2] : 2].push(x));
     const unPasaje = ([d, xs]) => {
