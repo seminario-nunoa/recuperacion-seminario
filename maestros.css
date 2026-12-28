@@ -82,8 +82,13 @@
 .pm-elegir small { display: block; font-size: 14px; color: #5a6366; }
 
 /* Orden del panel de administrador de PFJ, con las letras y colores de esta página */
+/* Supervisores: arriba se elige el barrio */
+.pm-super { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; padding: 2px 16px; margin: 0 0 22px; background: #eef5f9; border-radius: 6px; }
+.pm-super button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 0; min-height: 44px; font-size: 15px; color: var(--enlace); cursor: pointer; }
+.pm-super button[aria-current] { border-color: var(--pfj-azul); color: #000; font-weight: 700; }
 .pm-menu { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 24px; border-bottom: 1px solid #cfd5d7; margin: -14px 0 24px; }
 .pm-menu > b { font-family: "Roboto Slab", serif; font-size: 17px; padding: 10px 0; }
+.pm-menu > b span { display: block; font-family: "Open Sans", "Noto Sans", Helvetica, Arial, sans-serif; font-size: 16px; color: var(--pfj-azul); }
 .pm-menu div { display: flex; gap: 4px 22px; overflow-x: auto; }
 .pm-menu button { flex: none; background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 0; min-height: 48px; font-size: 15px; color: #4c5558; cursor: pointer; }
 .pm-menu button[aria-current] { border-color: var(--rojo); color: #000; font-weight: 700; }
