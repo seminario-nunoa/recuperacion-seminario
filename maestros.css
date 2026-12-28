@@ -211,3 +211,13 @@ html:has(.pm-lado[open]) { overflow: hidden; }
   .pm-lado header { padding-left: 16px; } .pm-lado__cuerpo { padding: 12px 16px 24px; } .pm-lado .pm-botones button { flex: 1 1 100%; }
   .pm-hoja .pm-verficha { width: 100%; min-height: 44px; padding: 4px 2px; font-size: 12px; line-height: 1.2; } .pm-hojas { padding: 6px; }
 }
+
+/* Clases recuperadas y por recuperar: mismo lugar, distinto color */
+.pm-grupo { border-left: 5px solid #a80028; padding: 2px 0 2px 16px; margin: 0 0 26px; } .pm-grupo[hidden] { display: none; }
+.pm-grupo h3 { font-size: 18px; font-weight: 700; margin: 0 0 2px; color: #a80028; }
+.pm-grupo--va { border-color: #d99a00; } .pm-grupo--va h3 { color: #6b4700; }
+.pm-grupo--lista { border-color: #0a7d3c; } .pm-grupo--lista h3 { color: #0a6130; }
+.pm-grupo--lista .pm-dom, .pm-grupo--lista > .pm-clases { background: #f0f9f3; padding-left: 12px; padding-right: 12px; } .pm-grupo--lista .pm-recupera { background: #fff; border-color: #0a7d3c; }
+.pm-filtro button:disabled { opacity: .55; cursor: default; }
+.pm-filtro--falta:not(:disabled)::before, .pm-filtro--va:not(:disabled)::before, .pm-filtro--lista:not(:disabled)::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: #a80028; }
+.pm-filtro--va:not(:disabled)::before { background: #d99a00; } .pm-filtro--lista:not(:disabled)::before { background: #0a7d3c; }
