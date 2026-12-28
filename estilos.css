@@ -178,6 +178,7 @@ blockquote { margin: 0 0 18px; padding: 0 0 0 18px; border-left: 3px solid var(-
 .ficha__img .pfj { font: 700 64px/1 "Open Sans", sans-serif; color: #fff; letter-spacing: -.04em; }
 .ficha__img .num { position: absolute; right: 14px; bottom: 6px; font: 600 54px/1 "Oswald", sans-serif; color: rgba(255,255,255,.85); }
 .ficha__img.prox::after { content: "Próximamente"; position: absolute; top: 12px; left: 12px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: rgba(255,255,255,.92); color: var(--texto); padding: 2px 8px; }
+:lang(pt) .ficha__img.prox::after { content: "Em breve"; }
 .ficha h3 { margin: 14px 0 6px; font-weight: 700; font-style: italic; font-size: 22px; line-height: 1.25; }
 .ficha h3 a { color: var(--texto); }
 .ficha p { font-size: 15px; margin: 0; }
