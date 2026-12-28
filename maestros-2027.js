@@ -71,10 +71,12 @@ window.PANEL27 = (() => {
     const rec = fs.filter((f) => j.dias[f] === "R").length + new Set(fs.filter((f) => j.dias[f] === "F").map((f) => pedidaDe(j, f)).filter((n) => j.pedidas[n]?.estado === "recuperada")).size
       + con(j, "recuperada").filter((n) => !j.pedidas[n].dia && !j.falto.some((f) => pedidaDe(j, f) === n) && semestre(j.pedidas[n].cuando || datos.hasta) === ahora).length;
     const lleva = Math.min(total, fue + rec);
-    return { total, fue, rec, faltan: total - lleva, va: total ? Math.floor(lleva / total * 100) : 0 };
+    return { total, fue, rec, faltan: total - lleva, para75: Math.max(0, Math.ceil(total * 0.75) - lleva), va: total ? Math.floor(lleva / total * 100) : 0 };
   }
   const barra = (j) => { const { va } = cuenta(j); return `<span class="pm-barra${va >= 75 ? "" : " pm-barra--azul"}"><i style="width:${va}%"></i></span>`; };
-  const como = (j) => { const c = cuenta(j); return !c.total ? "Todavía no tiene asistencia en WISE" : `Va en ${c.va} %.${c.va >= 75 && c.faltan ? " Ya pasó el 75 %." : ""} ${c.faltan ? `${c.faltan === 1 ? "Le falta" : "Le faltan"} ${u.cuantos(c.faltan, "clase", "clases")} para el 100 %` : "No le falta ninguna clase"}`; };
+  // Una sola meta a la vez (Agu, 28 dic): primero el 75 % y, cuando ya lo tiene, el 100 %
+  const leFaltan = (c) => { const n = c.para75 || c.faltan; return n ? `. ${n === 1 ? "Le falta" : "Le faltan"} ${u.cuantos(n, "clase", "clases")} para el ${c.para75 ? 75 : 100} %` : ""; };
+  const como = (j) => { const c = cuenta(j); return !c.total ? "Todavía no tiene asistencia en WISE" : `Va en ${c.va} %${leFaltan(c) || ". No le falta ninguna clase"}`; };
 
   // Cuántas tareas debe: las clases que faltó y todavía no envía, más las que su maestro le agregó
   function debe(j) {
@@ -112,10 +114,10 @@ window.PANEL27 = (() => {
 
   /* ---------- Ayuda ---------- */
   const AYUDA = {
-    inicio: ["Tareas de 2027", ["<b>Elige las clases.</b> Aquí te avisa quién faltó. Entra al joven y marca qué clases tiene que recuperar.", "<b>Avísale al joven.</b> Entra a la página de recuperación con su nombre y su clave, y le salen solo las que marcaste.", "<b>Revisa su tarea</b> cuando la envíe. Te aparece aquí, en “Tareas por revisar”."], "La asistencia llega sola una vez por semana desde WISE. Pasa la lista en WISE como siempre."],
+    inicio: ["Tareas de 2027", ["<b>Elige las clases.</b> Aquí te avisa quién faltó. Entra al joven y marca qué clases tiene que recuperar.", "<b>Avísale al joven.</b> Entra a la página de recuperación con su nombre y su clave, y le salen solo las que marcaste.", "<b>Revisa su tarea</b> cuando la envíe. Te aparece aquí, en “Tareas por revisar”."], "La asistencia llega sola una vez por semana desde WISE. Pasa la lista en WISE como siempre. En la lista de jóvenes, “Le faltan” dice cuántas clases necesita para el 75 % o, si ya lo tiene, para el 100 %. “Debe tareas” cuenta todas las que faltó."],
     faltas: ["Clases a las que faltó", ["Mira el día que faltó y la clase que se sugiere.", "¿Ese día hiciste otra clase? Aprieta <b>Cambiar clase</b> y elige la correcta. Se corrige para todos los que faltaron ese día.", "Marca las que quieres que recupere. Se guarda solo.", "Si te equivocaste, desmárcala. Lo que ya envió no se pierde."], "Al joven le salen solo las clases que marcaste."],
     otra: ["Agregar otra clase", ["Escribe el número de la clase o el pasaje, por ejemplo “12” o “Mateo 5”.", "Aprieta <b>Agregar</b>. Le aparece al joven en su página."], "Sirve si WISE no tiene la falta, o si quieres que haga otra clase."],
-    estaca: ["Tareas de 2027", null, "Cuando un joven falta a una clase de este año, su maestro le marca esa clase para que la haga en la página. Aquí se ve cuánto lleva cada uno de las clases del semestre, contando lo que asistió y lo que ha recuperado. La meta es el 100 %, y la barra se pone verde cuando llega al 75 %. La lectura y la evaluación son las que tiene WISE."]
+    estaca: ["Tareas de 2027", null, "Cuando un joven falta a una clase de este año, su maestro le marca esa clase para que la haga en la página. Aquí se ve cuánto lleva cada uno de las clases del semestre, contando lo que asistió y lo que ha recuperado. La meta es el 100 %, y la barra se pone verde cuando llega al 75 %. Debajo dice cuántas clases le faltan: primero para el 75 % y, cuando ya lo tiene, para el 100 %. “Debe tareas” cuenta todas las clases que faltó. La lectura y la evaluación son las que tiene WISE."]
   };
   const que = (k) => `&nbsp;<button type="button" class="pm-que" data-que="${k}" aria-label="${AYUDA[k][1] ? "Qué hacer en" : "De qué se trata"}: ${AYUDA[k][0]}">?</button>`;
 
@@ -125,8 +127,8 @@ window.PANEL27 = (() => {
     return `${s ? `<nav class="pm-super" aria-label="Cambiar de barrio"><b>Cambiar de barrio</b>${s.barrios.map((x) => `<button data-ver27="${u.esc(x)}"${x === s.barrio ? ` aria-current="true"` : ""}>${u.esc(x)}</button>`).join("")}<button data-ver27="estaca"${s.barrio ? "" : ` aria-current="true"`}>Estaca Ñuñoa</button></nav>` : ""}<nav class="pm-menu" aria-label="Tareas de 2027"><b>${s ? "Panel de Seminario" : datos.elige ? "Panel para maestros" : "Panel de estaca"}<span>${b ? `Barrio ${u.esc(b)}` : "Estaca Ñuñoa"}</span></b><div><button data-inicio${abierto ? "" : ` aria-current="page"`}>${datos.elige ? "Mi panel" : "Resumen"}</button><button data-salir>Salir</button></div></nav>`;
   }
   const lista = (js) => `<ul class="pm-p27">${js.map((j) => { const h = con(j, "revisar", "completar", "recuperada").length; const c = cuenta(j), d = debe(j);
-    return `<li><button data-abre="${datos.jovenes.indexOf(j)}"><span class="pm-p27__quien"><b>${u.esc(j.nombre)}</b><small>${d ? `Debe ${u.cuantos(d, "tarea", "tareas")}` : "No debe tareas"}${h ? `. Ya envió ${h}` : ""}</small></span>
-      <span class="pm-p27__dato"><i>Clases</i><span>${c.total ? `${barra(j)}<small>${c.va} %${c.faltan ? `. ${c.faltan === 1 ? "Le falta" : "Le faltan"} ${u.cuantos(c.faltan, "clase", "clases")}` : ""}</small>` : "<small>Sin asistencia todavía</small>"}</span></span><span class="pm-p27__dato"><i>Lectura</i><small>${lectura(j)}</small></span><span class="pm-p27__dato"><i>Evaluación</i><small>${evaluacion(j)}</small></span></button></li>`; }).join("")}</ul>`;
+    return `<li><button data-abre="${datos.jovenes.indexOf(j)}"><span class="pm-p27__quien"><b>${u.esc(j.nombre)}</b><small>${d ? `Debe ${u.cuantos(d, "tarea", "tareas")}${c.para75 && c.para75 !== d ? " en total" : ""}` : "No debe tareas"}${h ? `. Ya envió ${h}` : ""}</small></span>
+      <span class="pm-p27__dato"><i>Clases</i><span>${c.total ? `${barra(j)}<small>${c.va} %${leFaltan(c)}</small>` : "<small>Sin asistencia todavía</small>"}</span></span><span class="pm-p27__dato"><i>Lectura</i><small>${lectura(j)}</small></span><span class="pm-p27__dato"><i>Evaluación</i><small>${evaluacion(j)}</small></span></button></li>`; }).join("")}</ul>`;
   function inicio() {
     const js = datos.jovenes, i = (j) => js.indexOf(j), titulo = `<h1>Tareas de 2027${que(datos.elige ? "inicio" : "estaca")}</h1>`;
     // Antes de marzo WISE no tiene a nadie de 2027: se dice eso, sin inventar nada
@@ -134,7 +136,7 @@ window.PANEL27 = (() => {
       <section class="pm-tarjeta"><h2>Parte en marzo</h2><p>Las clases empiezan el lunes 8 de marzo. Cuando WISE tenga la lista de 2027 y la primera asistencia, aquí van a aparecer solos los jóvenes ${datos.elige ? "de tu barrio" : datos.supervisor?.barrio ? "de este barrio" : "de cada barrio"}.</p>
       ${datos.elige ? `<p>Cada semana vas a poder:</p><ol class="pm-pasos">${AYUDA.inicio[1].map((x) => `<li>${x}</li>`).join("")}</ol>` : ""}<p><a class="pm-link" href="?ejemplo=2027${datos.elige ? "" : "e"}" target="_blank" rel="noopener">Ver cómo va a ser, con jóvenes inventados ↗</a></p></section>`);
     const hasta = `${datos.hasta ? ` Asistencia de WISE hasta el ${dia(datos.hasta)}.` : ""} <button class="pm-link" data-actualiza27>Actualizar</button>`;
-    const meta = "La meta es el 100 % de las clases del semestre. La barra muestra cuánto lleva cada uno, contando lo que asistió y lo que ha recuperado, y se pone verde cuando llega al 75 %. La lectura y la evaluación son las de WISE.";
+    const meta = "La meta es el 100 % de las clases del semestre. La barra muestra cuánto lleva cada uno, contando lo que asistió y lo que ha recuperado, y se pone verde cuando llega al 75 %. Debajo dice cuántas clases le faltan: primero para el 75 % y, cuando ya lo tiene, para el 100 %. La lectura y la evaluación son las de WISE.";
     if (!datos.elige) return u.pintar(`${u.partes()}${menu()}${titulo}<p class="pm-suave">Los inscritos de este año, por barrio. ${meta}${hasta}</p>${porBarrio(js).map(([b, xs]) => `<h2>Barrio ${u.esc(b)}</h2>${lista(xs)}`).join("")}`);
     const faltaron = js.filter((j) => sinElegir(j).length), porVer = js.flatMap((j) => con(j, "revisar").map((n) => [j, n]));
     const hace = datos.hasta ? enFecha(datos.hasta) : new Date(); hace.setDate(hace.getDate() - 6);

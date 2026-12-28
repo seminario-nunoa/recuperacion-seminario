@@ -430,6 +430,8 @@ select, input { background-color: #fff; color: var(--texto); }
 .modbtn[hidden]{display:none!important}
 
 .plan-cero .bienvenida,.plan-cero .meta,.plan-cero .modulo,.plan-cero .indice,.plan-cero .plan-libre{display:none!important}
+.plan-solo #indice-modulos,.plan-solo .indice-modulos,.plan-solo .indice,.plan-solo #modulo-0,.plan-solo #reunion-maestra,.plan-solo .progreso,.plan-solo #avance,.plan-solo .bienvenida,.plan-solo .meta,.plan-solo .plan-libre,.plan-solo .final__lista,.plan-solo .final__falta,.plan-solo .modulo__nav{display:none!important}
+.plan-solo .modulo--evtabs{display:block!important}
 .plan-cero #registro > h2,.plan-cero #registro > p:not(.registro__saludo){display:none!important}
 .casilla-auto{pointer-events:none;opacity:.85}
 .casilla-auto input{accent-color:#2e7d32}

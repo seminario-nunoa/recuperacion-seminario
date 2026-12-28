@@ -171,7 +171,10 @@
   function pintar(p, viejo) {
     const orden = Object.keys(p.libros || {}).filter((c) => FOTO[c]).sort((a, b) => FOTO[a][1] - FOTO[b][1]);
     const filas = orden.map((c) => {
-      const [t, anio, img, href] = FOTO[c], { debe, clases } = p.libros[c], n = Math.min(clases, debe);
+      const [t, anio, img, href] = FOTO[c], { debe, clases, capitulos = 0, evaluaciones = 0 } = p.libros[c], n = Math.min(clases, debe);
+      // Ya no debe clases, pero sí lectura o una evaluación
+      const mas = [capitulos ? T(capitulos === 1 ? "1 capítulo de lectura" : `${capitulos} capítulos de lectura`, capitulos === 1 ? "1 capítulo de leitura" : `${capitulos} capítulos de leitura`) : "", evaluaciones ? T(evaluaciones === 1 ? "1 evaluación" : `${evaluaciones} evaluaciones`, evaluaciones === 1 ? "1 avaliação" : `${evaluaciones} avaliações`) : ""].filter(Boolean).join(T(" y ", " e "));
+      if (!debe && mas) return `<article class="ficha po-libro"><div class="ficha__img ${img}${href ? "" : " prox"}"><span class="num">${anio}</span></div><h3>${t}</h3><p>${T("No debes clases. Este libro pide", "Você não deve aulas. Este livro pede")} ${mas}.</p>${href ? `<a class="boton-rojo" href="${href}">${T("Abrir", "Abrir")}</a>` : ""}</article>`;
       return `<article class="ficha po-libro"><div class="ficha__img ${img}${href ? "" : " prox"}"><span class="num">${anio}</span></div><h3>${t}</h3>` + (!debe
         ? `<p>${T("No debes clases de este libro.", "Você não deve aulas deste livro.")}</p><a href="${href || "#"}"${href ? "" : " hidden"}>${T("Abrir el libro", "Abrir o livro")}</a><span class="po-listo">${T("Listo", "Pronto")}</span>`
         : `<p>${n >= debe ? T(`Hiciste las ${debe} clases que debías`, `Você fez as ${debe} aulas que devia`) : n ? T(`Llevas ${n} de ${debe} clases por recuperar`, `Você fez ${n} de ${debe} aulas a recuperar`) : T(`Tienes ${debe} clases por recuperar`, `Você tem ${debe} aulas a recuperar`)}</p><div class="po-va" aria-hidden="true"><i style="width:${Math.round(n / debe * 100)}%"></i></div>${href ? `<a class="boton-rojo" href="${href}">${n >= debe ? T("Abrir", "Abrir") : n ? T("Seguir", "Continuar") : T("Empezar", "Começar")}</a>` : `<p>${T("Estará disponible más adelante.", "Estará disponível mais adiante.")}</p>`}`) + `</article>`;

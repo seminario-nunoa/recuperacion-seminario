@@ -80,6 +80,10 @@ window.FICHA = (() => {
       baja();
       const an = cols.map((c) => c * CM), tot = an.reduce((a, b) => a + b), x0 = (W - tot) / 2;
       const fila = (cs, fondo) => {
+        if (cs.banda) { // título que ocupa todo el ancho; no se queda solo al final de la página
+          if (y + 70 > ABAJO) { nueva(); fila(cab.map((t) => ({ t, ...TIT })), AZUL); }
+          P.push({ o: "r", x: x0, y, w: tot, h: 21, f: CELESTE, c: LINEA, g: 0.5 }); texto(cs.banda, x0 + 6, y + 4, tot - 12, { ...ROT, u: cs.u }); y += 21; return;
+        }
         const h = Math.max(...cs.map((c, i) => c.caja ? 19 : alto(c.t, an[i] - 12, c) + 8));
         if (y + h > ABAJO) { nueva(); if (fondo !== AZUL) fila(cab.map((t) => ({ t, ...TIT })), AZUL); }
         if (fondo) P.push({ o: "r", x: x0, y, w: tot, h, f: fondo });
@@ -135,6 +139,23 @@ window.FICHA = (() => {
       ...(salio ? [] : [[C("2027"), C(LIBRO[2027]), C("Por cursar"), C("75 % del año"), C("Asignada en 2027"), C("2")]]),
       [C("Total", { b: true }), C(""), C(""), C(dias, { b: true }), C(caps ? pl(caps, "capítulo") : "—", { b: true }), C(evs, { b: true })]
     ], [1.6, 3.6, 2.8, 3, 3.2, 3.2], { total: true });
+
+    /* El plan de la página, un libro por hoja */
+    (d.planes || []).filter((q) => q.semanas.length || q.lectura?.caps || q.evs.length).forEach((q) => {
+      const libro = LIBRO[q.anio], liga = (id) => q.url ? { c: AZUL, u: `${q.url}#${id}` } : {}, n = q.semanas.length;
+      nueva(); titulo(`Plan para recuperar ${q.anio} · ${libro}`);
+      parrafo(n ? `Es lo mismo que ve en la página al entrar con su nombre: ${n === 1 ? "1 semana" : `${n} semanas`}, con los pasajes que le tocan. Cada pasaje incluye clases del manual y preguntas para responder. Aprieta un día para abrirlo.` : "De este año ya no debe clases. Le falta solo lo que sigue.", { ...S, c: GRIS, despues: 5 });
+      const f = (dia, que, ok, o) => [C(dia), { t: que, ...S, ...o }, { caja: true, ok }], filas = [];
+      q.semanas.forEach((s) => {
+        filas.push({ banda: `Semana ${s.n}: ${s.tema}` });
+        if (s.lectura.caps) filas.push(f("Lectura", s.lectura.caps, s.lectura.ok, liga(`modulo-${s.n}`)));
+        s.dias.forEach((x, i) => filas.push(f(`Día ${i + 1}`, x.pasajes.join("  ·  "), x.ok, liga(x.id))));
+        filas.push(f(`Día ${s.dias.length + 1}`, "Práctica del Dominio de la doctrina y proyecto de la semana", s.proyecto, liga(`semana-${s.n}-repaso`)));
+      });
+      if (q.lectura?.caps) filas.push(f("Lectura", q.lectura.caps, q.lectura.ok));
+      if (q.evs.length) { if (n) filas.push({ banda: "Al terminar" }); q.evs.forEach((e) => filas.push(f(`Evaluación ${e.n}`, `Evaluación del ${SEM[e.n]}`, e.ok, n ? liga(`evaluacion-${e.n}`) : {}))); }
+      tabla(["Cuándo", "Qué tiene que hacer", "Completado"], filas, [2.9, 11.9, 2.6]);
+    });
 
     /* Una página por semestre */
     sems.forEach((x) => {

@@ -611,7 +611,7 @@
     if (foco) { const x = $(`[data-avance="${foco}"]`, caja); x.closest("li").scrollIntoView({ block: "start", behavior: "instant" }); x.focus({ preventScroll: true }); }
   }
   function conFicha() {
-    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zn"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
+    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zo"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
   }
   async function ladoFicha(j, volver = null) {
     const nombre = alDerecho(j.nombre), aqui = location.hash === `#joven-${datos.jovenes.indexOf(j)}`;
@@ -921,9 +921,10 @@
       const l = j.libros[c], de = { joven: j.nombre, barrio: j.barrio, libro: c };
       const [lib, r, p] = await Promise.all([libroDe(c), api("maestroClases", de), l.pasajes ? api("maestroRespuestas", de) : { ok: true, filas: [] }]);
       if (!r.ok || !p.ok) throw new Error(r.ok ? p.error : r.error);
-      return semestresAlDia(l, c, lib, r.clases, p.filas);
+      const sems = semestresAlDia(l, c, lib, r.clases, p.filas);
+      return { sems, plan: planDe(l, c, lib, r.clases, p.filas, sems) };
     }));
-    return { nombre: alDerecho(j.nombre), barrio: j.barrio, tiene: creditos(j), recuperar: numero(j.s4?.recuperar), sems: libros.flat().sort((a, b) => a.s.localeCompare(b.s)), ...(j.otro ? { situacion: j.situacion, cursos: j.cursos } : {}) };
+    return { nombre: alDerecho(j.nombre), barrio: j.barrio, tiene: creditos(j), recuperar: numero(j.s4?.recuperar), sems: libros.flatMap((x) => x.sems).sort((a, b) => a.s.localeCompare(b.s)), planes: !window.PLAN_EN_FICHA ? [] : libros.map((x) => x.plan).sort((a, b) => a.anio.localeCompare(b.anio)), ...(j.otro ? { situacion: j.situacion, cursos: j.cursos } : {}) };
   }
   function semestresAlDia(l, c, lib, clases, filas) {
     const ya = leidos(l), DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
@@ -936,10 +937,34 @@
     // Cada pasaje terminado vale varias clases: primero se marcan las de ese pasaje, después las de su misma parte del libro, las demás y al final las de pasajes que todavía no hace
     const total = sems.reduce((n, x) => n + x.dias, 0), hechos = new Set(agrupar(filas).filter((x) => !x.ev && !x.completar).map((x) => x.pasaje)), bloques = new Set(lib.pasajes.filter((x) => hechos.has(x.ref)).flatMap((x) => x.bloques));
     let quedan = l.clases >= l.debe ? total : Math.min(total, Math.round(l.clases / l.debe * total));
-    const orden = (y) => { const ds = dominiosDe(y.leccion, c); return ds.some((d) => hechos.has(d)) ? 0 : ds.length ? 3 : bloques.has(bloqueDe(y)) ? 1 : 2; };
+    const orden = (y) => { const ds = dominiosDe(y.leccion, c); return ds.some((d) => hechos.has(d)) ? 0 : ds.length ? 3 : bloques.has(bloqueDe(y, c)) ? 1 : 2; };
     sems.flatMap((x) => x.clases.filter((z) => z.y.estado === "falto").map((z) => ({ x, z, o: orden(z.y) }))).sort((a, b) => a.o - b.o).forEach(({ x, z }) => { if (quedan && x.dias) { z.ok = true; x.dias--; x.recuperadas++; quedan--; } });
     sems.forEach((x) => { const n = Math.min(quedan, x.dias); x.dias -= n; x.recuperadas += n; quedan -= n; }); // si cursó en otra unidad no se sabe qué clases fueron
     return sems;
+  }
+  // El plan que le muestra la página de ese libro: sus semanas, con los pasajes de cada día, la lectura y las evaluaciones (Agu, 28 dic).
+  // Mismo cálculo que aplicarPlan(), iniciarDias() y pintarLectura() de app.js: si cambia allá, cambiarlo aquí
+  function planDe(l, c, lib, clases, filas, sems) {
+    const ya = leidos(l), hechos = new Set(agrupar(filas).filter((x) => !x.ev && !x.completar).map((x) => x.pasaje)), num = (s) => +s.slice(-1);
+    const mios = new Set(leTocan(c, l.debe, clases, lib.pasajes)), suyos = lib.pasajes.filter((p) => mios.has(p)), ns = [...new Set(suyos.map((p) => p.semana))];
+    const debeSem = Object.fromEntries(l.sem.map((x) => [sinGuion(x.sem), x])), caps = lib.lecturas.flatMap((x) => debeSem[x.sem]?.cap ? x.caps.slice(-debeSem[x.sem].cap) : []);
+    // El capítulo de un pasaje va en la semana de ese pasaje; los demás se reparten parejo, en orden
+    const cap = (t) => t.split(":")[0].replace(/\s+/g, " ").trim(), grupos = ns.map(() => []), libres = [], meta = Math.ceil(caps.length / ns.length);
+    const deSemana = ns.map((n) => new Set(lib.pasajes.filter((p) => p.semana === n).map((p) => cap(p.ref))));
+    caps.forEach((x) => { const w = deSemana.findIndex((q) => q.has(cap(x.t))); (w < 0 ? libres : grupos[w]).push(x); });
+    let w = 0;
+    libres.forEach((x) => { while (w < ns.length - 1 && grupos[w].length >= meta) w++; grupos[w]?.push(x); });
+    const leer = (xs) => { const g = caps.filter((x) => xs.includes(x)); return { caps: juntar(g.map((x) => x.t)), lista: g.map((x) => x.t), ok: g.every((x) => ya.has(x.t)) }; };
+    return {
+      anio: l.sem[0].sem.slice(0, 4), url: PAGINA[c] ? new URL(PAGINA[c] + ".html", location.href.split(/[?#]/)[0]).href : "",
+      semanas: ns.map((n, i) => {
+        const ps = suyos.filter((p) => p.semana === n), dias = [];
+        for (let k = 0; k < ps.length; k += 2) { const d = ps.slice(k, k + 2); dias.push({ pasajes: d.map((p) => p.ref), id: d[0].id, ok: d.every((p) => hechos.has(p.ref)) }); }
+        return { n, tema: ps[0].tema, lectura: leer(grupos[i]), dias, proyecto: !!(l.proy || {})[n] };
+      }),
+      lectura: ns.length ? null : leer(caps),
+      evs: l.sem.filter((x) => x.ev).map((x) => ({ n: num(x.sem), ok: !sems.find((y) => y.s === sinGuion(x.sem)).ev })).sort((a, b) => a.n - b.n)
+    };
   }
   // "Alma 5", "Alma 7", "Mosíah 2", "Mosíah 3" → "Alma 5 y 7 · Mosíah 2–3"
   function juntar(caps) {
@@ -966,7 +991,7 @@
       LIBRO[c] = {
         lecturas: JSON.parse(h.querySelector("#lect-datos").textContent),
         proyectos: Object.fromEntries($$(".modulo[data-modulo]", h).map((m) => [m.dataset.modulo, ($$("h3", m).find((t) => /Proyecto de la semana/.test(t.textContent))?.nextElementSibling?.textContent || "").trim()]).filter((x) => x[1])),
-        pasajes: $$('[data-seccion][id^="dd-"]', h).map((s) => { const m = s.closest(".modulo"); return { ref: $("h2", s).textContent.trim(), semana: m.dataset.modulo, tema: $(".modulo__cabecera h2", m).textContent.trim(), bloques: $$(".m-fuente a", s).map((a) => (a.getAttribute("href").match(/\/(\d\d-[a-z0-9-]+)\/\d{3}-/) || [])[1]).filter(Boolean) }; })
+        pasajes: $$('[data-seccion][id^="dd-"]', h).map((s) => { const m = s.closest(".modulo"); return { id: s.id, ref: $("h2", s).textContent.trim(), semana: m.dataset.modulo, tema: $(".modulo__cabecera h2", m).textContent.trim(), bloques: c === "DYC" ? [BLOQUE_DYC[(s.id.match(/^dd-doctrina-y-convenios-(\d+)-/) || [])[1]]].filter(Boolean) : $$(".m-fuente a", s).map((a) => (a.getAttribute("href").match(/\/(\d\d-[a-z0-9-]+)\/\d{3}-/) || [])[1]).filter(Boolean) }; })
       };
     }
     return LIBRO[c];
@@ -977,9 +1002,11 @@
      Mismo cálculo que pasajesDelPlan() de app.js y temasQueFaltan() de la planilla: si cambia allá, cambiarlo aquí. */
   const METAS = { LDM: 93, DYC: 113, AT: 95, NT: 94 }, valePasaje = (c) => METAS[c] / 24;
   const BLOQUES_LDM = "1 nefi,1,5,03-1-nephi-1-5|1 nefi,6,10,04-1-nephi-6-10|1 nefi,11,15,05-1-nephi-11-15|1 nefi,16,22,06-1-nephi-16-22|2 nefi,1,2,07-2-nephi-1-2|2 nefi,3,5,08-2-nephi-3-5|2 nefi,6,10,09-2-nephi-6-10|2 nefi,11,19,10-2-nephi-11-19|2 nefi,20,25,11-2-nephi-20-25|2 nefi,26,30,12-2-nephi-26-30|2 nefi,31,33,13-2-nephi-31-33|jacob,1,4,14-jacob-1-4|jacob,5,7,15-jacob-5-7|enos,1,1,16-enos-words-of-mormon|jarom,1,1,16-enos-words-of-mormon|omni,1,1,16-enos-words-of-mormon|palabras de mormon,1,1,16-enos-words-of-mormon|mosiah,1,3,17-mosiah-1-3|mosiah,4,6,18-mosiah-4-6|mosiah,7,10,19-mosiah-7-10|mosiah,11,17,20-mosiah-11-17|mosiah,18,24,21-mosiah-18-24|mosiah,25,28,22-mosiah-25-28|mosiah,29,29,23-mosiah-29-alma-4|alma,1,4,23-mosiah-29-alma-4|alma,5,7,24-alma-5-7|alma,8,12,25-alma-8-12|alma,13,16,26-alma-13-16|alma,17,22,27-alma-17-22|alma,23,29,28-alma-23-29|alma,30,31,29-alma-30-31|alma,32,35,30-alma-32-35|alma,36,38,31-alma-36-38|alma,39,42,32-alma-39-42|alma,43,52,33-alma-43-52|alma,53,63,34-alma-53-63|helaman,1,6,35-helaman-1-6|helaman,7,12,36-helaman-7-12|helaman,13,16,37-helaman-13-16|3 nefi,1,7,38-3-nephi-1-7|3 nefi,8,11,39-3-nephi-8-11|3 nefi,12,16,40-3-nephi-12-16|3 nefi,17,19,41-3-nephi-17-19|3 nefi,20,26,42-3-nephi-20-26|3 nefi,27,30,43-3-nephi-27-4-nephi|4 nefi,1,1,43-3-nephi-27-4-nephi|mormon,1,6,44-mormon-1-6|mormon,7,9,45-mormon-7-9|eter,1,5,46-ether-1-5|eter,6,11,47-ether-6-11|eter,12,15,48-ether-12-15|moroni,1,6,49-moroni-1-6|moroni,7,9,50-moroni-7-9|moroni,10,10,51-moroni-10".split("|").map((x) => x.split(","));
-  function bloqueDe(x) {
-    const m = x.link.match(/new-testament/.test(x.link) ? /\/(\d\d-[a-z0-9-]+)\/\d+-/ : /\/(\d\d-[a-z0-9-]+)\/\d+-teacher/);
+  const BLOQUE_DYC = { 19: "10", 21: "11", 29: "14", 49: "20", 58: "22", 64: "24", 76: "27", 82: "29", 84: "30", 88: "32", 89: "33", 107: "38", 121: "42" }; // igual que en app.js
+  function bloqueDe(x, c) {
+    const m = x.link.match(c === "DYC" ? /-2025\/(\d\d)\d-/ : /\/(\d\d-[a-z0-9-]+)\/\d+-/);
     if (m) return m[1];
+    if (c !== "LDM") return ""; // solo en el Libro de Mormón hay guías sin link
     const t = x.leccion.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/(1 nefi|2 nefi|3 nefi|4 nefi|jacob|enos|jarom|omni|palabras de mormon|mosiah|alma|helaman|mormon|eter|moroni)\s*(\d+)?/), cap = t && +(t[2] || 1);
     return ((t && BLOQUES_LDM.find((b) => b[0] === t[1] && cap >= +b[1] && cap <= +b[2])) || [])[3] || "";
   }
@@ -992,8 +1019,8 @@
     let sinDetalle = false;
     [...new Set(clases.map((x) => x.sem))].forEach((s) => {
       const xs = clases.filter((x) => x.sem === s);
-      if (!xs.some(bloqueDe) && !xs.every(hecha)) sinDetalle = true;
-      xs.forEach((x) => { const b = bloqueDe(x); if (b && !hecha(x)) faltan[b] = (faltan[b] || 0) + 1; });
+      if (!xs.some((x) => bloqueDe(x, c)) && !xs.every(hecha)) sinDetalle = true;
+      xs.forEach((x) => { const b = bloqueDe(x, c); if (b && !hecha(x)) faltan[b] = (faltan[b] || 0) + 1; });
     });
     const max = Math.max(0, ...Object.keys(faltan).map(num));
     const v = pasajes.map((p, i) => ({ p, i, v: p.bloques.reduce((t, b) => t + (faltan[b] || 0) + (sinDetalle && num(b) > max ? 5 : 0), 0) }));
@@ -1191,7 +1218,7 @@
   window.PANEL27.iniciar({ raiz, esc, cuantos, llano, alDerecho, alLado, pintar, partes, espera, reintentar, api, abrirDoc, SIN_RED, entrar: () => { en27 = true; mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); }, activa: () => en27 && !!datos, cerrada: () => cerrar(MENSAJES.sesion), salir,
     barrio: () => [...new Set(datos.jovenes.map((j) => j.barrio))].join(", "), verBarrio: () => verBarrio, cambiarBarrio: (b) => { guardaBarrio(b); viejo = true; } });
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zn"; s.onload = cargar;
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zo"; s.onload = cargar;
     document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();

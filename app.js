@@ -762,7 +762,12 @@ function iniciarNube() {
 function pasajesTodos() { return $$("[data-seccion]").filter((s) => s.id.startsWith("dd-")); }
 function metaClases() { const p = estado.plan; return p && p.encontrado ? Math.min(p.debe, META_CLASES) : META_CLASES; }
 // Bloque del manual de cada pasaje (ej. "24-alma-5-7"), sacado de los links de sus lecciones
-function bloquesDe(s) { return $$(".m-fuente a", s).map((a) => (a.href.match(/\/(\d\d-[a-z0-9-]+)\/\d{3}-/) || [])[1]).filter(Boolean); }
+// En Doctrina y Convenios los links del alumno son PDF: el bloque sale de la sección del pasaje (igual en maestros.js)
+const BLOQUE_DYC = { 19: "10", 21: "11", 29: "14", 49: "20", 58: "22", 64: "24", 76: "27", 82: "29", 84: "30", 88: "32", 89: "33", 107: "38", 121: "42" };
+function bloquesDe(s) {
+  if (CONFIG.CAPACITACION === "DYC") return [BLOQUE_DYC[(s.id.match(/^dd-doctrina-y-convenios-(\d+)-/) || [])[1]]].filter(Boolean);
+  return $$(".m-fuente a", s).map((a) => (a.href.match(/\/(\d\d-[a-z0-9-]+)\/\d{3}-/) || [])[1]).filter(Boolean);
+}
 const numBloque = (b) => parseInt(b, 10) || 0;
 // Elige los pasajes de los temas de las clases que le faltan (Agu, 11 dic):
 // primero los que tienen más clases faltantes en su bloque; si un semestre no trae el detalle
@@ -779,6 +784,23 @@ function pasajesDelPlan() {
   const elegidos = new Set(todos.map((s, i) => ({ s, i, v: puntaje(s) })).sort((a, b) => b.v - a.v || a.i - b.i).slice(0, n).map((x) => x.s));
   return todos.filter((s) => elegidos.has(s));
 }
+// Evaluaciones que debe (["1"], ["2"], las dos o ninguna). null si el plan no lo dice: se muestran las dos
+function evalsQueDebe() {
+  const l = estado.plan && estado.plan.encontrado && estado.plan.lectura || [];
+  return l.some((x) => "ev" in x) ? ["1", "2"].filter((n) => l.some((x) => x.ev && String(x.sem).slice(-1) === n)) : null;
+}
+// No debe clases, pero sí lectura o una evaluación: ve solo eso (28 dic)
+function soloLoDemas() { const p = estado.plan; return !!(p && p.encontrado && !(p.debe > 0) && (p.lectura || []).some((x) => x.pendientes > 0 || x.ev)); }
+const enPt = (es, pt) => (/^pt/i.test(document.documentElement.lang) ? pt : es);
+function dejarSusEvaluaciones(marcar) {
+  const evs = evalsQueDebe(), m = $(".modulo--evtabs"); if (!evs || !m) return;
+  $$('[id^="evaluacion-"]', m).forEach((s) => { if (!evs.includes(s.id.slice(-1))) { s.classList.add("no-necesita"); marcar(s); } });
+  if (!evs.length) { m.dataset.etq = enPt("Final", "Final"); $(".modulo__cabecera span", m).textContent = "Final"; $(".modulo__cabecera h2", m).textContent = enPt("Terminar el libro", "Terminar o livro"); }
+  const li = $$("#intro-libro li").find((x) => /^(Las 2 evaluaciones|As 2 avaliações)/.test(x.textContent.trim()));
+  if (li && evs.length < 2) li.innerHTML = evs.length
+    ? enPt("<b>Tu evaluación:</b> está en el módulo <b>Evaluaciones</b>, al final. Ahí también presionas <b>Finalizar y enviar</b>.", "<b>Sua avaliação:</b> está no módulo <b>Avaliações</b>, no final. Ali você também aperta <b>Finalizar e enviar</b>.")
+    : enPt("<b>Al final</b> presionas <b>Finalizar y enviar</b>. De este libro no debes evaluaciones.", "<b>No final</b> você aperta <b>Finalizar e enviar</b>. Você não deve avaliações deste livro.");
+}
 function aplicarPlan() {
   // Antes de escribir el nombre no se muestra nada más (Agu, 11 dic)
   document.body.classList.toggle("sin-registro", !estado.consejero || !!estado._heredado);
@@ -788,8 +810,9 @@ function aplicarPlan() {
   estado.planMarcadas = [];
   if (!p || !p.encontrado) return;
   const mios = new Set(pasajesDelPlan().map((s) => s.id));
-  if (mios.size >= todos.length) return;
   const marcar = (s) => { if (!estado.secciones[s.id]) { estado.secciones[s.id] = true; estado.planMarcadas.push(s.id); } };
+  dejarSusEvaluaciones(marcar);
+  if (mios.size >= todos.length) return;
   todos.forEach((s) => { if (!mios.has(s.id)) { s.classList.add("no-necesita"); marcar(s); } });
   modulos().forEach((m) => {
     if (m.classList.contains("modulo--eval")) return;
@@ -815,13 +838,17 @@ function aplicarPlan() {
     }
   });
   document.body.classList.add("con-plan");
-  if (!mios.size) document.body.classList.add("plan-cero");
+  if (!mios.size) document.body.classList.add(soloLoDemas() ? "plan-solo" : "plan-cero");
+  if (soloLoDemas()) {
+    $$("#modulo-0 [data-seccion]").forEach(marcar);
+    const p = $("#finalizar > p"); if (p) p.innerHTML = enPt("Tu avance se va guardando solo, pero <b>todavía no se ha enviado a tu maestra</b>. Cuando termines lo que te falta, presiona <b>Finalizar y enviar</b>.", "Seu progresso é salvo automaticamente, mas <b>ainda não foi enviado à sua professora</b>. Quando terminar o que falta, aperte <b>Finalizar e enviar</b>.");
+  }
   guardar();  setTimeout(actualizarProgreso, 0);
 }
 // (Agu, 27 dic) Las tareas se abren solo a los jóvenes que sus maestros eligieron en el panel
 function tareasCerradas() {
   const p = estado.plan;
-  return !!estado.consejero && !esEstaca() && !(p && p.encontrado && (p.aprobado || !(p.debe > 0)));
+  return !!estado.consejero && !esEstaca() && !(p && p.encontrado && (p.aprobado || !(p.debe > 0 || soloLoDemas())));
 }
 function primerPendienteDelPlan() { return pasajesDelPlan().find((s) => !$$(".m-leccion", s).every(bloqueHecho)); }
 function pintarPlan() {
@@ -841,6 +868,14 @@ function pintarPlan() {
   // En el índice solo quedan las semanas que le tocan
   modulos().forEach((m) => { const b = $(`.modbtn[data-modulo="${m.dataset.modulo}"]`); if (b) b.hidden = m.classList.contains("modulo--libre"); });
   const libro = { LDM: "del Libro de Mormón", DYC: "de Doctrina y Convenios", AT: "del Antiguo Testamento", NT: "del Nuevo Testamento" }[CONFIG.CAPACITACION] || "este libro";
+  if (soloLoDemas()) {
+    if ($("#lect-solo")) return; // ya está puesto: no se vuelve a escribir para no perder el foco
+    const n = p.lectura.reduce((t, x) => t + (x.pendientes || 0), 0), e = (evalsQueDebe() || []).length;
+    const que = [n ? enPt("la lectura", "a leitura") : "", e ? (e === 1 ? enPt("una evaluación", "uma avaliação") : enPt("las dos evaluaciones", "as duas avaliações")) : ""].filter(Boolean).join(enPt(" y ", " e "));
+    caja.innerHTML = `<h2>${enPt(`Ya no debes clases ${libro}`, "Você já não deve aulas deste livro")}</h2><p>${enPt("Para completarlo te falta", "Para concluí-lo, falta")} ${que}.</p><div id="lect-solo" class="lect-sem" hidden></div>`;
+    if (typeof pintarLectura === "function") pintarLectura();
+    return;
+  }
   if (p.debe <= 0) {
     caja.innerHTML = `<h2>🎉 ¡No debes clases ${libro}!</h2><p>Abajo tienes recursos adicionales, por si quieres repasar.</p>`;
     return;
@@ -1149,11 +1184,11 @@ function pintarLectura() {
   const li = (x) => `<li class="${x.ya || estado.lectura[x.k] ? "lect--ok" : ""}"><label><input type="checkbox" data-lect="${x.k}" ${x.ya || estado.lectura[x.k] ? "checked" : ""} ${x.ya ? "disabled" : ""}> <a href="${x.u}" target="_blank" rel="noopener">${esc(x.t)}</a></label>${x.ev && !x.ya ? ` <span class="lect__ev">Sale en la ${esc(x.ev)}</span>` : ""}</li>`;
   // solo las semanas que el joven tiene que hacer
   const vis = cajas.filter((c) => { const m = c.closest(".modulo"); return m && !m.classList.contains("modulo--libre"); });
-  const usar = vis.length ? vis : cajas;
+  const solo = $("#lect-solo"), usar = solo ? [solo] : vis.length ? vis : cajas;
   // (Agu, 12 dic) El capítulo de cada pasaje va en la semana en que se estudia ese pasaje; el resto se reparte parejo, en orden.
   const cap = (t) => String(t).split(":")[0].replace(/\s+/g, " ").trim();
   const grupos = usar.map(() => []), libres = [];
-  const caps = usar.map((c) => new Set($$(".sem-listas > div:not(.lect-sem) li a", c.closest(".modulo")).map((a) => cap(a.textContent))));
+  const caps = usar.map((c) => new Set($$(".sem-listas > div:not(.lect-sem) li a", c.closest(".modulo") || c).map((a) => cap(a.textContent))));
   pend.forEach((x) => { const w = caps.findIndex((s) => s.has(cap(x.t))); if (w >= 0) grupos[w].push(x); else libres.push(x); });
   const meta = Math.ceil(pend.length / usar.length);
   let iw = 0;
@@ -1164,7 +1199,7 @@ function pintarLectura() {
   usar.forEach((c, w) => {
     const g = grupos[w];
     let h = "";
-    if (g.length) h = `<h3>Lectura de esta semana</h3><p class="lect__ayuda">Lee estos capítulos y márcalos cuando los termines.</p><ul class="lect__ul">${g.map(li).join("")}</ul>`;
+    if (g.length) h = `<h3>${solo ? enPt("Lectura que te falta", "Leitura que falta") : "Lectura de esta semana"}</h3><p class="lect__ayuda">Lee estos capítulos y márcalos cuando los termines.</p><ul class="lect__ul">${g.map(li).join("")}</ul>`;
     else if (!pend.length && w === 0) h = `<h3>Lectura</h3><p class="lect__listo">✓ Según tu registro de Seminario, ya tienes toda la lectura de este libro.</p>`;
     if (h) { c.innerHTML = h; c.hidden = false; }
   });
@@ -1187,9 +1222,10 @@ function iniciarLectura() {
   });
 }
 /* ---------- Módulos con pestañas: Introducción y Evaluaciones (Agu, 12 dic) ---------- */
+const tabsDe = (m) => $$("[data-tab]", m).filter((s) => !s.classList.contains("no-necesita"));
 function iniciarTabs() {
   $$(".modulo--tabs").forEach((m) => {
-    const ss = $$("[data-tab]", m); if (ss.length < 2 || $(".tabs", m)) return;
+    const ss = tabsDe(m); if (ss.length < 2 || $(".tabs", m)) return;
     const tabs = document.createElement("div");
     tabs.className = "dias tabs";
     tabs.innerHTML = ss.map((s, k) => `<button type="button" class="dias__btn" data-tab-i="${k}">${esc(s.dataset.tab)}<small></small></button>`).join("");
@@ -1220,14 +1256,14 @@ function iniciarTabs() {
   const segunHash = () => {
     const id = decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id);
     const s = el && el.closest("[data-tab]"), m = s && s.closest(".modulo--tabs");
-    if (m && m._verTab) m._verTab($$("[data-tab]", m).indexOf(s));
+    if (m && m._verTab) m._verTab(Math.max(0, tabsDe(m).indexOf(s)));
   };
   window.addEventListener("hashchange", segunHash);
   segunHash();
 }
 function pintarTabs() {
   $$(".modulo--tabs").forEach((m) => {
-    const ss = $$("[data-tab]", m);
+    const ss = tabsDe(m);
     $$(".tabs .dias__btn", m).forEach((b) => {
       const s = ss[+b.dataset.tabI], ok = !!(s && estado.secciones[s.id]);
       b.classList.toggle("hecho", ok); $("small", b).textContent = ok ? " ✓" : "";
