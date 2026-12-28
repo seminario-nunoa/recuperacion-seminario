@@ -243,3 +243,5 @@ html:has(.pm-lado[open]) { overflow: hidden; }
 .pm-aldia { margin: 8px 0 0; font-weight: 700; color: #0a6130; }
 .pm-avances__pie { display: flex; justify-content: space-between; } .pm-link--ficha { color: #5a6366; font-weight: 400; }
 @media (max-width: 420px) { .pm-va { grid-template-columns: 146px 1fr 42px; gap: 8px; } }
+.pm-lado--medio { width: min(620px, 100%); } .pm-lado__cuerpo h2 { font-size: 19px; } .pm-lado .pm-tabs { margin-top: 20px; }
+.pm-lado--medio .pm-avances__pie { margin-top: 18px; border-top: 1px solid #e3e7e8; padding-top: 6px; }
