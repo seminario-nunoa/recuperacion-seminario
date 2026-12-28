@@ -408,6 +408,7 @@
       ${parteGrad(`Jóvenes de los ${s.barrios.length} barrios`)}<ul class="pm-cifras">${["todos", "cumple", "recupera", "sin"].map((g) => `<li><button data-grupo="${g}"><b>${de(g, js)}</b><span>${GRUPOS[g][0]}</span><small>${g === "todos" ? `Es el total de los ${s.barrios.length} barrios.` : GRUPOS[g][1]}</small></button></li>`).join("")}</ul>
       <p class="pm-suave">Aprieta un número para ver quiénes son y cómo van.</p>
       <ul class="pm-porbarrio">${s.barrios.map((b) => { const xs = suyos(b); return `<li><b>Barrio ${esc(b)}</b><span>${xs.length} en edad de graduación: ${cuantos(de("cumple", xs), "ya cumple", "ya cumplen")}, ${de("recupera", xs)} en recuperación y ${de("sin", xs)} sin asignar</span></li>`; }).join("")}</ul>
+      ${deOtrosAnios()}
       ${parte27()}
       <p class="pm-suave">Última actualización: ${datos.hora} · <button class="pm-link" data-actualizar>Actualizar</button></p>`);
     escucharMenu(); llenar27();
@@ -416,6 +417,8 @@
   }
   // El inicio de todos muestra las dos partes, cada una con su título y qué es, para que no se confundan (Agu, 28 dic)
   const parteGrad = (dice) => `<div class="pm-parte"><h2>Graduación y recuperar años</h2><p class="pm-suave">${dice} que se gradúan en 2027 o que recuperan un año anterior completo.</p></div>`;
+  // Los de otros años van en el mismo inicio, aparte del total de 2027 (Agu, 28 dic)
+  const deOtrosAnios = () => `<h3 class="pm-otros">De otros años</h3><ul class="pm-cifras pm-cifras--dos">${["s5", "otros"].map((g) => { const n = datos.jovenes.filter(GRUPOS[g][2]).length; return `<li><button data-grupo="${g}"${n ? "" : " disabled"}><b>${n}</b><span>${GRUPOS[g][0]}</span><small>${g === "otros" && !n ? "Todavía ningún maestro ha agregado a alguien que solo quiera ponerse al día." : GRUPOS[g][1]}</small></button></li>`; }).join("")}</ul>`;
   const parte27 = () => `<div class="pm-parte"><h2>Tareas de 2027</h2><p class="pm-suave">Los que están en Seminario este año y faltaron a alguna clase. Recuperan esa misma clase haciendo su tarea.</p></div><div id="pm-r27"></div><p><button class="pm-link" data-p27="1">Entrar a Tareas de 2027</button></p>`;
   const llenar27 = () => { const c = $("#pm-r27"); if (c) window.PANEL27.resumen(c); };
   function menu(activa) {
@@ -503,6 +506,8 @@
   const quien = (titulo) => `<section class="pm-tarjeta pm-quien"><div><h1>${titulo}${ayuda("panel")}</h1><p><b>${esc(enOrden(datos.nombre))}</b></p></div>
       <p class="pm-suave">Última actualización: ${datos.hora}<br><button class="pm-link" data-actualizar>Actualizar</button></p></section>`;
   // Los maestros parten por lo que les toca hacer (Agu, 27 dic)
+  // Con quiénes trabaja: los que se gradúan en 2027 y los de otros años (Agu, 28 dic)
+  const conQuienes = (js) => { const n = (g) => js.filter(g).length; return `Trabajas con ${cuantos(js.length, "joven", "jóvenes")}: ${[[n((j) => !j.otro), "se gradúa en 2027", "se gradúan en 2027"], [n((j) => j.s5), "ya pasó su 4.º año y se puede graduar", "ya pasaron su 4.º año y se pueden graduar"], [n((j) => j.otro && !j.s5), "se pone al día sin graduarse en 2027", "se ponen al día sin graduarse en 2027"]].filter(([k]) => k).map(([k, uno, mas]) => `${k === js.length ? "" : k + " "}${k === 1 ? uno : mas}`).join(", ").replace(/, ([^,]*)$/, " y $1")}.`; };
   function miPanel(js, barrios, vacio) {
     const porVer = revisar(js), conTareas = js.filter(pendientes).sort((a, b) => pendientes(b) - pendientes(a) || porNombre(a, b));
     const accesos = `<section class="pm-tarjeta pm-accesos"><h2>Accesos</h2><ul>
@@ -513,7 +518,7 @@
     const proyectos = `<section class="pm-tarjeta"><h2>Proyectos por anotar${conProy.length ? ` (${conProy.reduce((n, x) => n + x[2].length, 0)})` : ""}${ayuda("proyectos")}</h2>${conProy.length ? `<p class="pm-suave">Ya revisaste sus tareas de esa semana. Cuando te muestre su proyecto, anota qué hizo.</p><ul class="pm-porver">${conProy.map(([j, c, ns]) => `<li><span><b>${esc(alDerecho(j.nombre))}</b><small>${LIBROS[c]}: ${ns.length === 1 ? "Semana" : "Semanas"} ${ns.join(", ").replace(/, (\d)$/, " y $1")}</small></span><button class="boton-borde" data-joven="${datos.jovenes.indexOf(j)}" data-abre="${c}" data-proyectos aria-label="Anotar el proyecto de ${esc(alDerecho(j.nombre))}">Anotar proyecto</button></li>`).join("")}</ul>` : `<p>No hay proyectos por anotar. Cuando termines de revisar las tareas de una semana, aparecerá aquí.</p>`}<p><button class="pm-link" data-anotar>¿Un joven ya te mostró su proyecto? Anótalo aquí</button></p></section>`;
     const tareas = `<section class="pm-tarjeta"><h2>Tareas pendientes de revisar${porVer ? ` (${porVer})` : ""}${ayuda("tareas")}</h2>${conTareas.length ? `<ul class="pm-porver">${conTareas.map((j) => `<li><span><b>${esc(alDerecho(j.nombre))}</b><small>${codigos(j).filter((c) => j.libros[c].pendientes).map((c) => `${LIBROS[c]}: ${cuantos(j.libros[c].pendientes, "tarea", "tareas")}${evsPorVer(j.libros[c]).map((n) => ` · Evaluación ${n}`).join("")}`).join("<br>")}</small></span><button class="boton-rojo" data-joven="${datos.jovenes.indexOf(j)}" aria-label="Revisar las tareas de ${esc(alDerecho(j.nombre))}">Revisar</button></li>`).join("")}</ul>` : `<p>No hay tareas por revisar. Cuando un joven responda algo, aparecerá aquí.</p>`}</section>`;
     return `${quien(`Barrio ${esc(barrios[0] || "")}`)}
-      ${parteGrad("Jóvenes")}
+      ${parteGrad("Jóvenes")}${js.length ? `<p class="pm-son">${conQuienes(js)}</p>` : ""}
       ${js.length ? `<div class="pm-dos">${accesos}<div>${tareas}${proyectos}</div></div>` : vacio}
       ${parte27()}`;
   }
@@ -556,7 +561,7 @@
   Object.keys(GRUPOS).filter((g) => g !== "otros" && g !== "s5" && !g.startsWith("mios")).forEach((g) => { const es = GRUPOS[g][2]; GRUPOS[g][2] = (j) => !j.otro && es(j); });
   const cuadrosMaestro = () => `<ul class="pm-cifras">${["mios", "miosCumplen", "miosVan", "miosParten"].map((g) => `<li><button data-grupo="${g}"><b>${datos.jovenes.filter(GRUPOS[g][2]).length}${g === "mios" ? "" : `<i> de ${datos.jovenes.filter((j) => j.mio).length}</i>`}</b><span>${GRUPOS[g][0]}</span><small>${GRUPOS[g][1]}</small></button></li>`).join("")}</ul><p class="pm-suave">Aprieta un número para ver quiénes son y cómo van.</p>`;
   function resumenEstaca(barrios) {
-    const js = datos.jovenes.filter((j) => !j.otro), otros = datos.jovenes.filter(GRUPOS.otros[2]).length, s5 = datos.jovenes.filter((j) => j.s5), de = (g, xs = js) => xs.filter(GRUPOS[g][2]), alcanzan = js.filter(puede).length, empezaron = de("recupera").filter((j) => estadoJoven(j) !== "Aún no empieza").length;
+    const js = datos.jovenes.filter((j) => !j.otro), de = (g, xs = js) => xs.filter(GRUPOS[g][2]), alcanzan = js.filter(puede).length, empezaron = de("recupera").filter((j) => estadoJoven(j) !== "Aún no empieza").length;
     const orden = [...barrios].sort((a, b) => a.localeCompare(b, "es"));
     const num = (g, b) => { const n = de(g, js.filter((j) => j.barrio === b)).length; return `<td>${n ? `<button class="pm-link" data-grupo="${g}" data-barrio="${esc(b)}" aria-label="${GRUPOS[g][0]} en ${esc(b)}: ${n}. Ver quiénes son">${n}</button>` : `<span class="pm-cero">0</span>`}</td>`; };
     const cuadro = (g, mas = "") => `<li><button data-grupo="${g}"><b>${de(g).length}</b><span>${GRUPOS[g][0]}</span><small>${GRUPOS[g][1]}${mas}</small></button></li>`;
@@ -566,14 +571,13 @@
       ${parteGrad("Jóvenes")}<ul class="pm-cifras">${cuadro("todos", alcanzan === js.length ? "Es el total. Todos pueden graduarse si recuperan lo que deben y aprueban 2027." : `Es el total. ${alcanzan} pueden graduarse si recuperan lo que deben y aprueban 2027.`)}${cuadro("cumple")}${cuadro("recupera", de("recupera").length ? ` ${empezaron ? `${empezaron} ya ${empezaron === 1 ? "empezó" : "empezaron"} sus tareas.` : "Ninguno ha empezado sus tareas."}` : "")}${cuadro("sin")}</ul>
       <p class="pm-suave">Los tres últimos cuadros suman el total. Aprieta un número para ver quiénes son.</p>${alcanzan < js.length ? `<p><button class="pm-link" data-grupo="nopuede">Ver quiénes no alcanzan los 4 créditos (${js.length - alcanzan})</button></p>` : ""}
       <p><button class="pm-link" data-vista="jovenes">Ver los jóvenes y sus requisitos</button></p>
+      ${deOtrosAnios()}
       ${parte27()}
       <div class="pm-parte"><h2>Más sobre graduación</h2></div>
-      ${s5.length ? `<section class="pm-tarjeta"><h2>Ya pasaron su 4.º año y se pueden graduar${ayuda("s5")}</h2><p>${s5.length === 1 ? "Es 1 joven" : `Son ${s5.length} jóvenes`}, aparte de los ${js.length} de arriba. ${((n) => n ? `Sus maestros están trabajando con ${n}.` : "Todavía ningún maestro los ha elegido para trabajar.")(s5.filter((j) => j.con?.length).length)}</p><ul class="pm-lineas pm-s5">${orden.map((b) => [b, s5.filter((j) => j.barrio === b).length]).filter(([, n]) => n).map(([b, n]) => `<li><button data-grupo="s5" data-barrio="${esc(b)}"><span>${esc(b)}</span><b>${cuantos(n, "joven", "jóvenes")}</b></button></li>`).join("")}</ul><p><button class="pm-link" data-grupo="s5">Ver a todos y cómo van</button></p></section>` : ""}
       ${uno ? "" : `<h2>Por barrio${ayuda("barrios")}</h2><table class="pm-req pm-hoja pm-estaca"><thead><tr><th scope="col">Barrio</th><th scope="col">Jóvenes</th><th scope="col">Ya cumplen</th><th scope="col">En recupe­ración</th><th scope="col">Sin asignar</th></tr></thead>
       <tbody>${orden.map((b) => `<tr><th scope="row">${esc(b)}</th>${["todos", "cumple", "recupera", "sin"].map((g) => num(g, b)).join("")}</tr>`).join("")}</tbody></table>`}
       <div class="pm-mitad"><section class="pm-tarjeta"><h2>Libros que faltan por recuperar${ayuda("libros")}</h2><ul class="pm-lineas">${librosDe(js).map((c) => { const n = de("libro" + c).length; return linea(LIBROS[c], "libro" + c, n, n ? `Les falta a ${n} de ${js.length}` : "Todos lo tienen"); }).join("")}</ul></section>
-      <section class="pm-tarjeta"><h2>Créditos que ya tienen${ayuda("creditos")}</h2><ul class="pm-lineas">${TRAMOS.map(([t], i) => { const n = de("tramo" + i).length; return linea(t, "tramo" + i, n, cuantos(n, "joven", "jóvenes")); }).join("")}</ul><p class="pm-suave pm-pie">Para graduarse se necesitan 4. El último es el de 2027.</p></section></div>
-      <section class="pm-tarjeta"><h2>Otros jóvenes que están recuperando${ayuda("otros")}</h2><p>${!otros ? "Todavía ningún maestro ha agregado a alumnos que quieran ponerse al día y no se gradúen en 2027." : `${otros === 1 ? "Hay 1 joven más" : `Hay ${otros} jóvenes más`} que no ${otros === 1 ? "está" : "están"} en edad de graduación en 2027 y que sus maestros agregaron. <button class="pm-link" data-grupo="otros">Ver quiénes son</button>`}</p></section>`;
+      <section class="pm-tarjeta"><h2>Créditos que ya tienen${ayuda("creditos")}</h2><ul class="pm-lineas">${TRAMOS.map(([t], i) => { const n = de("tramo" + i).length; return linea(t, "tramo" + i, n, cuantos(n, "joven", "jóvenes")); }).join("")}</ul><p class="pm-suave pm-pie">Para graduarse se necesitan 4. El último es el de 2027.</p></section></div>`;
   }
 
   /* ---------- Ventanita al lado: se abre sobre la página y se cierra sin salir de ella (Agu, 27 dic) ---------- */
@@ -612,7 +616,7 @@
     if (foco) { const x = $(`[data-avance="${foco}"]`, caja); x.closest("li").scrollIntoView({ block: "start", behavior: "instant" }); x.focus({ preventScroll: true }); }
   }
   function conFicha() {
-    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zq"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
+    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zr"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
   }
   async function ladoFicha(j, volver = null) {
     const nombre = alDerecho(j.nombre), aqui = location.hash === `#joven-${datos.jovenes.indexOf(j)}`;
@@ -1231,7 +1235,7 @@
   window.PANEL27.iniciar({ raiz, esc, cuantos, llano, alDerecho, alLado, pintar, partes, espera, reintentar, api, abrirDoc, SIN_RED, entrar: () => { en27 = true; mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); }, activa: () => en27 && !!datos, cerrada: () => cerrar(MENSAJES.sesion), salir,
     barrio: () => [...new Set(datos.jovenes.map((j) => j.barrio))].join(", "), verBarrio: () => verBarrio, cambiarBarrio: (b) => { guardaBarrio(b); viejo = true; } });
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zq"; s.onload = cargar;
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zr"; s.onload = cargar;
     document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();

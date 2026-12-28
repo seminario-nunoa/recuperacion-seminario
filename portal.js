@@ -52,7 +52,7 @@
   if (VISTA && !ses) guardarSesion(VISTA.sesion, VISTA.portal);
   function franjaVista() {
     const f = document.createElement("div"); f.className = "po-vista"; f.setAttribute("role", "status");
-    f.innerHTML = `<p><b>Así lo ve ${esc(ses.corto)}.</b> Solo es para mirar: no se guarda nada.${VISTA.abierto || !EN_PORTAL ? "" : " Ojo: su maestro todavía no lo elige, así que él ve sus tareas cerradas."}</p><button type="button">Volver al panel</button>`;
+    f.innerHTML = `<p><b>Así lo ve ${esc(ses.corto)}.</b> Solo es para mirar: no se guarda nada.${VISTA.abierto || !EN_PORTAL ? "" : " Ojo: su maestro todavía no lo elige, así que ve sus tareas cerradas."}</p><button type="button">Volver al panel</button>`;
     f.querySelector("button").addEventListener("click", volverAlPanel);
     document.body.prepend(f);
     // Lo que ya quedaba fijo arriba baja para no quedar tapado
