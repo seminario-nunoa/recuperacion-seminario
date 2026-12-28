@@ -25,6 +25,7 @@
     const t = (n) => n.toFixed(1).replace(".", ",");
     j.s4 = { miembro: "Sí", anios: "2024, 2025, 2026", por, tiene: t(3 - debe.length / 2), recuperar: t(debe.length / 2) };
   });
+  let vio = false;
   const NUEVO = new URLSearchParams(location.search).get("ejemplo") === "nuevo"; // ?ejemplo=nuevo: maestras que todavía no eligen a nadie
   const ESTACA = new URLSearchParams(location.search).get("ejemplo") === "estaca"; // ?ejemplo=estaca: lo que ven los líderes de estaca
   const OTRAS = { "Ñuñoa 1": "Elena Ejemplo", "Ñuñoa 2": "Marta Ejemplo", "Macul 2": "Pedro Ejemplo" }; // Los Plátanos todavía no elige
@@ -80,7 +81,8 @@
   }
   window.EJEMPLO_MAESTROS = async (accion, d, lecturasDe) => {
     if (accion === "maestroEntrar") return { ok: true, sesion: "ejemplo" };
-    if (accion === "maestroJovenes") { contar(); await leer(lecturasDe); return { ok: true, nombre: ESTACA ? "Líderes de estaca" : YO, elige: !ESTACA, jovenes: jovenes.filter((j) => ESTACA || j.barrio === "Grecia").map((j) => ({ ...j, mio: j.con.includes(YO) })) }; }
+    if (accion === "maestroJovenes") { if (!vio) { vio = true; await new Promise((si) => setTimeout(si, 1600)); } contar(); // la primera vez demora un poco, como la de verdad
+      await leer(lecturasDe); return { ok: true, nombre: ESTACA ? "Líderes de estaca" : YO, elige: !ESTACA, jovenes: jovenes.filter((j) => ESTACA || j.barrio === "Grecia").map((j) => ({ ...j, mio: j.con.includes(YO) })) }; }
     if (accion === "maestroElegir") { const yo = YO; jovenes.forEach((j) => { j.con = j.con.filter((n) => n !== yo); if (d.jovenes.some((x) => x.nombre === j.nombre && x.barrio === j.barrio)) j.con.push(yo); }); return { ok: true }; }
     if (accion === "maestroRespuestas") return { ok: true, leido: Date.now(), filas: (filas[jovenes.findIndex((j) => j.nombre === d.joven) + d.libro] || []).map((f) => ({ ...f })) };
     if (accion === "maestroClases") {

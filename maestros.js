@@ -82,6 +82,9 @@
       cuerpo: datos.elige ? `<ol class="pm-pasos">${pasos.map((x) => `<li>${x}</li>`).join("")}</ol>${nota ? `<p class="pm-pasos__nota">${nota}</p>` : ""}` : `<p>${estaca}</p>` });
   });
 
+  // Mientras llegan los datos: un libro que pasa sus hojas y una frase corta (Agu, 28 dic)
+  const espera = (t, chica = true) => `<div class="pm-espera${chica ? " pm-espera--chica" : ""}" role="status"><span class="pm-libro" aria-hidden="true"><i></i><i></i><i></i></span><p>${t}</p>${chica ? "" : `<small>Toma solo unos segundos.</small>`}</div>`;
+
   /* ---------- Entrada ---------- */
   function entrada(mensaje = "") {
     pintar(`<form class="pm-entrada"><h1>Panel de graduación para maestros</h1>
@@ -104,19 +107,25 @@
     });
   }
   async function cargar() {
-    pintar(`<p class="pm-suave">Cargando a tus jóvenes…</p>`);
+    pintar(espera("Estamos buscando a tus jóvenes…", false));
     try {
       const r = await api("maestroJovenes");
       if (!r.ok) { if (r.error === "sesion") return cerrar(MENSAJES.sesion); throw new Error(r.error); }
       datos = r; datos.hora = new Date().toLocaleString("es-CL", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", ""); mostrar(); avisarPrimero();
     } catch (e) { reintentar(cargar); }
   }
-  // Al entrar sin haber elegido a nadie se explica qué hacer; cuando ya eligieron, no vuelve a salir (Agu y una maestra, 27 dic)
+  // La primera vez que entran en ese aparato se les da la bienvenida, con los pasos. Después, los pasos salen solo mientras no hayan elegido a nadie (Agu y una maestra, 27 dic)
   function avisarPrimero() {
-    if (!datos.elige || location.hash || datos.jovenes.some((j) => j.mio)) return;
-    const [, pasos] = AYUDA.panel;
-    const caja = alLado({ titulo: "Qué tienes que hacer", dice: "Todavía no has elegido jóvenes para trabajar.", centro: true, cuerpo: `<ol class="pm-pasos">${pasos.map((x) => `<li>${x}</li>`).join("")}</ol><p class="pm-entiendo"><button class="boton-rojo">Entiendo, elegir jóvenes</button></p>` });
-    $(".boton-rojo", caja).addEventListener("click", () => { document.querySelector(".pm-lado").close(); irA("elegir"); });
+    if (!datos.elige || location.hash) return;
+    const barrio = datos.jovenes[0]?.barrio || "", K = "seminario-panel-bienvenida-" + barrio, eligio = datos.jovenes.some((j) => j.mio);
+    let nueva = !eligio; // la demo no guarda nada: saluda siempre a quien no ha elegido
+    if (!EJEMPLO) try { nueva = !localStorage.getItem(K); localStorage.setItem(K, "1"); } catch (e) { nueva = false; }
+    if (eligio && !nueva) return;
+    const pasos = `<ol class="pm-pasos">${AYUDA.panel[1].map((x) => `<li>${x}</li>`).join("")}</ol><p class="pm-entiendo"><button class="boton-rojo">${eligio ? "Entiendo" : "Entiendo, elegir jóvenes"}</button></p>`;
+    const caja = alLado(nueva ? { titulo: "¡Te damos la bienvenida!", dice: `${barrio ? `Barrio ${esc(barrio)} · ` : ""}${esc(enOrden(datos.nombre))}`, centro: true,
+      cuerpo: `<p class="pm-hola">Gracias por acompañar a los jóvenes. Aquí eliges con quiénes trabajar, revisas sus tareas y ves cómo avanzan para graduarse de Seminario.</p><h3>Qué tienes que hacer</h3>${pasos}` }
+      : { titulo: "Qué tienes que hacer", dice: "Todavía no has elegido jóvenes para trabajar.", centro: true, cuerpo: pasos });
+    $(".boton-rojo", caja).addEventListener("click", () => { document.querySelector(".pm-lado").close(); if (!eligio) irA("elegir"); });
   }
   function reintentar(fn) {
     pintar(`<p class="pm-error" role="alert">${SIN_RED}</p><button class="boton-borde">Intentar de nuevo</button>`);
@@ -403,7 +412,7 @@
   }
   async function ladoFicha(j, volver = null) {
     const nombre = alDerecho(j.nombre), aqui = location.hash === `#joven-${datos.jovenes.indexOf(j)}`;
-    const caja = alLado({ titulo: esc(nombre), dice: `Barrio ${esc(j.barrio)} · ${situacion(j)} · Ficha al día: ${datos.hora}`, ancha: true, volver, cuerpo: `<p class="pm-suave">Preparando la ficha…</p>` });
+    const caja = alLado({ titulo: esc(nombre), dice: `Barrio ${esc(j.barrio)} · ${situacion(j)} · Ficha al día: ${datos.hora}`, ancha: true, volver, cuerpo: espera("Estamos preparando su ficha…") });
     let f;
     try { const [d] = await Promise.all([datosFicha(j), conFicha()]); f = await window.FICHA.hacer(d); } catch (e) {
       if (!caja.isConnected) return;
@@ -560,7 +569,7 @@
   const lineas = (xs) => tablaClases(`<tbody>${xs.map((x) => filaClase(x)).join("")}</tbody>`);
   async function traerClases() {
     const caja = $("#pm-resp"), yo = ++pedido, de = { joven: actual.nombre, barrio: actual.barrio, libro };
-    caja.innerHTML = `<p class="pm-suave">Cargando sus clases…</p>`;
+    caja.innerHTML = espera("Estamos buscando sus clases…");
     let r = {}, p = {}, lib;
     try { [lib, r, p] = await Promise.all([libroDe(libro), api("maestroClases", de), actual.libros[libro].pasajes ? api("maestroRespuestas", de) : { ok: true, filas: [] }]); } catch (e) { /* se avisa abajo */ }
     if (yo !== pedido) return;
@@ -610,7 +619,7 @@
   const traerSemestres = () => ponerSemestres($("#pm-resp"), actual, libro);
   async function ponerSemestres(caja, j, c) {
     const yo = ++pedido;
-    caja.innerHTML = `<p class="pm-suave">Cargando sus clases…</p>`;
+    caja.innerHTML = espera("Estamos buscando sus clases…");
     let r;
     try { r = await api("maestroClases", { joven: j.nombre, barrio: j.barrio, libro: c }); } catch (e) { r = {}; }
     if (yo !== pedido || !caja.isConnected) return;
@@ -717,7 +726,7 @@
   }
   async function traerLecturas() {
     const caja = $("#pm-resp"), yo = ++pedido, l = actual.libros[libro];
-    caja.innerHTML = `<p class="pm-suave">Cargando sus lecturas…</p>`;
+    caja.innerHTML = espera("Estamos buscando sus lecturas…");
     let sems;
     try { sems = await lecturasDe(libro); } catch (e) { /* se avisa abajo */ }
     if (yo !== pedido) return;
@@ -738,7 +747,7 @@
     const caja = $("#pm-resp"), yo = ++pedido;
     const muestra = parte === "evaluaciones" ? evaluaciones : grupos;
     if (!actual.libros[libro].pasajes) return muestra(caja, [], 0);
-    caja.innerHTML = `<p class="pm-suave">Cargando sus respuestas…</p>`;
+    caja.innerHTML = espera("Estamos buscando sus respuestas…");
     let r;
     try { r = await api("maestroRespuestas", { joven: actual.nombre, barrio: actual.barrio, libro }); } catch (e) { r = {}; }
     if (yo !== pedido) return; // ya cambió de joven o de libro
@@ -779,7 +788,7 @@
      El joven no lo sube en su página: se lo muestra a su maestro, y el maestro anota qué hizo para que la estaca lo sepa (Agu, 27 dic) */
   async function traerProyectos() {
     const caja = $("#pm-resp"), yo = ++pedido, l = actual.libros[libro], c = libro, j = actual;
-    caja.innerHTML = `<p class="pm-suave">Cargando sus proyectos…</p>`;
+    caja.innerHTML = espera("Estamos buscando sus proyectos…");
     let r, lib;
     try { [r, lib] = await Promise.all([api("maestroClases", { joven: j.nombre, barrio: j.barrio, libro: c }), libroDe(c)]); } catch (e) { r = {}; }
     if (yo !== pedido) return;
@@ -898,6 +907,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228r"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228s"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();
