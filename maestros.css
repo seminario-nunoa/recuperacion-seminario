@@ -256,6 +256,8 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 .pm-avances li { display: block; padding: 16px 0 6px; } .pm-avances li > b { font-size: 17px; }
 .pm-va { display: grid; grid-template-columns: 158px 1fr 46px; gap: 12px; align-items: center; font-size: 14px; margin-top: 6px; }
 .pm-va .pm-barra { margin: 0; } .pm-va > b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pm-barra--75 { display: flex; } .pm-barra--75 i:first-child { background: var(--pfj-azul); }
+.pm-va__dice { margin: 2px 0 0; font-size: 14px; color: #5a6366; } .pm-va--total + .pm-va__dice { margin: 0 0 12px; font-size: 15px; color: var(--texto); }
 .pm-va--total { font-size: 15px; margin: 10px 0; } .pm-va--total .pm-barra { height: 10px; } .pm-va--total > b { font-weight: 700; }
 .pm-aldia { margin: 8px 0 0; font-weight: 700; color: #0a6130; }
 .pm-avances__pie { display: flex; justify-content: space-between; } .pm-link--ficha { color: #5a6366; font-weight: 400; }
