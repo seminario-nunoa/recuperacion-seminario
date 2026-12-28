@@ -582,15 +582,15 @@
     $("h2", d).focus();
     return $(".pm-lado__cuerpo", d);
   }
-  // De cada uno se ve cómo va: el total y cada libro. La ficha queda como última opción (Agu, 27 dic)
-  const lineaVa = (t, n, clase = "") => `<div class="pm-va${clase}"><span>${t}</span><span class="pm-barra"><i style="width:${n}%"></i></span><b>${n === 100 ? "Listo" : n + " %"}</b></div>`;
-  const comoVa = (j) => susFaltas(j).length ? !datos.elige ? comoVaEstaca(j) : lineaVa("<b>Avance total</b>", progreso(j), " pm-va--total") + librosDe(datos.jovenes).filter((c) => leToca(j, c)).map((c) => lineaVa(LIBROS[c], progreso(j, c))).join("") : `<p class="pm-aldia">✓ Al día hasta 2026</p>`;
+  // De cada uno se ve cómo va en cada libro, sin una barra del total (Agu, 28 dic). La ficha queda como última opción (Agu, 27 dic)
+  const lineaVa = (t, n) => `<div class="pm-va"><span>${t}</span><span class="pm-barra"><i style="width:${n}%"></i></span><b>${n === 100 ? "Listo" : n + " %"}</b></div>`;
+  const comoVa = (j) => susFaltas(j).length ? !datos.elige ? comoVaEstaca(j) : librosDe(datos.jovenes).filter((c) => leToca(j, c)).map((c) => lineaVa(LIBROS[c], progreso(j, c))).join("") : `<p class="pm-aldia">✓ Al día hasta 2026</p>`;
   let regreso = null; // la ventanita desde la que se entró a un joven
   function ladoJovenes(g, b, foco) {
     const [t, dice, es] = GRUPOS[g], js = datos.jovenes.filter((j) => (!b || j.barrio === b) && es(j)).sort((x, y) => x.barrio.localeCompare(y.barrio, "es") || porNombre(x, y));
     // Sin un barrio elegido van agrupados por barrio (Agu, 27 dic)
     const lista = (xs) => `<ul class="pm-porver pm-avances">${xs.map((j) => { const n = datos.jovenes.indexOf(j), quien = esc(alDerecho(j.nombre)); return `<li><b>${quien}</b><small>${comoEsta(j)}</small>${j.quitado ? `<small>Sus maestros lo quitaron de su lista: ${esc(j.quitado.motivo)}</small>` : ""}${comoVa(j)}<div class="pm-avances__pie"><button class="pm-link" data-avance="${n}" aria-label="Ver el detalle de ${quien}">Ver detalle</button>${datos.elige ? "" : `<button class="pm-link pm-link--ficha" data-ficha="${n}" aria-label="Ver ficha de ${quien}">Ficha</button>`}</div></li>`; }).join("")}</ul>`;
-    const caja = alLado({ titulo: `${t} (${js.length})`, dice: `<b>${b ? `Barrio ${esc(b)}` : "Estaca Ñuñoa"}.</b> ${dice}${datos.elige || g === "cumple" ? "" : " La barra muestra cuánto lleva cada uno del 75 % de clases que necesita: lo que ya asistió y, en verde, lo que ha recuperado."}`,
+    const caja = alLado({ titulo: `${t} (${js.length})`, dice: `<b>${b ? `Barrio ${esc(b)}` : "Estaca Ñuñoa"}.</b> ${dice}${datos.elige || g === "cumple" ? "" : " Las barras muestran cuánto lleva en cada libro del 75 % de clases que necesita, contando lo que asistió y lo que ha recuperado."}`,
       cuerpo: b ? lista(js) : [...new Set(js.map((j) => j.barrio))].map((x) => { const suyos = js.filter((j) => j.barrio === x); return `<section><h3 class="pm-lado__barrio">Barrio ${esc(x)} <small>${cuantos(suyos.length, "joven", "jóvenes")}</small></h3>${lista(suyos)}</section>`; }).join("") });
     // Al volver queda en el mismo joven
     // "Ver detalle" va a la página completa del joven; al volver se abre otra vez esta ventanita (Agu, 28 dic)
@@ -599,7 +599,7 @@
     if (foco) { const x = $(`[data-avance="${foco}"]`, caja); x.closest("li").scrollIntoView({ block: "start", behavior: "instant" }); x.focus({ preventScroll: true }); }
   }
   function conFicha() {
-    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zj"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
+    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zk"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
   }
   async function ladoFicha(j, volver = null) {
     const nombre = alDerecho(j.nombre), aqui = location.hash === `#joven-${datos.jovenes.indexOf(j)}`;
@@ -658,15 +658,15 @@
     });
     return { ...t, lleva: t.tenia + t.recupero, necesita: t.tenia + t.debia };
   }
-  const barra75 = (t) => `<span class="pm-barra pm-barra--75"><i style="width:${t.necesita ? t.tenia / t.necesita * 100 : 0}%"></i><i style="width:${t.necesita ? t.recupero / t.necesita * 100 : 0}%"></i></span>`;
+  const barra75 = (t) => `<span class="pm-barra"><i style="width:${t.necesita ? Math.min(100, (t.tenia + t.recupero) / t.necesita * 100) : 0}%"></i></span>`;
   // Lo que falta además de las clases
   function ademas(j, c) {
     const rs = requisitos(j.libros[c]).filter((r) => !r.no && !r.ok), evs = rs.filter((r) => r.t.startsWith("Eval")).length;
     return [rs.some((r) => r.t === "Lectura") ? "la lectura" : "", evs ? cuantos(evs, "evaluación", "evaluaciones") : ""].filter(Boolean).join(" y ");
   }
   function comoVaEstaca(j) {
-    const t = camino(j), linea = (nombre, x, n, dice, clase = "") => `<div class="pm-va${clase}"><span>${nombre}</span>${barra75(x)}<b>${n === 100 && !dice ? "Listo" : n + " %"}</b></div>${dice ? `<p class="pm-va__dice">${dice}</p>` : ""}`;
-    return linea("<b>Avance total</b>", t, progreso(j), `Lleva ${t.lleva} de las ${t.necesita} clases que necesita.${t.debia ? ` <b>Ha recuperado ${t.recupero} de las ${t.debia} que debía.</b>` : ""}`, " pm-va--total")
+    const t = camino(j), linea = (nombre, x, n, dice) => `<div class="pm-va"><span>${nombre}</span>${barra75(x)}<b>${n === 100 && !dice ? "Listo" : n + " %"}</b></div>${dice ? `<p class="pm-va__dice">${dice}</p>` : ""}`;
+    return `<p class="pm-va__total">Lleva ${t.lleva} de las ${t.necesita} clases que necesita.${t.debia ? ` <b>Ha recuperado ${t.recupero} de las ${t.debia} que debía.</b>` : ""}</p>`
       + Object.keys(LIBROS).filter((c) => leToca(j, c)).map((c) => {
         if (!leFalta(j, c)) return linea(LIBROS[c], { tenia: 1, recupero: 0, necesita: 1 }, 100, "");
         const x = camino(j, c), falta = x.debia - x.recupero, mas = ademas(j, c);
@@ -726,7 +726,7 @@
     };
     $("#pm-tabla").innerHTML = `<p class="pm-total"><span>${js.length === base.length ? cuantos(js.length, "joven", "jóvenes") : `${js.length} de ${cuantos(base.length, "joven", "jóvenes")}`}</span></p>
       ${js.length ? `<table class="pm-req pm-hoja"><thead><tr>${cab("nombre", "Nombre", true)}${cols.map(([k, t, v, , cl]) => cab(k, t, v, cl)).join("")}</tr></thead><tbody>${js.map(fila).join("")}</tbody></table>` : `<p>No hay jóvenes con ese filtro.</p>`}
-      <p class="pm-suave"><b>Listo</b>: ese libro está completo. <b>En curso</b>: ya empezó a recuperarlo. <b>Falta</b>: todavía no empieza. ${datos.elige ? "El progreso junta las clases, lecturas y evaluaciones que debía hasta 2026." : "El progreso es cuánto lleva del 75 % de clases que necesita hasta 2026: lo que ya asistió y, en verde, lo que ha recuperado."} El Nuevo Testamento fue el curso de 2023 y es el de 2027.</p>`;
+      <p class="pm-suave"><b>Listo</b>: ese libro está completo. <b>En curso</b>: ya empezó a recuperarlo. <b>Falta</b>: todavía no empieza. ${datos.elige ? "El progreso junta las clases, lecturas y evaluaciones que debía hasta 2026." : "El progreso es cuánto lleva del 75 % de clases que necesita hasta 2026, contando lo que asistió y lo que ha recuperado."} El Nuevo Testamento fue el curso de 2023 y es el de 2027.</p>`;
     $$("[data-orden]").forEach((b) => b.addEventListener("click", () => {
       const k = b.dataset.orden; filtro.baja = filtro.orden === k ? !filtro.baja : k === "revisar"; filtro.orden = k;
       tablaJovenes(todosJs, barrios); $(`[data-orden="${k}"]`).focus();
@@ -1180,7 +1180,7 @@
   window.PANEL27.iniciar({ raiz, esc, cuantos, llano, alDerecho, alLado, pintar, partes, espera, reintentar, barra75, api, abrirDoc, SIN_RED, activa: () => en27 && !!datos, cerrada: () => cerrar(MENSAJES.sesion), salir,
     barrio: () => [...new Set(datos.jovenes.map((j) => j.barrio))].join(", "), verBarrio: () => verBarrio, cambiarBarrio: (b) => { guardaBarrio(b); viejo = true; } });
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zj"; s.onload = cargar;
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zk"; s.onload = cargar;
     document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();

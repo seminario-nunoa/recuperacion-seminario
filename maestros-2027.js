@@ -91,7 +91,7 @@ window.PANEL27 = (() => {
       <section class="pm-tarjeta"><h2>Parte en marzo</h2><p>Las clases empiezan el lunes 8 de marzo. Cuando WISE tenga la lista de 2027 y la primera asistencia, aquí van a aparecer solos los jóvenes ${datos.elige ? "de tu barrio" : "de cada barrio"}.</p>
       ${datos.elige ? `<p>Cada semana vas a poder:</p><ol class="pm-pasos">${AYUDA.inicio[1].map((x) => `<li>${x}</li>`).join("")}</ol>` : ""}<p><a class="pm-link" href="?ejemplo=2027${datos.elige ? "" : "e"}" target="_blank" rel="noopener">Ver cómo va a ser, con jóvenes inventados ↗</a></p></section>`);
     const hasta = `${datos.hasta ? ` Asistencia de WISE hasta el ${dia(datos.hasta)}.` : ""} <button class="pm-link" data-actualiza27>Actualizar</button>`;
-    const barra75 = "La barra muestra cuánto lleva cada uno de su 75 % de asistencia del semestre: lo que ya asistió y, en verde, lo que ha recuperado.";
+    const barra75 = "La barra muestra cuánto lleva cada uno de su 75 % de asistencia del semestre, contando lo que asistió y lo que ha recuperado.";
     if (!datos.elige) return u.pintar(`${u.partes()}${menu()}${titulo}<p class="pm-suave">Los inscritos de este año, por barrio. ${barra75}${hasta}</p>${[...new Set(js.map((j) => j.barrio))].sort((a, b) => a.localeCompare(b, "es")).map((b) => `<h2>Barrio ${u.esc(b)}</h2>${lista(js.filter((j) => j.barrio === b))}`).join("")}`);
     const faltaron = js.filter((j) => sinElegir(j).length), porVer = js.flatMap((j) => con(j, "revisar").map((n) => [j, n]));
     const hace = datos.hasta ? enFecha(datos.hasta) : new Date(); hace.setDate(hace.getDate() - 6);
