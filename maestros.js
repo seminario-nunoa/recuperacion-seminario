@@ -411,9 +411,22 @@
   const CORTO = { LDM: "L. de Mormón", DYC: "D. y Conv.", AT: "A. Testam.", NT: "N. Testam." };
 
   /* ---------- Un joven, por libro ---------- */
+  // "Ver ficha" del Google Sheets llega con #ficha- y una huella del joven: así el enlace no lleva su nombre
+  async function huella(j) {
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(llano(`${j.barrio}|${j.nombre}`).trim()));
+    return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 12);
+  }
+  async function abrirEnlace(h) {
+    history.replaceState(null, "", location.pathname + location.search);
+    lista();
+    const hs = await Promise.all(datos.jovenes.map(huella)), j = datos.jovenes[hs.indexOf(h)];
+    if (j) ladoFicha(j); else alLado({ titulo: "No se encontró esa ficha", cuerpo: `<p>Con tu clave no puedes ver a este joven. Si es de otro barrio, entra con la clave de ese barrio o la de la estaca.</p>` });
+  }
   function mostrar() {
     if (!datos) return;
     pedido++;
+    const f = location.hash.match(/^#ficha-([0-9a-f]{12})$/);
+    if (f) return abrirEnlace(f[1]);
     const m = location.hash.match(/^#joven-(\d+)$/), j = m && datos.jovenes[+m[1]];
     if (!j) return lista();
     actual = j;
@@ -747,6 +760,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261227t"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261227u"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();
