@@ -275,3 +275,4 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 .pm-pasos li { counter-increment: paso; position: relative; padding: 13px 0 13px 40px; border-bottom: 1px solid #e3e7e8; line-height: 1.5; }
 .pm-pasos li::before { content: counter(paso) "."; position: absolute; left: 4px; top: 10px; font: 700 20px/1.5 "Roboto Slab", serif; color: var(--pfj-azul); }
 .pm-lado .pm-pasos__nota { margin: 18px 0 0; color: #4c5558; line-height: 1.5; }
+.pm-deLibro { display: block; min-height: 40px; padding: 8px 0; }

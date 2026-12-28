@@ -242,6 +242,7 @@
     $$("[data-ir]").forEach((b) => b.addEventListener("click", () => { irA("jovenes"); barrio = b.dataset.ir; lista(); }));
     $("[data-revisar]")?.addEventListener("click", () => irA("jovenes", { revisar: true }));
     $$(".pm-porver [data-joven]").forEach((b) => b.addEventListener("click", () => { abre = b.dataset.abre || ""; aTareas = "proyectos" in b.dataset ? "proyectos" : true; location.hash = "joven-" + b.dataset.joven; }));
+    $("[data-anotar]")?.addEventListener("click", () => ladoProyectos(suyos));
     if (vista === "elegir") escucharElegir();
     $$("[data-grupo]").forEach((b) => b.addEventListener("click", () => ladoJovenes(b.dataset.grupo, barrios.length === 1 ? barrios[0] : "")));
     if (vista === "jovenes" && suyos.length) escucharJovenes(suyos, barrios);
@@ -284,10 +285,18 @@
       <li><button class="pm-link" data-vista="elegir">Elegir jóvenes para trabajar</button></li>
       <li><button class="pm-link" data-vista="jovenes">Seguimiento de mis jóvenes</button></li></ul></section>`;
     const conProy = js.flatMap((j) => codigos(j).map((c) => [j, c, porAnotar(j.libros[c])])).filter((x) => x[2].length).sort((a, b) => porNombre(a[0], b[0]));
-    const proyectos = conProy.length ? `<h2>Proyectos por anotar (${conProy.reduce((n, x) => n + x[2].length, 0)})${ayuda("proyectos")}</h2><p class="pm-suave">Ya revisaste sus tareas de esa semana. Cuando te muestre su proyecto, anota qué hizo.</p><ul class="pm-porver">${conProy.map(([j, c, ns]) => `<li><span><b>${esc(alDerecho(j.nombre))}</b><small>${LIBROS[c]}: ${ns.length === 1 ? "Semana" : "Semanas"} ${ns.join(", ").replace(/, (\d)$/, " y $1")}</small></span><button class="boton-borde" data-joven="${datos.jovenes.indexOf(j)}" data-abre="${c}" data-proyectos aria-label="Anotar el proyecto de ${esc(alDerecho(j.nombre))}">Anotar proyecto</button></li>`).join("")}</ul>` : "";
-    const tareas = `<section class="pm-tarjeta"><h2>Tareas pendientes de revisar${porVer ? ` (${porVer})` : ""}${ayuda("tareas")}</h2>${conTareas.length ? `<ul class="pm-porver">${conTareas.map((j) => `<li><span><b>${esc(alDerecho(j.nombre))}</b><small>${codigos(j).filter((c) => j.libros[c].pendientes).map((c) => `${LIBROS[c]}: ${cuantos(j.libros[c].pendientes, "tarea", "tareas")}${evsPorVer(j.libros[c]).map((n) => ` · Evaluación ${n}`).join("")}`).join("<br>")}</small></span><button class="boton-rojo" data-joven="${datos.jovenes.indexOf(j)}" aria-label="Revisar las tareas de ${esc(alDerecho(j.nombre))}">Revisar</button></li>`).join("")}</ul>` : `<p>No hay tareas por revisar. Cuando un joven responda algo, aparecerá aquí.</p>`}${proyectos}</section>`;
+    // Siempre a la vista, aunque no haya ninguno esperando (Agu, 27 dic)
+    const proyectos = `<section class="pm-tarjeta"><h2>Proyectos por anotar${conProy.length ? ` (${conProy.reduce((n, x) => n + x[2].length, 0)})` : ""}${ayuda("proyectos")}</h2>${conProy.length ? `<p class="pm-suave">Ya revisaste sus tareas de esa semana. Cuando te muestre su proyecto, anota qué hizo.</p><ul class="pm-porver">${conProy.map(([j, c, ns]) => `<li><span><b>${esc(alDerecho(j.nombre))}</b><small>${LIBROS[c]}: ${ns.length === 1 ? "Semana" : "Semanas"} ${ns.join(", ").replace(/, (\d)$/, " y $1")}</small></span><button class="boton-borde" data-joven="${datos.jovenes.indexOf(j)}" data-abre="${c}" data-proyectos aria-label="Anotar el proyecto de ${esc(alDerecho(j.nombre))}">Anotar proyecto</button></li>`).join("")}</ul>` : `<p>No hay proyectos por anotar. Cuando termines de revisar las tareas de una semana, aparecerá aquí.</p>`}<p><button class="pm-link" data-anotar>¿Un joven ya te mostró su proyecto? Anótalo aquí</button></p></section>`;
+    const tareas = `<section class="pm-tarjeta"><h2>Tareas pendientes de revisar${porVer ? ` (${porVer})` : ""}${ayuda("tareas")}</h2>${conTareas.length ? `<ul class="pm-porver">${conTareas.map((j) => `<li><span><b>${esc(alDerecho(j.nombre))}</b><small>${codigos(j).filter((c) => j.libros[c].pendientes).map((c) => `${LIBROS[c]}: ${cuantos(j.libros[c].pendientes, "tarea", "tareas")}${evsPorVer(j.libros[c]).map((n) => ` · Evaluación ${n}`).join("")}`).join("<br>")}</small></span><button class="boton-rojo" data-joven="${datos.jovenes.indexOf(j)}" aria-label="Revisar las tareas de ${esc(alDerecho(j.nombre))}">Revisar</button></li>`).join("")}</ul>` : `<p>No hay tareas por revisar. Cuando un joven responda algo, aparecerá aquí.</p>`}</section>`;
     return `${quien(`Barrio ${esc(barrios[0] || "")}`)}
-      ${js.length ? `<div class="pm-dos">${accesos}${tareas}</div>` : vacio}`;
+      ${js.length ? `<div class="pm-dos">${accesos}<div>${tareas}${proyectos}</div></div>` : vacio}`;
+  }
+
+  // Elegir de quién es el proyecto, sin salir del inicio
+  function ladoProyectos(js) {
+    const con = [...js].sort(porNombre).flatMap((j) => codigos(j).filter((c) => debe(j, c)).map((c) => [j, c]));
+    const caja = alLado({ titulo: "Anotar un proyecto", dice: "¿De quién es, y de qué libro?", cuerpo: con.length ? `<ul class="pm-porver">${[...new Set(con.map(([j]) => j))].map((j) => `<li><span><b>${esc(alDerecho(j.nombre))}</b>${con.filter(([x]) => x === j).map(([, c]) => `<button class="pm-link pm-deLibro" data-joven="${datos.jovenes.indexOf(j)}" data-abre="${c}">${LIBROS[c]}</button>`).join("")}</span></li>`).join("")}</ul>` : `<p>Ninguno de tus jóvenes debe tareas.</p>` });
+    $$("[data-joven]", caja).forEach((b) => b.addEventListener("click", () => { abre = b.dataset.abre; aTareas = "proyectos"; location.hash = "joven-" + b.dataset.joven; }));
   }
 
   /* ---------- Líderes de estaca: estadísticas, quién cumple y ficha de cada joven, como en el Excel S4 2027 (Agu, 27 dic) ---------- */
@@ -877,6 +886,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228l"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228m"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();
