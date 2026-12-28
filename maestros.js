@@ -62,7 +62,7 @@
   const AYUDA = {
     panel: ["Qué tienes que hacer", ["<b>Elige a tus jóvenes.</b> Entra a “Elegir jóvenes para trabajar”, márcalos y guarda. Recién ahí se les abren las tareas.", "<b>Pídeles que entren a la página</b> de recuperación y hagan sus tareas.", "<b>Revisa lo que respondan.</b> Te aparece aquí, en “Tareas pendientes de revisar”.", "<b>Anota su proyecto</b> cuando terminen una semana y te lo muestren."], "En cada parte hay un signo <b>?</b> que te dice qué hacer ahí.",
       "Es el resumen de toda la estaca: cuántos jóvenes están en edad de graduación, cuántos ya cumplen, con cuántos se está trabajando y cuántos no tienen maestro asignado. Aprieta cualquier número para ver quiénes son y cómo van."],
-    supervisor: ["Panel de supervisores", ["Elige un barrio para entrar.", "Verás lo mismo que sus maestros: a quiénes eligieron, qué tareas hay por revisar y cómo va cada joven.", "Para ver otro barrio, aprieta su nombre arriba. Con <b>Todos</b> vuelves a esta lista."], "Lo que elijas o quites le cambia también a los maestros de ese barrio. Lo que revises queda con tu nombre."],
+    supervisor: ["Panel de supervisores", ["Mira el resumen de todos los barrios. Aprieta un número para ver quiénes son.", "Entra a un barrio para ver lo mismo que sus maestros: a quiénes eligieron, qué tareas hay por revisar y cómo va cada joven.", "Para ver otro barrio, aprieta su nombre arriba. Este resumen sale cada vez que entras con tu clave.", "En <b>Estaca Ñuñoa</b> ves lo mismo que los líderes de estaca."], "Lo que elijas o quites le cambia también a los maestros de ese barrio. Lo que revises queda con tu nombre."],
     tareas: ["Tareas pendientes de revisar", ["Aprieta <b>Revisar</b> al lado del joven.", "Lee sus respuestas. Si subió una foto o un audio, ábrelo ahí mismo.", "Si está bien, aprieta <b>Marcar como revisado</b>.", "Si le falta algo, aprieta <b>Le falta completar</b> y avísale tú qué le falta."], "Cuando ya revisaste todo lo de un joven, desaparece de esta lista."],
     proyectos: ["Proyectos", ["Pídele al joven que te muestre el proyecto de la semana. Él no lo sube a la página.", "Busca esa semana y escribe en <b>¿Qué proyecto hizo?</b> lo que te mostró.", "Aprieta <b>Marcar proyecto como revisado</b>."], "Puede ser el que propone la página u otro parecido. Lo que escribas lo ve también la estaca.",
       "Cada semana de tareas termina con un proyecto, por ejemplo dar una noche de hogar. El joven se lo muestra a su maestro y el maestro anota aquí qué hizo. “Todavía no” quiere decir que su maestro no ha anotado ninguno."],
@@ -127,7 +127,7 @@
       if (version) { sessionStorage.setItem(KSES + "-version", version); return location.reload(); }
       if (!r.ok) { if (r.error === "sesion") return cerrar(MENSAJES.sesion); throw new Error(r.error); }
       enBarrios = !!r.supervisor && !verBarrio && !location.hash;
-      if (r.supervisor && !enBarrios) guardaBarrio(r.supervisor.barrio);
+      if (r.supervisor && !enBarrios) guardaBarrio(r.supervisor.barrio || "estaca");
       datos = r; datos.hora = new Date().toLocaleString("es-CL", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", ""); mostrar(); avisarPrimero();
     } catch (e) { reintentar(cargar); }
   }
@@ -367,17 +367,28 @@
      y "Jóvenes" con filtro, conteos, buscador y una sola tabla que se ordena por columna. El diseño es el de esta página. ---------- */
   // Los maestros hacen el seguimiento; los líderes de estaca ven estadísticas, quién cumple y las fichas (Agu, 27 dic)
   const hoja = () => datos.elige ? "Seguimiento" : "Jóvenes y requisitos";
+  // Inicio de los supervisores: el resumen de todos, y desde ahí se entra a cada barrio o a la vista de estaca (Agu, 28 dic)
   function todosLosBarrios() {
-    const s = datos.supervisor;
-    pintar(`${menu("")}<section class="pm-tarjeta pm-todos"><h1>¿Qué barrio quieres ver?${ayuda("supervisor")}</h1><p><b>${esc(s.nombre)}</b></p><p class="pm-suave">Este panel es de los ${s.barrios.length} barrios de la estaca. Entra a uno y verás lo mismo que ven sus maestros. Después puedes pasar a otro con los nombres de arriba.</p>
-      <ul>${s.barrios.map((b) => `<li><button data-ver="${esc(b)}"><b>Barrio ${esc(b)}</b><span>Entrar</span></button></li>`).join("")}</ul></section>`);
+    const s = datos.supervisor, js = datos.jovenes.filter((j) => !j.otro), de = (g, xs) => xs.filter(GRUPOS[g][2]).length;
+    const fila = (b) => {
+      const suyos = js.filter((j) => j.barrio === b), porVer = revisar(datos.jovenes.filter((j) => j.barrio === b));
+      return `<li><button data-ver="${esc(b)}"><span class="pm-todos__dice"><b>Barrio ${esc(b)}</b><small>${suyos.length} en edad de graduación: ${cuantos(de("cumple", suyos), "ya cumple", "ya cumplen")}, ${de("recupera", suyos)} en recuperación y ${de("sin", suyos)} sin asignar</small><small>${porVer ? `<strong>${cuantos(porVer, "tarea", "tareas")} por revisar</strong>` : "Sin tareas por revisar"}</small></span><i>Entrar</i></button></li>`;
+    };
+    pintar(`${menu("")}<section class="pm-tarjeta pm-quien"><div><h1>Hola, ${esc(s.nombre.split(" ")[0])}. ¿Qué barrio quieres ver?${ayuda("supervisor")}</h1><p>Entra a uno más abajo. Después cambias a otro con los nombres de arriba.</p></div>
+      <p class="pm-suave">Última actualización: ${datos.hora}<br><button class="pm-link" data-actualizar>Actualizar</button></p></section>
+      <h2>Resumen de los ${s.barrios.length} barrios</h2><ul class="pm-cifras">${["todos", "cumple", "recupera", "sin"].map((g) => `<li><button data-grupo="${g}"><b>${de(g, js)}</b><span>${GRUPOS[g][0]}</span><small>${g === "todos" ? "Es el total de los 5 barrios.".replace("5", s.barrios.length) : GRUPOS[g][1]}</small></button></li>`).join("")}</ul>
+      <p class="pm-suave">Aprieta un número para ver quiénes son y cómo van.</p>
+      <section class="pm-tarjeta pm-todos"><h2>Barrio por barrio</h2><p class="pm-suave">Entra a un barrio y verás lo mismo que ven sus maestros.</p><ul>${s.barrios.map(fila).join("")}</ul></section>
+      <section class="pm-tarjeta pm-todos"><h2>Como líder de estaca</h2><ul><li><button data-ver="estaca"><span class="pm-todos__dice"><b>Estaca Ñuñoa</b><small>Lo mismo que ven los líderes de estaca: créditos, libros que faltan y la ficha de cada joven</small></span><i>Entrar</i></button></li></ul></section>`);
     escucharMenu();
+    $("[data-actualizar]").addEventListener("click", cargar);
+    $$("[data-grupo]").forEach((b) => b.addEventListener("click", () => ladoJovenes(b.dataset.grupo, "")));
   }
   function menu(activa) {
     const tabs = enBarrios ? [] : [["resumen", datos.elige ? "Mi panel" : "Resumen"], ...(datos.elige ? [["elegir", `1. Elegir jóvenes<span class="pm-largo"> para trabajar</span>`]] : []), ["jovenes", (datos.elige ? "2. " : "") + hoja()]];
     // El barrio va siempre junto al título, para no perderse al moverse por el panel (Agu, 28 dic)
     const s = datos.supervisor, suBarrio = s && !enBarrios ? s.barrio : s ? "" : datos.elige ? [...new Set(datos.jovenes.map((j) => j.barrio))].join(", ") : "";
-    return `${s && !enBarrios ? `<nav class="pm-super" aria-label="Cambiar de barrio"><b>Cambiar de barrio</b><button data-ver="">Todos</button>${s.barrios.map((b) => `<button data-ver="${esc(b)}"${b === s.barrio ? ` aria-current="true"` : ""}>${esc(b)}</button>`).join("")}</nav>` : ""}<nav class="pm-menu" aria-label="Panel de graduación"><b>${s ? "Panel de supervisores de Seminario" : datos.elige ? "Panel de graduación para maestros" : "Panel de graduación · Estaca Ñuñoa"}${enBarrios ? `<span>Estaca Ñuñoa · ${s.barrios.length} barrios</span>` : suBarrio ? `<span>Barrio ${esc(suBarrio)}</span>` : ""}</b><div>${tabs.map(([v, t]) => `<button data-vista="${v}"${v === activa ? ` aria-current="page"` : ""}>${t}</button>`).join("")}<button data-salir>Salir</button></div></nav>`;
+    return `${s && !enBarrios ? `<nav class="pm-super" aria-label="Cambiar de barrio"><b>Cambiar de barrio</b>${s.barrios.map((b) => `<button data-ver="${esc(b)}"${b === s.barrio ? ` aria-current="true"` : ""}>${esc(b)}</button>`).join("")}<button data-ver="estaca"${s.barrio ? "" : ` aria-current="true"`}>Estaca Ñuñoa</button></nav>` : ""}<nav class="pm-menu" aria-label="Panel de graduación"><b>${s ? "Panel de supervisores de Seminario" : datos.elige ? "Panel de graduación para maestros" : "Panel de graduación · Estaca Ñuñoa"}${enBarrios ? `<span>Estaca Ñuñoa · ${s.barrios.length} barrios</span>` : suBarrio ? `<span>Barrio ${esc(suBarrio)}</span>` : s ? `<span>Estaca Ñuñoa, como líder de estaca</span>` : ""}</b><div>${tabs.map(([v, t]) => `<button data-vista="${v}"${v === activa ? ` aria-current="page"` : ""}>${t}</button>`).join("")}<button data-salir>Salir</button></div></nav>`;
   }
   function irA(v, cambios = {}) {
     regreso = null; vista = v; barrio = ""; filtro = { ...SIN_FILTRO, ...cambios };
@@ -389,9 +400,10 @@
     // Queda en la misma parte (inicio, elegir o seguimiento), pero del otro barrio
     $$("[data-ver]").forEach((b) => b.addEventListener("click", async () => {
       if (b.dataset.ver === verBarrio && !enBarrios) return;
+      if (enBarrios || b.dataset.ver === "estaca" || verBarrio === "estaca") vista = "";
       guardaBarrio(b.dataset.ver); regreso = null; barrio = ""; filtro = { ...SIN_FILTRO };
       history.replaceState(null, "", location.pathname + location.search);
-      if (verBarrio) await cargar(); else { enBarrios = true; mostrar(); }
+      await cargar();
       window.scrollTo({ top: 0, behavior: "instant" });
     }));
     $("[data-salir]").addEventListener("click", () => {
@@ -401,6 +413,7 @@
   }
   function lista() {
     actual = null;
+    if (enBarrios) return todosLosBarrios();
     const barrios = [...new Set([...datos.jovenes, ...(datos.quitados || [])].map((j) => j.barrio))];
     if (!barrios.includes(barrio)) barrio = "";
     if (!vista) vista = "resumen";
@@ -558,7 +571,7 @@
     if (foco) { const x = $(`[data-avance="${foco}"]`, caja); x.closest("li").scrollIntoView({ block: "start", behavior: "instant" }); x.focus({ preventScroll: true }); }
   }
   function conFicha() {
-    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zc"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
+    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zd"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
   }
   async function ladoFicha(j, volver = null) {
     const nombre = alDerecho(j.nombre), aqui = location.hash === `#joven-${datos.jovenes.indexOf(j)}`;
@@ -671,7 +684,6 @@
     pedido++;
     const f = location.hash.match(/^#ficha-([0-9a-f]{12})$/);
     if (f) return abrirEnlace(f[1]);
-    if (enBarrios) return todosLosBarrios();
     const m = location.hash.match(/^#joven-(\d+)$/), j = m && datos.jovenes[+m[1]];
     if (!j) return lista();
     actual = j;
@@ -1067,6 +1079,6 @@
     if (r && datos) ladoJovenes(r.g, r.b, r.foco);
   });
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zc"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zd"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();

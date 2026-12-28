@@ -27,7 +27,7 @@
   });
   let vio = false;
   const NUEVO = new URLSearchParams(location.search).get("ejemplo") === "nuevo"; // ?ejemplo=nuevo: maestras que todavía no eligen a nadie
-  const ESTACA = new URLSearchParams(location.search).get("ejemplo") === "estaca"; // ?ejemplo=estaca: lo que ven los líderes de estaca
+  let ESTACA = new URLSearchParams(location.search).get("ejemplo") === "estaca"; // ?ejemplo=estaca: lo que ven los líderes de estaca
   const OTRAS = { "Ñuñoa 1": "Elena Ejemplo", "Ñuñoa 2": "Marta Ejemplo", "Macul 2": "Pedro Ejemplo" }; // Los Plátanos todavía no elige
   jovenes.forEach((j, i) => { j.con = i < 3 ? (NUEVO ? [] : [YO]) : OTRAS[j.barrio] && !j.nombre.includes("Mora") ? [OTRAS[j.barrio]] : []; });
   // Alumnos que no están en edad de graduación: se buscan y se agregan. En la demo de estaca ya hay uno agregado
@@ -101,7 +101,7 @@
   const SUPERVISOR = new URLSearchParams(location.search).get("ejemplo") === "supervisor", MAESTROS = { Grecia: YO, "Los Plátanos": "Luis Ejemplo", ...OTRAS };
   let B = "Grecia";
   window.EJEMPLO_MAESTROS = async (accion, d, lecturasDe) => {
-    if (SUPERVISOR) { B = d.verBarrio || "Grecia"; YO = MAESTROS[B]; }
+    if (SUPERVISOR) { ESTACA = !d.verBarrio || d.verBarrio === "estaca"; B = ESTACA ? "" : d.verBarrio; YO = MAESTROS[B]; }
     if (accion === "maestroEntrar") return { ok: true, sesion: "ejemplo" };
     if (accion === "maestroJovenes") { if (!vio) { vio = true; await new Promise((si) => setTimeout(si, 1600)); } contar(); // la primera vez demora un poco, como la de verdad
       await leer(lecturasDe); return { ok: true, nombre: ESTACA ? "Líderes de estaca" : YO, supervisor: SUPERVISOR ? { nombre: "Sara Ejemplo", barrio: B, barrios: Object.keys(MAESTROS).sort((a, b) => a.localeCompare(b, "es")) } : null, elige: !ESTACA, jovenes: jovenes.filter((j) => (ESTACA || j.barrio === B) && (!j.otro || j.s5 || j.con.length) && (ESTACA || !j.quitado)).map((j) => ({ ...j, mio: j.con.includes(YO) })), quitados: ESTACA ? [] : jovenes.filter((j) => j.quitado && j.barrio === B).map((j) => ({ nombre: j.nombre, barrio: j.barrio, motivo: j.quitado.motivo })) }; }
