@@ -294,7 +294,7 @@
       document.body.insertAdjacentHTML("beforeend", `<dialog class="pm-lado" aria-labelledby="pm-lado-t"></dialog>`);
       d = document.querySelector(".pm-lado");
       d.addEventListener("click", (ev) => { if (ev.target === d) d.close(); }); // apretar afuera la cierra
-      d.addEventListener("close", () => { d.innerHTML = ""; });
+      d.addEventListener("close", () => { if (!d.open) d.innerHTML = ""; }); // el aviso llega tarde: puede haberse vuelto a abrir
     }
     d.classList.toggle("pm-lado--ancha", ancha);
     d.innerHTML = `<div class="pm-lado__caja"><header>${volver ? `<button class="pm-link" data-atras>‹ Volver a la lista</button>` : ""}<button class="pm-lado__x" data-cerrar aria-label="Cerrar">×</button><h2 id="pm-lado-t" tabindex="-1">${titulo}</h2>${dice ? `<p class="pm-suave">${dice}</p>` : ""}</header><div class="pm-lado__cuerpo">${cuerpo}</div></div>`;
