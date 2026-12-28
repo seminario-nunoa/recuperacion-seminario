@@ -33,7 +33,7 @@
     sesion: "Pasó mucho rato y se cerró tu entrada. Vuelve a escribir tu clave."
   };
   const SIN_RED = "No se pudo conectar. Revisa tu internet e inténtalo de nuevo.";
-  const aviso = EJEMPLO ? `<p class="pm-ejemplo"><b>Demo.</b> Los jóvenes, los maestros y las respuestas son inventados. Lo que marques aquí no se guarda. Ver como: <a href="?ejemplo">maestros de Grecia</a> · <a href="?ejemplo=estaca">líderes de estaca</a></p>` : "";
+  const aviso = EJEMPLO ? `<p class="pm-ejemplo"><b>Demo.</b> Los jóvenes, los maestros y las respuestas son inventados. Lo que marques aquí no se guarda. Ver como: <a href="?ejemplo">maestros de Grecia</a> · <a href="?ejemplo=nuevo">maestros que recién entran</a> · <a href="?ejemplo=estaca">líderes de estaca</a></p>` : "";
   function pintar(html) {
     urls.forEach((u) => URL.revokeObjectURL(u)); urls = [];
     document.querySelector(".pm-lado")?.close();
@@ -115,7 +115,7 @@
   function avisarPrimero() {
     if (!datos.elige || location.hash || datos.jovenes.some((j) => j.mio)) return;
     const [, pasos] = AYUDA.panel;
-    const caja = alLado({ titulo: "Qué tienes que hacer", dice: "Todavía no has elegido jóvenes para trabajar.", cuerpo: `<ol class="pm-pasos">${pasos.map((x) => `<li>${x}</li>`).join("")}</ol><p class="pm-entiendo"><button class="boton-rojo">Entiendo, elegir jóvenes</button></p>` });
+    const caja = alLado({ titulo: "Qué tienes que hacer", dice: "Todavía no has elegido jóvenes para trabajar.", centro: true, cuerpo: `<ol class="pm-pasos">${pasos.map((x) => `<li>${x}</li>`).join("")}</ol><p class="pm-entiendo"><button class="boton-rojo">Entiendo, elegir jóvenes</button></p>` });
     $(".boton-rojo", caja).addEventListener("click", () => { document.querySelector(".pm-lado").close(); irA("elegir"); });
   }
   function reintentar(fn) {
@@ -224,7 +224,7 @@
   }
   function irA(v, cambios = {}) {
     vista = v; barrio = ""; filtro = { ...SIN_FILTRO, ...cambios };
-    if (location.hash) location.hash = ""; else lista(); // al borrar el # se vuelve a dibujar la lista
+    if (location.hash) location.hash = ""; else lista(); if (v === "jovenes") avisarPrimero(); // al borrar el # se vuelve a dibujar la lista
     window.scrollTo({ top: 0, behavior: "instant" });
   }
   function escucharMenu() {
@@ -349,7 +349,7 @@
   }
 
   /* ---------- Ventanita al lado: se abre sobre la página y se cierra sin salir de ella (Agu, 27 dic) ---------- */
-  function alLado({ titulo, dice = "", cuerpo, ancha = false, medio = false, volver = null }) {
+  function alLado({ titulo, dice = "", cuerpo, ancha = false, medio = false, centro = false, volver = null }) {
     let d = document.querySelector(".pm-lado");
     if (!d) {
       document.body.insertAdjacentHTML("beforeend", `<dialog class="pm-lado" aria-labelledby="pm-lado-t"></dialog>`);
@@ -359,6 +359,7 @@
     }
     d.classList.toggle("pm-lado--ancha", ancha);
     d.classList.toggle("pm-lado--medio", medio);
+    d.classList.toggle("pm-lado--centro", centro);
     d.innerHTML = `<div class="pm-lado__caja"><header>${volver ? `<button class="pm-link" data-atras>‹ Volver</button>` : ""}<button class="pm-lado__x" data-cerrar aria-label="Cerrar">×</button><h2 id="pm-lado-t" tabindex="-1">${titulo}</h2>${dice ? `<p class="pm-suave">${dice}</p>` : ""}</header><div class="pm-lado__cuerpo">${cuerpo}</div></div>`;
     $("[data-cerrar]", d).addEventListener("click", () => d.close());
     $("[data-atras]", d)?.addEventListener("click", volver);
@@ -897,6 +898,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228q"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228r"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();

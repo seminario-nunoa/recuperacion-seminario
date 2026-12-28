@@ -25,9 +25,10 @@
     const t = (n) => n.toFixed(1).replace(".", ",");
     j.s4 = { miembro: "Sí", anios: "2024, 2025, 2026", por, tiene: t(3 - debe.length / 2), recuperar: t(debe.length / 2) };
   });
+  const NUEVO = new URLSearchParams(location.search).get("ejemplo") === "nuevo"; // ?ejemplo=nuevo: maestras que todavía no eligen a nadie
   const ESTACA = new URLSearchParams(location.search).get("ejemplo") === "estaca"; // ?ejemplo=estaca: lo que ven los líderes de estaca
   const OTRAS = { "Ñuñoa 1": "Elena Ejemplo", "Ñuñoa 2": "Marta Ejemplo", "Macul 2": "Pedro Ejemplo" }; // Los Plátanos todavía no elige
-  jovenes.forEach((j, i) => { j.con = i < 3 ? [YO] : OTRAS[j.barrio] && !j.nombre.includes("Mora") ? [OTRAS[j.barrio]] : []; });
+  jovenes.forEach((j, i) => { j.con = i < 3 ? (NUEVO ? [] : [YO]) : OTRAS[j.barrio] && !j.nombre.includes("Mora") ? [OTRAS[j.barrio]] : []; });
   const filas = {};
   let n = 0;
   const poner = (j, c, semana, d, pasaje, pregunta, respuesta, extra = {}) => (filas[j + c] ||= []).push({ id: "ej|" + (extra.ev ? `eval${extra.ev}-` : "") + (++n) + (extra.diario ? "-diario" : ""), semana, dia: d, pasaje, pregunta, respuesta, archivo: "", fecha: hoy - dia, nota: "", comentario: "", pendiente: true, revisada: 0, reviso: "", ...extra });

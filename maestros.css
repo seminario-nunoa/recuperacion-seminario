@@ -282,3 +282,8 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 .pm-cifras b i { font: 400 15px "Open Sans", sans-serif; color: #5a6366; }
 .pm-hoja td .pm-suave { margin: 0; font-size: 13px; } @media (max-width: 480px) { .pm-hoja td .pm-suave { font-size: 11px; } }
 .pm-lado .pm-entiendo { margin: 22px 0 0; }
+/* Aviso con los pasos: una ventana al centro, sobre la página */
+.pm-lado--centro { inset: 0; margin: auto; width: min(520px, calc(100% - 28px)); height: fit-content; max-height: calc(100% - 28px); border-radius: 8px; box-shadow: 0 12px 40px rgba(0, 0, 0, .3); }
+.pm-lado--centro .pm-lado__caja { height: auto; max-height: calc(100dvh - 28px); }
+.pm-lado--centro .pm-entiendo button { width: 100%; }
+.pm-lado header h2:focus-visible { outline: none !important; box-shadow: none; } /* el foco va al título solo para el lector de pantalla */
