@@ -54,6 +54,25 @@ if (!estado.consejero) {
     localStorage.setItem(CLAVE, JSON.stringify(estado));
   }
 }
+// (Agu, 28 dic) Portugués: la planilla dice el idioma del joven (plan.idioma) y la página lo lleva a la versión que le toca.
+// La versión en portugués tiene los mismos ids y manda las respuestas en español; sus textos los pone pt.js.
+const sinTildes = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+const ES_PT = document.body.dataset.idioma === "pt";
+(() => {
+  const pares = { "antiguo-testamento.html": "velho-testamento.html", "doctrina-y-convenios.html": "doutrina-e-convenios.html", "index.html": "index-pt.html" };
+  const idiomaDe = (e) => e && e.plan && typeof e.plan.idioma === "string" ? e.plan.idioma : null;
+  let idioma = document.body.dataset.capacitacion ? idiomaDe(estado) : null;
+  if (idioma === null) for (const b of LIBROS) {
+    try { idioma = idiomaDe(JSON.parse(localStorage.getItem("seminario-rec-" + b) || "{}")); } catch (e) { /* nada */ }
+    if (idioma !== null) break;
+  }
+  if (idioma === null || sinTildes(estado.consejero && estado.consejero.nombre) === "estaca") return;
+  const aqui = location.pathname.split("/").pop() || "index.html";
+  const otra = idioma === "pt" ? pares[aqui] : Object.keys(pares).find((k) => pares[k] === aqui);
+  if (otra) location.replace(otra + location.search + location.hash);
+})();
+// Título en español de una sección o semana (así llega a la planilla y al panel)
+const tituloEs = (h) => (h ? h.dataset.es || h.textContent : "").trim();
 // Las preguntas de cada semana usan "LDM-1", "LDM-2"…
 const etiquetaModulo = (n) => `${CONFIG.CAPACITACION}-${n}`;
 const capDePregunta = (q) => { const m = String(q.modulo).match(/^([A-Z]+)-/); return m ? m[1] : "LDM"; };
@@ -63,13 +82,12 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // (Agu, 20 dic) Modo "Estaca": quien escribe "Estaca" como nombre puede revisar cualquier libro y semana,
 // sin plan personal y sin guardar nada en la planilla.
-const sinTildes = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
 const esEstaca = () => !!(estado.consejero && (estado.consejero.estaca || sinTildes(estado.consejero.nombre) === "estaca"));
 let DATOS = { estacas: {}, videos: [], fotos: [], infoSesiones: [], preguntas: [], modulos: [] };
 
 /* ---------- Contenido ---------- */
 async function cargarDatos() {
-  try { DATOS = { ...DATOS, ...(await fetch("datos.json", { cache: "no-cache" }).then((r) => r.json())) }; } catch (e) { /* sin datos por defecto */ }
+  try { DATOS = { ...DATOS, ...(await fetch(document.body.dataset.datos || "datos.json", { cache: "no-cache" }).then((r) => r.json())) }; } catch (e) { /* sin datos por defecto */ }
   if (!CONFIG.ENDPOINT) return;
   try {
     const r = await fetch(CONFIG.ENDPOINT + "?accion=contenido").then((x) => x.json());
@@ -77,6 +95,7 @@ async function cargarDatos() {
       Object.entries(r.datos).forEach(([k, v]) => {
         const vacio = v == null || (Array.isArray(v) ? !v.length : typeof v === "object" && !Object.keys(v).length);
         if (vacio) return;
+        if (k === "videos" && ES_PT) return; // los del panel están en español
         if (k === "videos") {
           // Lo del panel manda; los videos nuevos que aún no están en el panel se toman de datos.json
           const enPanel = new Set(v.map((x) => x.clave));
@@ -460,7 +479,7 @@ function iniciarDesarrollo() {
 }
 function respuestasDesarrollo() {
   return $$("[data-seccion]").filter((sec) => $("textarea[data-resp]", sec)).map((sec) => ({
-    pasaje: $("h2", sec)?.textContent || sec.id,
+    pasaje: tituloEs($("h2", sec)) || sec.id,
     diario: !!(estado.diario || {})[sec.id],
     respuestas: $$("textarea[data-resp]", sec).map((ta) => ({ pregunta: ta.dataset.pregunta, respuesta: (estado.desarrollo || {})[ta.dataset.resp] || "" })),
   }));
@@ -736,7 +755,7 @@ let _nubeTimer = null;
 function respuestasPlanas() {
   const out = [];
   $$("[data-seccion]").forEach((sec) => {
-    const m = sec.closest(".modulo"), pasaje = ($("h2", sec)?.textContent || sec.id).trim();
+    const m = sec.closest(".modulo"), pasaje = tituloEs($("h2", sec)) || sec.id;
     const diario = !!(estado.diario || {})[sec.id];
     let alguna = false;
     $$("textarea[data-resp]", sec).forEach((ta) => {
@@ -1112,7 +1131,7 @@ async function subirArchivo(caja, blob, nombreArchivo) {
     const r = await llamarNube({
       accion: "archivo", libro: CONFIG.CAPACITACION, nombre: c.nombre, barrio: c.barrio,
       seccion: caja.dataset.subir, semana: m?.dataset.modulo || "", dia: sec?.dataset.dia || "",
-      pasaje: ($("h2", sec)?.textContent || "").trim(), tipo, nombreArchivo, datos: await aBase64(blob)
+      pasaje: tituloEs($("h2", sec)), tipo, nombreArchivo, datos: await aBase64(blob)
     });
     if (!r || !r.ok) throw new Error((r && r.error) || "error");
     estado.archivos = estado.archivos || {};
@@ -1171,7 +1190,7 @@ function lecturaItems() {
     let pend = s.caps.length;
     if (lp) { const e = lp.find((x) => String(x.sem).replace(/[–—]/g, "-") === s.sem); pend = e ? Math.max(0, Math.min(s.caps.length, Number(e.pendientes) || 0)) : 0; }
     const leidos = s.caps.length - pend;
-    s.caps.forEach((c, i) => items.push({ k: s.sem + "|" + i, t: c.t, u: c.u, ev: c.ev || s.ev || "", ya: i < leidos }));
+    s.caps.forEach((c, i) => items.push({ k: s.sem + "|" + i, t: c.t, es: c.es || c.t, u: c.u, ev: c.ev || s.ev || "", ya: i < leidos }));
   });
   return items;
 }
@@ -1207,7 +1226,7 @@ function lecturaResumen() {
   const items = lecturaItems(); if (!items) return null;
   const pend = items.filter((x) => !x.ya), hechos = pend.filter((x) => (estado.lectura || {})[x.k]);
   if (!pend.length) return null;
-  return `Leyó ${hechos.length} de ${pend.length}` + (hechos.length ? ": " + hechos.map((x) => x.t).join(", ") : "");
+  return `Leyó ${hechos.length} de ${pend.length}` + (hechos.length ? ": " + hechos.map((x) => x.es).join(", ") : "");
 }
 function iniciarLectura() {
   pintarLectura();
@@ -1363,7 +1382,7 @@ function resumenAvance() {
     const hechas = ss.filter((s) => estado.secciones[s.id]).length;
     const tienePreguntas = DATOS.preguntas.some((q) => String(q.modulo) === etiquetaModulo(n));
     const rep = estado.repasos[n];
-    return { n, titulo: $(".modulo__cabecera h2", m).textContent, hechas, total: ss.length,
+    return { n, titulo: $(".modulo__cabecera h2", m).textContent, tituloEs: tituloEs($(".modulo__cabecera h2", m)), hechas, total: ss.length,
              tienePreguntas, repaso: rep, listo: hechas === ss.length && (!tienePreguntas || !!rep) };
   });
 }
@@ -1398,7 +1417,7 @@ function iniciarFinal() {
     estado.finalizado = new Date().toISOString(); guardar();
     // Recién aquí se envía todo junto: los coordinadores solo reciben capacitaciones terminadas.
     const correctas = r.reduce((a, x) => a + (x.repaso?.puntaje || 0), 0), total = r.reduce((a, x) => a + (x.repaso?.total || 0), 0);
-    const modulosInforme = r.map((x) => ({ n: x.n, titulo: x.titulo, puntaje: x.repaso?.puntaje ?? "", total: x.repaso?.total ?? "" }));
+    const modulosInforme = r.map((x) => ({ n: x.n, titulo: x.tituloEs, puntaje: x.repaso?.puntaje ?? "", total: x.repaso?.total ?? "" }));
     const respuestas = Object.entries(estado.respuestas).flatMap(([m, lista]) => (lista || []).filter(Boolean).map((q) => ({ modulo: m, ...q })));
     enviar("final", { desarrollo: respuestasDesarrollo(), correctas, totalPreguntas: total, bailes: estado.bailes.join(", "), modulos: modulosInforme, respuestas });
     pintarFinal();

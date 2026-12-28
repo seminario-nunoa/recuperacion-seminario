@@ -1,0 +1,340 @@
+{
+ "videos": [
+  {
+   "clave": "semana-3",
+   "titulo": "O poder do ímpeto espiritual",
+   "enlace": "https://www.churchofjesuschrist.org/study/general-conference/2022/04/47nelson?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/7eec2812b38911ecab72eeeeac1efc131399f64d/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/6bc75e737a8a4c11af4a3c870281aff5/full/!1280,/0/default",
+   "calidad": "720p",
+   "ini": 388.2,
+   "fin": 456.3
+  },
+  {
+   "clave": "semana-4",
+   "titulo": "Receber Orientação Espiritual",
+   "enlace": "https://www.churchofjesuschrist.org/study/general-conference/2009/10/to-acquire-spiritual-guidance?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/dfa515492a453480c5094276a791e22ce2d3da65/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/c9edf77bd027885ef632306a341029f77f7fa216/full/!1280,/0/default",
+   "calidad": "720p",
+   "ini": 526.3,
+   "fin": 592.6
+  },
+  {
+   "clave": "semana-1",
+   "titulo": "Não Havia Ninguém com Ele",
+   "enlace": "https://www.churchofjesuschrist.org/study/general-conference/2009/04/none-were-with-him?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/4a7207abc70538abd7839a5d8ec79f1008c398e2/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/263493d65575d52cf58b2d87a48ef35568582a8b/full/!1280,/0/default",
+   "calidad": "720p",
+   "ini": 866.2,
+   "fin": 957.6
+  },
+  {
+   "clave": "semana-2",
+   "titulo": "O grande plano",
+   "enlace": "https://www.churchofjesuschrist.org/study/general-conference/2020/04/51oaks?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/0e8d1b127ee0f5fd6bd5f1e0fc2b7177d1d40495/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/29e6bb3e495e4314918a89bab30c3dda/full/!1280,/0/default",
+   "calidad": "720p",
+   "ini": 138.5,
+   "fin": 233.2
+  },
+  {
+   "clave": "dd-doctrina-y-convenios-1-30",
+   "titulo": "A Igreja Verdadeira e Viva",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/doctrine-and-covenants-visual-resources/2010-07-009-the-true-and-living-church?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/34798f6d05714d1aaad7c6e98e67e8fe9e6fdee6/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/34798f6d05714d1aaad7c6e98e67e8fe9e6fdee6/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-doctrina-y-convenios-1-37-38",
+   "titulo": "Ouvir os Verdadeiros Profetas",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/doctrine-and-covenants-visual-resources/2010-07-121-listening-to-true-prophets?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/f32a3fe30e4ffa1e41d402d23f06a424c892a78f/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/f32a3fe30e4ffa1e41d402d23f06a424c892a78f/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-jose-smith-historia-1-15-20",
+   "titulo": "Joseph Smith - O Profeta da Restauração",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/doctrine-and-covenants-visual-resources/2010-07-117-joseph-smith-prophet-of-the-restoration?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/85839a701308715e7a90d7e6cab768bc4848773f/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/85839a701308715e7a90d7e6cab768bc4848773f/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-doctrina-y-convenios-8-2-3",
+   "titulo": "“Este É o Espírito de Revelação”",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/doctrine-and-covenants-visual-resources/2010-07-012-this-is-the-spirit-of-revelation?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/180aa45f5d5b6aebf538234177cfe13123179c9c/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/180aa45f5d5b6aebf538234177cfe13123179c9c/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-doctrina-y-convenios-13-1",
+   "titulo": "A Restauração do Sacerdócio Aarônico",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/doctrine-and-covenants-visual-resources/2010-07-018-restoration-of-the-aaronic-priesthood?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/500c8d126541d0bcd6e05aa8ae3769314395cdec/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/500c8d126541d0bcd6e05aa8ae3769314395cdec/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-doctrina-y-convenios-18-10-11",
+   "titulo": "O Valor de uma Alma",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/doctrine-and-covenants-visual-resources/2010-07-020-the-worth-of-souls?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/63f86c6ed0bb5078a437f0769c1e96d66989d2ca/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/63f86c6ed0bb5078a437f0769c1e96d66989d2ca/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-doctrina-y-convenios-19-16-19",
+   "titulo": "Cristo Sofreu por Todos",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/doctrine-and-covenants-visual-resources/2010-07-021-christ-suffered-for-all?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/309aeb367235d5f55f667b8e8f34aaa87bf7992e/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/309aeb367235d5f55f667b8e8f34aaa87bf7992e/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-doctrina-y-convenios-21-4-6",
+   "titulo": "Uma Voz Confiável para Declarar a Palavra de Deus",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/doctrine-and-covenants-visual-resources/2010-07-026-a-trusted-voice-to-declare-gods-word?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/d4075b71298a02ebb65d985cb30559780d5ef979/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/d4075b71298a02ebb65d985cb30559780d5ef979/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-doctrina-y-convenios-49-15-17",
+   "titulo": "“A Família Foi Ordenada por Deus”",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/doctrine-and-covenants-visual-resources/2010-07-135-the-family-is-ordained-of-god?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/87e182722fb194c08bcaaa7b205af47c010b5a0e/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/87e182722fb194c08bcaaa7b205af47c010b5a0e/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-doctrina-y-convenios-64-9-11",
+   "titulo": "“É Exigido que Perdoeis”",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/doctrine-and-covenants-visual-resources/2010-07-056-required-to-forgive?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/93cc134f2994800e692a1f7ac907c4839f3e8d2d/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/93cc134f2994800e692a1f7ac907c4839f3e8d2d/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-doctrina-y-convenios-82-10",
+   "titulo": "O Senhor Está Obrigado",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/doctrine-and-covenants-visual-resources/2010-07-066-the-lord-is-bound?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/c73c519491ac3a69d0667f2f6bbcda20698016cb/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/c73c519491ac3a69d0667f2f6bbcda20698016cb/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-doctrina-y-convenios-84-20-22",
+   "titulo": "Tudo o que o Pai Possui",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/doctrine-and-covenants-visual-resources/2010-07-068-all-that-the-father-has?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/f94ee7807def40a6269b178adfbfdd897ad4d268/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/f94ee7807def40a6269b178adfbfdd897ad4d268/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-doctrina-y-convenios-88-118",
+   "titulo": "Escola dos Profetas",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/doctrine-and-covenants-visual-resources/2010-07-075-school-of-the-prophets?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/61dbbe4796086a1994f072dee3e3c21fff3463e8/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/61dbbe4796086a1994f072dee3e3c21fff3463e8/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-doctrina-y-convenios-89-18-21",
+   "titulo": "Grandes Tesouros de Conhecimento",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/doctrine-and-covenants-visual-resources/2010-07-078-great-treasures-of-knowledge?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/0171afa5adba8872e3cd3b624a35a632b6799963/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/0171afa5adba8872e3cd3b624a35a632b6799963/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-doctrina-y-convenios-121-34-36",
+   "titulo": "“Os Poderes do Céu”",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/doctrine-and-covenants-visual-resources/2010-07-105-the-powers-of-heaven?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/f4e07cefab11eb5accdacbed8b77b2eb047af664/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/f4e07cefab11eb5accdacbed8b77b2eb047af664/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-doctrina-y-convenios-131-1-4",
+   "titulo": "O Casamento Celestial É Essencial para a Exaltação",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/doctrine-and-covenants-visual-resources/2010-07-111-celestial-marriage-is-essential-for-exaltation?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/a20e277a01226857e6ed6529fd7a486476d76324/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/a20e277a01226857e6ed6529fd7a486476d76324/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-doctrina-y-convenios-135-3",
+   "titulo": "Aqueles Que Melhor Conheceram Joseph",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/doctrine-and-covenants-visual-resources/2010-07-118-those-who-knew-joseph-best?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/9612507498e8ac9eaecb13bb5ca04026a415ba0f/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/9612507498e8ac9eaecb13bb5ca04026a415ba0f/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-abraham-3-22-23",
+   "titulo": "Deus Reservou Vocês",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/old-testament-visual-resources/2011-03-005-god-has-held-you-in-reserve?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/32a31f7a523b88b42c30f552fac57fff96bd92b7/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/32a31f7a523b88b42c30f552fac57fff96bd92b7/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-genesis-1-26-27",
+   "titulo": "Filhos de Deus",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/old-testament-visual-resources/2011-03-008-a-child-of-god?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/323c997cb0136038e215d9bb40d7f2f4eb480158/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/323c997cb0136038e215d9bb40d7f2f4eb480158/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-exodo-20-3-17",
+   "titulo": "Não Terás Outros Deuses Diante de Mim",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/old-testament-visual-resources/2011-03-055-no-other-gods-before-me?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/b1a4c6f5ddf20b44a4af41509fcfdfab2fe2a8fa/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/b1a4c6f5ddf20b44a4af41509fcfdfab2fe2a8fa/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-isaias-1-18",
+   "titulo": "A Expiação",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/old-testament-visual-resources/2011-03-015-the-atonement?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/86eb9a64c0031e8be74025684b11761549547626/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/86eb9a64c0031e8be74025684b11761549547626/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-isaias-53-3-5",
+   "titulo": "Isaías Profetizou a Vinda de Cristo",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/old-testament-visual-resources/2011-03-094-isaiah-prophesied-of-christ?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/25a262a5a6d550615e000ecc13fb0d9705bd048e/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/25a262a5a6d550615e000ecc13fb0d9705bd048e/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-isaias-29-13-14",
+   "titulo": "Uma Obra Maravilhosa e um Assombro",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/old-testament-visual-resources/2011-03-093-a-marvelous-work-and-a-wonder?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/b134d8091e70171368eccb63b479f42f976eca71/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/b134d8091e70171368eccb63b479f42f976eca71/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-ezequiel-3-16-17",
+   "titulo": "O Atalaia na Torre",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/old-testament-visual-resources/2011-03-110-watchman-on-the-tower?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/e02e41d7cae5433181e44793dd88c90cc83e7f8d/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/e02e41d7cae5433181e44793dd88c90cc83e7f8d/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-daniel-2-44-45",
+   "titulo": "A Igreja Encherá a Terra",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/doctrine-and-covenants-visual-resources/2010-07-059-the-church-to-fill-the-earth?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/b3de9523a85f7295088d21474b189320cc0a4a6f/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/b3de9523a85f7295088d21474b189320cc0a4a6f/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-amos-3-7",
+   "titulo": "Deus Revela Seus Segredos",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/old-testament-visual-resources/2011-03-119-god-reveals-his-secrets?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/aff824da9de2035f7731b43be1de8aa9ab96ccbb/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/aff824da9de2035f7731b43be1de8aa9ab96ccbb/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-malaquias-3-8-10",
+   "titulo": "As Janelas do Céu Abrem-se para os Obedientes",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/doctrine-and-covenants-visual-resources/2010-07-093-windows-of-heaven-open-to-obedient?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/00b15a809219ac6e2a94c6c37d6558e32538c6f7/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/00b15a809219ac6e2a94c6c37d6558e32538c6f7/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-moises-7-18",
+   "titulo": "Sião: Um Destino e um Processo",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/doctrine-and-covenants-visual-resources/2010-07-042-zion-a-destination-and-a-process?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/4af3acebd78cc54d711ef7a6254918ca13823be0/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/4af3acebd78cc54d711ef7a6254918ca13823be0/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-doctrina-y-convenios-6-36",
+   "titulo": "Não duvideis, não temais",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/insights-from-the-apostles/01-doubt-not-fear-not?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/1e54ffa3c99c48f5b55899008ff36c73/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/1e54ffa3c99c48f5b55899008ff36c73/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-doctrina-y-convenios-29-10-11",
+   "titulo": "A Segunda Vinda — Segmento 1",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/presentations/2012-06-2480-the-second-coming-segment-1?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/fec0ed3eb4d19744f5e71bc25d8d02c93784e605/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/fec0ed3eb4d19744f5e71bc25d8d02c93784e605/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-doctrina-y-convenios-58-42-43",
+   "titulo": "arrependimento",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/acts-of-the-apostles/2016-04-0004-repentance?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/b1a179e4f4926f2b11318c7e2c9323c55b175d17/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/b1a179e4f4926f2b11318c7e2c9323c55b175d17/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-doctrina-y-convenios-76-22-24",
+   "titulo": "Testimony Of Jesus",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/presentations/2012-06-2810-testimony-of-jesus?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/57824ec6ea80c6b5de2cf0f378fbf8f1d235df4c/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/57824ec6ea80c6b5de2cf0f378fbf8f1d235df4c/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-moises-1-39",
+   "titulo": "Esta É Minha Obra e Minha Glória",
+   "enlace": "https://www.churchofjesuschrist.org/media/video/2013-04-1080-this-is-my-work-and-my-glory?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/f70efcb1708d96319861d455a3ccabbdc94e92b1/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/f70efcb1708d96319861d455a3ccabbdc94e92b1/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-salmos-24-3-4",
+   "titulo": "Eu Escolhi Ser Puro",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/mormon-messages-for-youth/2011-07-004-i-choose-to-be-pure?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/e61ab2ecd25ed022103d06d94bd57c6aa834adb9/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/e61ab2ecd25ed022103d06d94bd57c6aa834adb9/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-isaias-58-13-14",
+   "titulo": "O Domingo é um Deleite",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/mormon-messages-for-youth/2015-12-008-the-sabbath-is-a-delight?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/4b0b0627743d991398ae3bcb81f5ec9cb99ba81f/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/4b0b0627743d991398ae3bcb81f5ec9cb99ba81f/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-genesis-2-24",
+   "titulo": "O Casamento e a Família Podem Durar Eternamente",
+   "enlace": "https://www.churchofjesuschrist.org/media/video/2010-07-0112-marriage-and-family-can-endure-forever?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/8ce9f27b4c906d28dacb41bc2cfa0f3153593bbe/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/8ce9f27b4c906d28dacb41bc2cfa0f3153593bbe/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-genesis-39-9",
+   "titulo": "José no Egito",
+   "enlace": "https://www.churchofjesuschrist.org/media/video/2021-11-1140-joseph-in-egypt?lang=por",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/0c365c855e9511ec87bdeeeeac1e647020c5355e/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/0c365c855e9511ec87bdeeeeac1e647020c5355e/full/!1280,/0/default",
+   "calidad": "720p"
+  }
+ ]
+}
