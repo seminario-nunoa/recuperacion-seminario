@@ -38,7 +38,12 @@
     urls.forEach((u) => URL.revokeObjectURL(u)); urls = [];
     document.querySelector(".pm-lado")?.close();
     raiz.innerHTML = aviso + html;
+    // Al pasar a otra pantalla el contenido aparece de a poco; si es la misma, cambia sin efecto (Agu, 27 dic)
+    const p = datos ? vista + location.hash : "entrada";
+    if (p !== pantalla && !matchMedia("(prefers-reduced-motion: reduce)").matches) raiz.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: "ease-out" });
+    pantalla = p;
   }
+  let pantalla = "";
   function cerrar(mensaje) { sesion = vista = barrio = ""; filtro = { ...SIN_FILTRO }; datos = actual = null; sessionStorage.removeItem(KSES); entrada(mensaje); }
 
   /* ---------- Ayuda (?): a los maestros les dice qué hacer, paso a paso; a la estaca, de qué se trata (Agu, 27 dic) ----------
@@ -199,7 +204,7 @@
       try { r = await api("maestroElegir", { jovenes: js.map((j) => ({ nombre: j.nombre, barrio: j.barrio })) }); } catch (e) { r = {}; }
       if (r.error === "sesion") return cerrar(MENSAJES.sesion);
       if (!r.ok) { b.disabled = false; cuenta(); $(".pm-error", f).textContent = "No se guardó. Revisa tu internet e inténtalo de nuevo."; return; }
-      vista = "jovenes"; filtro = { ...SIN_FILTRO }; await cargar(); window.scrollTo(0, 0);
+      vista = "jovenes"; filtro = { ...SIN_FILTRO }; await cargar(); window.scrollTo({ top: 0, behavior: "instant" });
     });
   }
   /* ---------- Orden del panel de administrador de PFJ (Agu, 27 dic): menú arriba, "Mi panel" con accesos y barrios,
@@ -213,7 +218,7 @@
   function irA(v, cambios = {}) {
     vista = v; barrio = ""; filtro = { ...SIN_FILTRO, ...cambios };
     if (location.hash) location.hash = ""; else lista(); // al borrar el # se vuelve a dibujar la lista
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
   function escucharMenu() {
     $$("[data-vista]").forEach((b) => b.addEventListener("click", () => irA(b.dataset.vista)));
@@ -333,14 +338,14 @@
       document.body.insertAdjacentHTML("beforeend", `<dialog class="pm-lado" aria-labelledby="pm-lado-t"></dialog>`);
       d = document.querySelector(".pm-lado");
       d.addEventListener("click", (ev) => { if (ev.target === d) d.close(); }); // apretar afuera la cierra
-      d.addEventListener("close", () => { if (!d.open) d.innerHTML = ""; }); // el aviso llega tarde: puede haberse vuelto a abrir
+      d.addEventListener("close", () => setTimeout(() => { if (!d.open) d.innerHTML = ""; }, 320)); // el aviso llega tarde: puede haberse vuelto a abrir
     }
     d.classList.toggle("pm-lado--ancha", ancha);
     d.classList.toggle("pm-lado--medio", medio);
     d.innerHTML = `<div class="pm-lado__caja"><header>${volver ? `<button class="pm-link" data-atras>‹ Volver</button>` : ""}<button class="pm-lado__x" data-cerrar aria-label="Cerrar">×</button><h2 id="pm-lado-t" tabindex="-1">${titulo}</h2>${dice ? `<p class="pm-suave">${dice}</p>` : ""}</header><div class="pm-lado__cuerpo">${cuerpo}</div></div>`;
     $("[data-cerrar]", d).addEventListener("click", () => d.close());
     $("[data-atras]", d)?.addEventListener("click", volver);
-    if (!d.open) d.showModal();
+    if (!d.open) { document.documentElement.style.setProperty("--barra", innerWidth - document.documentElement.clientWidth + "px"); d.showModal(); } // la página no salta al esconderse la barra
     $("h2", d).focus();
     return $(".pm-lado__cuerpo", d);
   }
@@ -492,7 +497,7 @@
     const cs = codigos(j);
     libro = cs.find((c) => c === abre) || cs.find((c) => j.libros[c].pendientes) || cs.find((c) => j.libros[c].pasajes) || cs[0] || "";
     abre = ""; solo = datos.elige; if (!datos.elige) parte = "respuestas"; if (aTareas) parte = aTareas === "proyectos" ? "proyectos" : j.libros[libro] && j.libros[libro].pendientes === evsPorVer(j.libros[libro]).length ? "evaluaciones" : "respuestas";
-    joven(); window.scrollTo(0, 0);
+    joven(); window.scrollTo({ top: 0, behavior: "instant" });
     if (aTareas) { $("#pm-resp").style.minHeight = "90vh"; $("#pm-libros").scrollIntoView({ behavior: "instant" }); } // el alto deja llegar hasta ahí aunque las respuestas aún estén cargando
     aTareas = false;
   }
@@ -872,6 +877,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228k"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228l"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();

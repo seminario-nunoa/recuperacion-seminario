@@ -595,3 +595,5 @@ p.ev-escr { font-weight: 400 !important; color: #3d4a55; }
 .tareas-cerradas .bienvenida,.tareas-cerradas .meta,.tareas-cerradas .modulo,.tareas-cerradas .indice,.tareas-cerradas #indice-modulos,.tareas-cerradas #ir-plan,.tareas-cerradas #finalizar,.tareas-cerradas #reunion-maestra,.tareas-cerradas .progreso,.tareas-cerradas #avance{display:none!important}
 body.tareas-cerradas #plan-aviso{display:block!important}
 .tareas-cerradas #registro > h2,.tareas-cerradas #registro > p:not(.registro__saludo){display:none!important}
+/* (Agu, 27 dic) Al pasar de una página a otra, la nueva aparece de a poco */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; } }
