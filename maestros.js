@@ -253,7 +253,6 @@
   const librosDe = (js) => Object.keys(LIBROS).filter((c) => js.some((j) => debe(j, c)));
   const empezo = (l) => l.clases > 0 || l.pasajes > 0 || /[1-9]\d* de/.test(l.lectura);
   // Estado de un joven en un libro, o en todos los que debe
-  const ESTADOS = ["Terminó", "En recuperación", "Aún no empieza", "No debe"];
   function estadoJoven(j, c = "") {
     const cs = c ? [c] : codigos(j).filter((x) => debe(j, x));
     if (!cs.some((x) => debe(j, x))) return "No debe";
@@ -432,48 +431,48 @@
   function hojaJovenes(js, barrios) {
     const lib = librosDe(js);
     const sel = (n, t, ops) => `<label>${t}<select name="${n}">${ops.map(([v, x]) => `<option value="${esc(v)}"${v === (n === "barrio" ? barrio : filtro[n]) ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label>`;
-    return `<div class="pm-filtros">${barrios.length > 1 ? sel("barrio", "Barrio", [["", "Todos"], ...barrios.map((b) => [b, b])]) : ""}${sel("libro", datos.elige ? "Libro" : "Les falta", [["", datos.elige ? "Todos" : "Cualquier libro"], ...lib.map((c) => [c, LIBROS[c]])])}${datos.elige ? "" : sel("estado", "Estado", [["", "Todos"], ...EN_ESTACA.map((e) => [e, e])])}${datos.elige ? "" : `<div id="pm-conteo" class="pm-conteo"></div>`}</div>
+    const filtros = `${barrios.length > 1 ? sel("barrio", "Barrio", [["", "Todos"], ...barrios.map((b) => [b, b])]) : ""}${datos.elige ? "" : sel("libro", "Les falta", [["", "Cualquier libro"], ...lib.map((c) => [c, LIBROS[c]])]) + sel("estado", "Estado", [["", "Todos"], ...EN_ESTACA.map((e) => [e, e])])}`;
+    return `${filtros ? `<div class="pm-filtros">${filtros}${datos.elige ? "" : `<div id="pm-conteo" class="pm-conteo"></div>`}</div>` : ""}
       <input class="pm-buscar"${js.length < 10 ? " hidden" : ""} type="search" placeholder="Buscar nombres" aria-label="Buscar nombres" value="${esc(filtro.texto)}">
       ${datos.elige ? `<label class="pm-solo"><input type="checkbox"${filtro.revisar ? " checked" : ""}>Solo los que tienen tareas por revisar</label>` : ""}
       <div id="pm-tabla"></div>`;
   }
   function escucharJovenes(js, barrios) {
     const dibujar = () => { tablaJovenes(js, barrios); };
-    $$(".pm-filtros select").forEach((s) => s.addEventListener("change", () => { if (s.name === "barrio") barrio = s.value; else if (s.name === "estado") filtro.estado = s.value; else { filtro.libro = s.value; if (datos.elige) { filtro.orden = "revisar"; filtro.baja = true; } } dibujar(); }));
+    $$(".pm-filtros select").forEach((s) => s.addEventListener("change", () => { if (s.name === "barrio") barrio = s.value; else if (s.name === "estado") filtro.estado = s.value; else filtro.libro = s.value; dibujar(); }));
     $(".pm-buscar").addEventListener("input", (ev) => { filtro.texto = ev.target.value; dibujar(); });
     $(".pm-solo input")?.addEventListener("change", (ev) => { filtro.revisar = ev.target.checked; dibujar(); });
     dibujar();
   }
   function tablaJovenes(todosJs, barrios) {
-    const c = datos.elige ? filtro.libro : "", conBarrio = barrios.length > 1 && !barrio, lib = librosDe(todosJs);
-    const base = todosJs.filter((j) => (!barrio || j.barrio === barrio) && (datos.elige ? !c || debe(j, c) : !filtro.libro || leFalta(j, filtro.libro))), porVer = (j) => c ? j.libros[c].pendientes : pendientes(j);
-    const est = (j) => c ? estadoJoven(j, c) : comoEsta(j), ESTS = c ? ESTADOS : datos.elige ? EN_BARRIO : EN_ESTACA;
-    if (!datos.elige) $("#pm-conteo").innerHTML = ESTS.map((e) => [e, base.filter((j) => est(j) === e).length]).filter(([e, n]) => n || e !== "No debe").map(([e, n]) => `<span>${e} <b>${n}</b></span>`).join("");
-    const js = base.filter((j) => (!filtro.texto.trim() || llano(alDerecho(j.nombre)).includes(llano(filtro.texto.trim()))) && (!filtro.revisar || porVer(j)) && (!filtro.estado || est(j) === filtro.estado));
-    const comoVan = [...lib.map((x) => [x, `<abbr title="${LIBROS[x]}">${CORTO[x]}</abbr>`, (j) => leFalta(j, x) ? empezo(j.libros[x]) ? 1 : 0 : 2, (j) => !leFalta(j, x) ? `<td class="pm-req--ok">Listo</td>` : empezo(j.libros[x]) ? `<td class="pm-req--va">En curso</td>` : `<td class="pm-req--falta">Falta</td>`]),
+    const conBarrio = barrios.length > 1 && !barrio;
+    const base = todosJs.filter((j) => (!barrio || j.barrio === barrio) && (!filtro.libro || leFalta(j, filtro.libro)));
+    const est = comoEsta, ESTS = datos.elige ? EN_BARRIO : EN_ESTACA;
+    if (!datos.elige) $("#pm-conteo").innerHTML = ESTS.map((e) => [e, base.filter((j) => est(j) === e).length]).map(([e, n]) => `<span>${e} <b>${n}</b></span>`).join("");
+    const js = base.filter((j) => (!filtro.texto.trim() || llano(alDerecho(j.nombre)).includes(llano(filtro.texto.trim()))) && (!filtro.revisar || pendientes(j)) && (!filtro.estado || est(j) === filtro.estado));
+    // Van los tres libros aunque ya los tenga completos. El Nuevo Testamento es el curso de 2027: mientras WISE no traiga sus clases, dice cuándo parte
+    const comoVan = [...Object.keys(LIBROS).filter((x) => x !== "NT").map((x) => [x, `<abbr title="${LIBROS[x]}">${CORTO[x]}</abbr>`, (j) => leFalta(j, x) ? empezo(j.libros[x]) ? 1 : 0 : 2, (j) => !leFalta(j, x) ? `<td class="pm-req--ok">Listo</td>` : empezo(j.libros[x]) ? `<td class="pm-req--va">En curso</td>` : `<td class="pm-req--falta">Falta</td>`]),
+      ["NT", `<abbr title="${LIBROS.NT}">${CORTO.NT}</abbr>`, null, () => `<td class="pm-req--no">Parte en marzo</td>`],
       ["avance", "Progreso", progreso, (j) => { const n = progreso(j); return `<td class="pm-ancha">${n} %<span class="pm-barra"><i style="width:${n}%"></i></span></td>`; }, "pm-ancha"]];
     const columnasEstaca = [["tiene", "Créditos", creditos, (j) => `<td class="pm-ancha">${esc(j.s4?.tiene ?? "–")} de 4</td>`, "pm-ancha"], ...comoVan,
       ["ficha", "Ficha", null, (j) => `<td><button class="pm-verficha" data-ficha="${datos.jovenes.indexOf(j)}" aria-label="Ver ficha de ${esc(alDerecho(j.nombre))}">Ver ficha</button></td>`]];
-    const parte = (l) => l.debe ? l.clases / l.debe : 1;
     // Cada columna: clave, título, valor para ordenar, celda y clase
     const cols = [["estado", "Estado", (j) => ESTS.indexOf(est(j)), (j) => `<td class="pm-ancha">${est(j)}</td>`, "pm-ancha"],
       ...(conBarrio ? [["barrio", "Barrio", (j) => j.barrio, (j) => `<td class="pm-ancha">${esc(j.barrio)}</td>`, "pm-ancha"]] : []),
-      ...(c ? [["clases", "Clases", (j) => parte(j.libros[c])], ["lectura", "Lectura"], ["ev1", "Eval. 1"], ["ev2", "Eval. 2"]]
-        : datos.elige ? comoVan : columnasEstaca),
-      ...(!datos.elige ? [] : [["revisar", "Tareas", porVer, (j) => `<td>${porVer(j) ? `<button class="pm-ver" data-joven="${datos.jovenes.indexOf(j)}" data-abre="${c}" data-tareas aria-label="Revisar ${cuantos(porVer(j), "tarea", "tareas")} de ${esc(alDerecho(j.nombre))}">Revisar <b>${porVer(j)}</b></button>` : (c ? j.libros[c].pasajes : codigos(j).some((x) => j.libros[x].pasajes)) ? "Al día" : `<span aria-label="Sin tareas todavía">–</span>`}</td>`]]),
-      ...(c ? [["ultima", "Última vez", (j) => j.libros[c].ultima || 0, (j) => `<td class="pm-ancha">${j.libros[c].ultima ? new Date(j.libros[c].ultima).toLocaleDateString("es-CL", { day: "2-digit", month: "2-digit", year: "numeric" }) : "–"}</td>`, "pm-ancha"]] : [])];
+      ...(datos.elige ? comoVan : columnasEstaca),
+      ...(!datos.elige ? [] : [["revisar", "Tareas", pendientes, (j) => `<td>${pendientes(j) ? `<button class="pm-ver" data-joven="${datos.jovenes.indexOf(j)}" data-abre="" data-tareas aria-label="Revisar ${cuantos(pendientes(j), "tarea", "tareas")} de ${esc(alDerecho(j.nombre))}">Revisar <b>${pendientes(j)}</b></button>` : codigos(j).some((x) => j.libros[x].pasajes) ? "Al día" : `<span aria-label="Sin tareas todavía">–</span>`}</td>`]])];
     if (!datos.elige && filtro.orden === "revisar") { filtro.orden = "estado"; filtro.baja = false; }
     const col = cols.find(([k]) => k === filtro.orden);
     js.sort((a, b) => { const x = col?.[2]?.(a), y = col?.[2]?.(b), d = !col ? 0 : typeof x === "string" ? x.localeCompare(y, "es") : x - y; return (col ? d || porNombre(a, b) * (filtro.baja ? -1 : 1) : porNombre(a, b)) * (filtro.baja ? -1 : 1); });
     const cab = (k, t, orden, clase = "") => `<th scope="col" class="${clase}"${k === filtro.orden ? ` aria-sort="${filtro.baja ? "descending" : "ascending"}"` : ""}>${orden ? `<button data-orden="${k}">${t}</button>` : t}</th>`;
     const fila = (j) => {
       const chico = [est(j), conBarrio ? j.barrio : ""].filter(Boolean).map(esc).join(" · ");
-      const medio = cols.map(([k, , , celda]) => celda ? celda(j) : k === "clases" ? celdas(j.libros[c]) : "").join(""); // celdas() trae clases, lectura y las dos evaluaciones
-      return `<tr><th scope="row"><button class="pm-link" data-joven="${datos.jovenes.indexOf(j)}" data-abre="${c || filtro.libro}">${esc(alDerecho(j.nombre))}</button><small class="pm-angosta">${chico}</small></th>${medio}</tr>`;
+      const medio = cols.map(([, , , celda]) => celda(j)).join("");
+      return `<tr><th scope="row"><button class="pm-link" data-joven="${datos.jovenes.indexOf(j)}" data-abre="${filtro.libro}">${esc(alDerecho(j.nombre))}</button><small class="pm-angosta">${chico}</small></th>${medio}</tr>`;
     };
     $("#pm-tabla").innerHTML = `<p class="pm-total"><span>${js.length === base.length ? cuantos(js.length, "joven", "jóvenes") : `${js.length} de ${cuantos(base.length, "joven", "jóvenes")}`}</span></p>
       ${js.length ? `<table class="pm-req pm-hoja"><thead><tr>${cab("nombre", "Nombre", true)}${cols.map(([k, t, v, , cl]) => cab(k, t, v, cl)).join("")}</tr></thead><tbody>${js.map(fila).join("")}</tbody></table>` : `<p>No hay jóvenes con ese filtro.</p>`}
-      ${c ? `<p class="pm-suave">Clases y lectura: cuánto lleva de lo que debe.</p>` : `<p class="pm-suave"><b>En curso</b>: ya empezó a recuperarlo. <b>Falta</b>: todavía no empieza. El progreso junta las clases, lecturas y evaluaciones que debía de 2024 a 2026.${datos.elige ? " Elige un libro arriba para ver sus clases, lectura y evaluaciones." : ""}</p>`}`;
+      <p class="pm-suave"><b>Listo</b>: ese libro está completo. <b>En curso</b>: ya empezó a recuperarlo. <b>Falta</b>: todavía no empieza. El progreso junta las clases, lecturas y evaluaciones que debía de 2024 a 2026. El Nuevo Testamento es el curso de 2027.</p>`;
     $$("[data-orden]").forEach((b) => b.addEventListener("click", () => {
       const k = b.dataset.orden; filtro.baja = filtro.orden === k ? !filtro.baja : k === "revisar"; filtro.orden = k;
       tablaJovenes(todosJs, barrios); $(`[data-orden="${k}"]`).focus();
@@ -886,6 +885,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228m"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228n"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();
