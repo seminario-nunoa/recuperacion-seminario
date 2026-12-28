@@ -108,8 +108,15 @@
     try {
       const r = await api("maestroJovenes");
       if (!r.ok) { if (r.error === "sesion") return cerrar(MENSAJES.sesion); throw new Error(r.error); }
-      datos = r; datos.hora = new Date().toLocaleString("es-CL", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", ""); mostrar();
+      datos = r; datos.hora = new Date().toLocaleString("es-CL", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", ""); mostrar(); avisarPrimero();
     } catch (e) { reintentar(cargar); }
+  }
+  // Al entrar sin haber elegido a nadie se explica qué hacer; cuando ya eligieron, no vuelve a salir (Agu y una maestra, 27 dic)
+  function avisarPrimero() {
+    if (!datos.elige || location.hash || datos.jovenes.some((j) => j.mio)) return;
+    const [, pasos] = AYUDA.panel;
+    const caja = alLado({ titulo: "Qué tienes que hacer", dice: "Todavía no has elegido jóvenes para trabajar.", cuerpo: `<ol class="pm-pasos">${pasos.map((x) => `<li>${x}</li>`).join("")}</ol><p class="pm-entiendo"><button class="boton-rojo">Entiendo, elegir jóvenes</button></p>` });
+    $(".boton-rojo", caja).addEventListener("click", () => { document.querySelector(".pm-lado").close(); irA("elegir"); });
   }
   function reintentar(fn) {
     pintar(`<p class="pm-error" role="alert">${SIN_RED}</p><button class="boton-borde">Intentar de nuevo</button>`);
@@ -189,7 +196,7 @@
   // Pestaña aparte con todo el barrio: los marcados son los que salen en el inicio de la maestra
   function elegir(barrios) {
     return `<h1>Elegir jóvenes para trabajar${ayuda("elegir")}</h1><p class="pm-suave">Estos son los jóvenes en edad de graduación de tu barrio. Marca con quiénes vas a trabajar y se les abrirán las tareas. Puedes cambiarlo cuando quieras.</p>
-      <form class="pm-elegir">${barrios.map((b) => `<fieldset><legend>Barrio ${esc(b)}</legend>${datos.jovenes.map((j, i) => [j, i]).filter(([j]) => j.barrio === b).sort(([x], [y]) => x.nombre.localeCompare(y.nombre, "es")).map(([j, i]) =>
+      <form class="pm-elegir">${barrios.map((b) => `<fieldset><legend>Barrio ${esc(b)}</legend>${datos.jovenes.map((j, i) => [j, i]).filter(([j]) => j.barrio === b).sort(([x], [y]) => porNombre(x, y)).map(([j, i]) =>
         `<div class="pm-elegir__fila"><label><input type="checkbox" value="${i}"${j.mio ? " checked" : ""}><span>${esc(alDerecho(j.nombre))}${quienes(j) ? `<small>${esc(quienes(j))}</small>` : ""}</span></label><button type="button" class="pm-link" data-joven="${i}" aria-label="Ver a ${esc(alDerecho(j.nombre))}">Ver</button></div>`).join("")}</fieldset>`).join("")}
       <p class="pm-error" role="alert"></p><button class="boton-rojo">Guardar</button></form>`;
   }
@@ -212,7 +219,7 @@
   // Los maestros hacen el seguimiento; los líderes de estaca ven estadísticas, quién cumple y las fichas (Agu, 27 dic)
   const hoja = () => datos.elige ? "Seguimiento" : "Jóvenes y requisitos";
   function menu(activa) {
-    const tabs = [["resumen", datos.elige ? "Mi panel" : "Resumen"], ...(datos.elige ? [["elegir", `Elegir jóvenes<span class="pm-largo"> para trabajar</span>`]] : []), ["jovenes", hoja()]];
+    const tabs = [["resumen", datos.elige ? "Mi panel" : "Resumen"], ...(datos.elige ? [["elegir", `1. Elegir jóvenes<span class="pm-largo"> para trabajar</span>`]] : []), ["jovenes", (datos.elige ? "2. " : "") + hoja()]];
     return `<nav class="pm-menu" aria-label="Panel de graduación"><b>${datos.elige ? "Panel de graduación para maestros" : "Panel de graduación · Estaca Ñuñoa"}</b><div>${tabs.map(([v, t]) => `<button data-vista="${v}"${v === activa ? ` aria-current="page"` : ""}>${t}</button>`).join("")}<button data-salir>Salir</button></div></nav>`;
   }
   function irA(v, cambios = {}) {
@@ -234,8 +241,8 @@
     if (!vista) vista = "resumen";
     if (!datos.elige) return listaEstaca(barrios);
     const suyos = datos.jovenes.filter((j) => j.mio); // una maestra ve en su inicio solo a los que eligió (Agu, 27 dic)
-    const vacio = `<div class="pm-invita"><p><b>Primero, elige con qué jóvenes vas a trabajar.</b> Son los que están en edad de graduación en tu barrio. Al elegirlos se les abren las tareas.</p><button class="boton-rojo" data-elegir>Elegir jóvenes para trabajar</button></div>`;
-    pintar(menu(vista) + (vista === "elegir" ? elegir(barrios) : vista === "jovenes" ? `<h1>${hoja()}${ayuda("seguimiento")}</h1><p class="pm-suave">Jóvenes en edad de graduación. Aprieta un nombre para ver todo lo que lleva.</p>${suyos.length ? cuadrosMaestro() + hojaJovenes(suyos, barrios) : vacio}` : miPanel(suyos, barrios, vacio)));
+    const vacio = `<div class="pm-invita"><p><b>Todavía no has elegido jóvenes para trabajar.</b> Elígelos primero, y después podrás hacer su seguimiento. Son los que están en edad de graduación en tu barrio. Al elegirlos se les abren las tareas.</p><button class="boton-rojo" data-elegir>Elegir jóvenes para trabajar</button></div>`;
+    pintar(menu(vista) + (vista === "elegir" ? elegir(barrios) : vista === "jovenes" ? `<h1>${hoja()}${ayuda("seguimiento")}</h1>${suyos.length ? `<p class="pm-suave">Aquí salen solo los jóvenes que elegiste. ¿Falta alguien? <button class="pm-link" data-elegir>Elegir jóvenes</button></p>` : ""}${suyos.length ? cuadrosMaestro() + hojaJovenes(suyos, barrios) : vacio}` : miPanel(suyos, barrios, vacio)));
     escucharMenu();
     $("[data-actualizar]")?.addEventListener("click", cargar);
     $("[data-elegir]")?.addEventListener("click", () => irA("elegir"));
@@ -275,14 +282,16 @@
   const porAnotar = (l) => Object.keys(l.sems || {}).filter((n) => l.sems[n].hechas && !l.sems[n].faltan && !(l.proy || {})[n]).sort();
   const revisar = (js) => js.reduce((n, j) => n + pendientes(j), 0);
 
-  const quien = (titulo) => `<section class="pm-tarjeta pm-quien"><div><h1>${titulo}${ayuda("panel")}</h1><p><b>${esc(datos.nombre.charAt(0).toUpperCase() + datos.nombre.slice(1))}</b></p><p>Jóvenes en edad de graduación</p></div>
+  // "Fernanda, Agustina y Paola" pasa a "Agustina, Fernanda y Paola"
+  const enOrden = (t) => { const ns = t.split(/, | y /).sort((a, b) => a.localeCompare(b, "es")), n = ns.pop(), x = ns.length ? `${ns.join(", ")} y ${n}` : n; return x.charAt(0).toUpperCase() + x.slice(1); };
+  const quien = (titulo) => `<section class="pm-tarjeta pm-quien"><div><h1>${titulo}${ayuda("panel")}</h1><p><b>${esc(enOrden(datos.nombre))}</b></p><p>Jóvenes en edad de graduación</p></div>
       <p class="pm-suave">Última actualización: ${datos.hora}<br><button class="pm-link" data-actualizar>Actualizar</button></p></section>`;
   // Los maestros parten por lo que les toca hacer (Agu, 27 dic)
   function miPanel(js, barrios, vacio) {
     const porVer = revisar(js), conTareas = js.filter(pendientes).sort((a, b) => pendientes(b) - pendientes(a) || porNombre(a, b));
     const accesos = `<section class="pm-tarjeta pm-accesos"><h2>Accesos</h2><ul>
-      <li><button class="pm-link" data-vista="elegir">Elegir jóvenes para trabajar</button></li>
-      <li><button class="pm-link" data-vista="jovenes">Seguimiento de mis jóvenes</button></li></ul></section>`;
+      <li><button class="pm-link" data-vista="elegir">1. Elegir jóvenes para trabajar</button></li>
+      <li><button class="pm-link" data-vista="jovenes">2. Seguimiento de mis jóvenes</button></li></ul></section>`;
     const conProy = js.flatMap((j) => codigos(j).map((c) => [j, c, porAnotar(j.libros[c])])).filter((x) => x[2].length).sort((a, b) => porNombre(a[0], b[0]));
     // Siempre a la vista, aunque no haya ninguno esperando (Agu, 27 dic)
     const proyectos = `<section class="pm-tarjeta"><h2>Proyectos por anotar${conProy.length ? ` (${conProy.reduce((n, x) => n + x[2].length, 0)})` : ""}${ayuda("proyectos")}</h2>${conProy.length ? `<p class="pm-suave">Ya revisaste sus tareas de esa semana. Cuando te muestre su proyecto, anota qué hizo.</p><ul class="pm-porver">${conProy.map(([j, c, ns]) => `<li><span><b>${esc(alDerecho(j.nombre))}</b><small>${LIBROS[c]}: ${ns.length === 1 ? "Semana" : "Semanas"} ${ns.join(", ").replace(/, (\d)$/, " y $1")}</small></span><button class="boton-borde" data-joven="${datos.jovenes.indexOf(j)}" data-abre="${c}" data-proyectos aria-label="Anotar el proyecto de ${esc(alDerecho(j.nombre))}">Anotar proyecto</button></li>`).join("")}</ul>` : `<p>No hay proyectos por anotar. Cuando termines de revisar las tareas de una semana, aparecerá aquí.</p>`}<p><button class="pm-link" data-anotar>¿Un joven ya te mostró su proyecto? Anótalo aquí</button></p></section>`;
@@ -367,7 +376,10 @@
     const caja = alLado({ titulo: `${t} (${js.length})`, dice: `<b>${b ? `Barrio ${esc(b)}` : "Estaca Ñuñoa"}.</b> ${dice}`,
       cuerpo: b ? lista(js) : [...new Set(js.map((j) => j.barrio))].map((x) => { const suyos = js.filter((j) => j.barrio === x); return `<section><h3 class="pm-lado__barrio">Barrio ${esc(x)} <small>${cuantos(suyos.length, "joven", "jóvenes")}</small></h3>${lista(suyos)}</section>`; }).join("") });
     // Al volver del detalle o de la ficha queda en el mismo joven
-    $$("[data-avance]", caja).forEach((x) => x.addEventListener("click", () => ladoDetalle(datos.jovenes[+x.dataset.avance], () => ladoJovenes(g, b, x.dataset.avance))));
+    $$("[data-avance]", caja).forEach((x) => x.addEventListener("click", () => {
+      if (datos.elige) { vista = "jovenes"; abre = ""; location.hash = "joven-" + x.dataset.avance; } // los maestros van a la página completa del joven
+      else ladoDetalle(datos.jovenes[+x.dataset.avance], () => ladoJovenes(g, b, x.dataset.avance));
+    }));
     $$("[data-ficha]", caja).forEach((x) => x.addEventListener("click", () => ladoFicha(datos.jovenes[+x.dataset.ficha], () => ladoJovenes(g, b, x.dataset.ficha))));
     if (foco) { const x = $(`[data-avance="${foco}"]`, caja); x.closest("li").scrollIntoView({ block: "start", behavior: "instant" }); x.focus({ preventScroll: true }); }
   }
@@ -379,10 +391,10 @@
     const caja = alLado({ titulo: esc(alDerecho(j.nombre)), dice: `Barrio ${esc(j.barrio)} · ${comoEsta(j)}`, medio: true, volver, cuerpo: `${comoVa(j)}
       ${cs.length > 1 ? `<div class="pm-tabs" role="tablist" aria-label="Libros">${cs.map((x) => `<button role="tab" data-lado-libro="${x}" aria-selected="${x === c}">${LIBROS[x]}</button>`).join("")}</div>` : cs.length ? `<h2 class="pm-lado__libro">${LIBROS[c]}</h2>` : ""}
       ${cs.length ? `<p><b>${l.clases} de ${l.debe}</b> clases recuperadas</p><div id="pm-lado-sem"></div>` : ""}
-      <div class="pm-avances__pie"><button class="pm-link" data-resumen>Ver sus respuestas, lecturas y proyectos</button>${datos.elige ? "" : `<button class="pm-link pm-link--ficha" data-ficha>Ficha</button>`}</div>` });
+      <div class="pm-avances__pie"><button class="pm-link" data-resumen>Ver sus respuestas, lecturas y proyectos</button><button class="pm-link pm-link--ficha" data-ficha>Ficha</button></div>` });
     $$("[data-lado-libro]", caja).forEach((x) => x.addEventListener("click", () => { ladoDetalle(j, volver, x.dataset.ladoLibro); $(`[data-lado-libro="${x.dataset.ladoLibro}"]`, document.querySelector(".pm-lado")).focus({ preventScroll: true }); }));
     $("[data-resumen]", caja).addEventListener("click", () => { vista = "jovenes"; abre = c || ""; if (location.hash === "#joven-" + n) document.querySelector(".pm-lado").close(); else location.hash = "joven-" + n; });
-    $("[data-ficha]", caja)?.addEventListener("click", () => ladoFicha(j, () => ladoDetalle(j, volver, c)));
+    $("[data-ficha]", caja).addEventListener("click", () => ladoFicha(j, () => ladoDetalle(j, volver, c)));
     if (cs.length) ponerSemestres($("#pm-lado-sem", caja), j, c);
   }
   function conFicha() {
@@ -885,6 +897,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228p"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228q"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();

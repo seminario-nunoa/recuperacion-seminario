@@ -281,3 +281,4 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 @media (max-width: 480px) { .pm-hoja thead th { font-size: 10.5px; letter-spacing: -.2px; padding: 0 1px; } .pm-hoja th:first-child { width: 30%; } }
 .pm-cifras b i { font: 400 15px "Open Sans", sans-serif; color: #5a6366; }
 .pm-hoja td .pm-suave { margin: 0; font-size: 13px; } @media (max-width: 480px) { .pm-hoja td .pm-suave { font-size: 11px; } }
+.pm-lado .pm-entiendo { margin: 22px 0 0; }
