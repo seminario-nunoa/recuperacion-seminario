@@ -245,3 +245,7 @@ html:has(.pm-lado[open]) { overflow: hidden; }
 @media (max-width: 420px) { .pm-va { grid-template-columns: 146px 1fr 42px; gap: 8px; } }
 .pm-lado--medio { width: min(620px, 100%); } .pm-lado__cuerpo h2 { font-size: 19px; } .pm-lado .pm-tabs { margin-top: 20px; }
 .pm-lado--medio .pm-avances__pie { margin-top: 18px; border-top: 1px solid #e3e7e8; padding-top: 6px; }
+.pm-lado__barrio { position: sticky; top: -14px; z-index: 1; margin: 0 -22px; padding: 11px 22px; background: #eaf1f4; color: var(--pfj-azul); font-size: 17px; font-weight: 700; display: flex; justify-content: space-between; align-items: baseline; }
+.pm-lado__barrio small { font-size: 14px; font-weight: 400; color: #4c5558; } .pm-lado section + section { margin-top: 14px; }
+.pm-avances li { scroll-margin-top: 46px; }
+@media (max-width: 560px) { .pm-lado__barrio { top: -12px; margin: 0 -16px; padding: 11px 16px; } }
