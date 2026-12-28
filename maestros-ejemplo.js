@@ -58,11 +58,17 @@
   poner(6, "DYC", "1", "1", "Doctrina y Convenios 1:30", "¿Qué significa para ti que la Iglesia sea viva?", "Que el Señor la sigue guiando hoy.", lista);
   poner(6, "DYC", "2", "1", "Doctrina y Convenios 18:10–11", "¿Cuánto vales para Dios?", "Tanto que Jesucristo murió por mí.");
   poner(8, "AT", "1", "1", "Amós 3:7", "¿Por qué crees que el Señor nos da profetas?", "Para no andar perdidos.", lista);
+  // Tareas de 2027: la clase exacta a la que faltó
+  [0, 6].forEach((i) => { jovenes[i].libros.T27 = l(0, 0, "", 1); });
+  poner(0, "T27", "Clase 7", "", "Clase 7 · Juan 1:35–51", "¿Qué te invita a hacer el Salvador cuando dice “Venid y ved”?", "A conocerlo yo, y no solo por lo que me cuentan.");
+  poner(0, "T27", "Clase 7", "", "Clase 7 · Juan 1:35–51", "¿A quién podrías invitar a venir y ver?", "A una compañera del colegio.");
+  poner(0, "T27", "Clase 12", "", "Clase 12 · Mateo 4:1–11", "¿Qué aprendes de cómo respondió Jesucristo a la tentación?", "Que conocía las Escrituras y las usó.", lista);
+  poner(6, "T27", "Clase 7", "", "Clase 7 · Juan 1:35–51", "¿Qué te invita a hacer el Salvador cuando dice “Venid y ved”?", "A seguirlo aunque me dé vergüenza.", lista);
   jovenes[4].libros.LDM.proy = { 1: { que: "Dio una noche de hogar a su familia sobre la fe de Nefi.", cuando: Date.now() - 2 * 864e5, reviso: "Elena Ejemplo" } };
   const contar = () => jovenes.forEach((j, i) => Object.keys(j.libros).forEach((c) => {
     const fs = filas[i + c] || [], u = (x) => new Set(x.map((f) => f.pasaje)).size;
     // Igual que la planilla: tareas hechas y por ver de cada semana
-    j.libros[c].sems = {}; new Set(fs.filter((f) => !f.ev && !/\|eval/.test(f.id)).map((f) => f.semana + "|" + f.pasaje)).forEach((k) => { const n = k.split("|")[0], s = j.libros[c].sems[n] = j.libros[c].sems[n] || { hechas: 0, faltan: 0 }; s.hechas++; if (fs.some((f) => f.semana + "|" + f.pasaje === k && (f.pendiente || f.nota === "Por completar"))) s.faltan++; });
+    j.libros[c].sems = {}; new Set(fs.filter((f) => !f.ev && /^[1-4]$/.test(f.semana)).map((f) => f.semana + "|" + f.pasaje)).forEach((k) => { const n = k.split("|")[0], s = j.libros[c].sems[n] = j.libros[c].sems[n] || { hechas: 0, faltan: 0 }; s.hechas++; if (fs.some((f) => f.semana + "|" + f.pasaje === k && (f.pendiente || f.nota === "Por completar"))) s.faltan++; });
     j.libros[c].pasajes = u(fs); j.libros[c].pendientes = u(fs.filter((f) => f.pendiente));
     [1, 2].forEach((k) => { const e = fs.filter((f) => f.ev === k); if (e.length) j.libros[c].evs[k] = e.some((f) => f.pendiente) ? "revisar" : e.some((f) => f.nota === "Por completar") ? "completar" : "revisada"; });
   }));
