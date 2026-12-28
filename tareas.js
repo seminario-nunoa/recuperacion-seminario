@@ -14,15 +14,21 @@
   const NUM = document.body.dataset.clase || "";
 
   /* ---------- Lo guardado ---------- */
-  let est = leer(CLAVE) || {};
-  est.clases = est.clases || {};
-  if (!est.nombre && !est.cambio) {
-    // Si ya escribió su nombre en otro libro, se usa el mismo
-    for (const b of ["LDM", "DYC", "AT", "NT"]) {
-      const c = (leer("seminario-rec-" + b) || {}).consejero;
-      if (c && c.nombre) { est = leer(CLAVE + "@" + plano(c.nombre)) || { clases: {} }; est.nombre = c.nombre; est.barrio = c.barrio || ""; break; }
-    }
+  // (Agu, 28 dic) Portal estudiantes: ya entró con su nombre y su clave. Si no, se le pide y vuelve a esta misma clase
+  const K_SESION = "seminario-portal", SES = leer(K_SESION), RAIZ = document.currentScript.src.replace(/[^/]*$/, "");
+  function pedirEntrada(salio) {
+    document.documentElement.style.visibility = "hidden";
+    location.replace(RAIZ + "portal.html?ir=tareas-2027/" + (location.pathname.split("/").pop() || "index.html") + (salio ? "&salio=1" : ""));
   }
+  if (!SES) return pedirEntrada();
+  const barra = document.createElement("script"); barra.src = RAIZ + "portal.js?v=20261228po"; document.body.append(barra); // botones de arriba
+  let est = leer(CLAVE) || {};
+  if (est.nombre && plano(est.nombre) !== plano(SES.nombre)) { // lo de otro joven se guarda aparte
+    if (plano(est.nombre) !== "estaca") localStorage.setItem(CLAVE + "@" + plano(est.nombre), JSON.stringify(est));
+    est = {};
+  }
+  if (!est.nombre) est = leer(CLAVE + "@" + plano(SES.nombre)) || {};
+  est.nombre = SES.nombre; est.barrio = SES.barrio || ""; est.clases = est.clases || {};
   const guardar = () => localStorage.setItem(CLAVE, JSON.stringify(esEstaca() ? { nombre: est.nombre, clases: {} } : est)); // Estaca solo mira
   const esEstaca = () => plano(est.nombre) === "estaca";
   const enLinea = () => ABIERTO && est.nombre && !esEstaca();
@@ -31,8 +37,10 @@
     Object.entries((otro && otro.clases) || {}).forEach(([n, c]) => { if (!est.clases[n] || (c.mod || 0) > (est.clases[n].mod || 0)) est.clases[n] = c; });
   }
   async function llamar(cuerpo) {
-    const r = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ libro: LIBRO, reinicio: REINICIO, nombre: est.nombre, barrio: est.barrio || "", ...cuerpo }) });
-    return r.json();
+    const r = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ libro: LIBRO, reinicio: REINICIO, nombre: est.nombre, barrio: est.barrio || "", sesion: SES.sesion, ...cuerpo }) });
+    const x = await r.json();
+    if (x && x.error === "sesion") { guardar(); localStorage.removeItem(K_SESION); pedirEntrada(true); }
+    return x;
   }
 
   /* ---------- Nube ---------- */
@@ -83,30 +91,6 @@
     document.body.classList.toggle("t-cerrado", !!(enLinea() && est.cerrado));
     document.body.classList.toggle("t-no-marcada", !!(NUM && est.nombre && !est.cerrado && !leToca(NUM)));
     if ($("t-hola")) $("t-hola").textContent = esEstaca() ? "Estaca: puedes revisar todas las clases y no se guarda nada." : est.nombre || "";
-  }
-  if ($("t-form")) {
-    $("t-form").addEventListener("submit", async (ev) => {
-      ev.preventDefault();
-      const nombre = ev.target.nombre.value.trim().replace(/\s+/g, " "), msg = $("t-form-msg"), b = ev.target.querySelector("button");
-      if (plano(nombre) !== "estaca" && nombre.split(" ").length < 2) { msg.textContent = "Escribe tu nombre y tu apellido."; return; }
-      est = leer(CLAVE + "@" + plano(nombre)) || { clases: {} };
-      est.nombre = nombre; est.barrio = est.barrio || ""; traido = false;
-      if (enLinea()) {
-        b.disabled = true; msg.textContent = "Revisando…";
-        try {
-          const r = await llamar({ accion: "cargar" });
-          if (!r.ok && r.error === "noencontrado") { est = { clases: {} }; b.disabled = false; msg.textContent = "No encontramos ese nombre. Escribe tu primer nombre y tu primer apellido. Si sigue sin aparecer, habla con tu maestra."; return; }
-          if (r.ok) { est.barrio = r.barrio || ""; revisarElegido(r); if (r.existe) juntar(r.estado); }
-        } catch (e) { /* sin internet: sigue en este aparato */ }
-      }
-      guardar(); location.reload();
-    });
-    $("t-cambiar").addEventListener("click", async () => {
-      clearTimeout(reloj);
-      if (enLinea()) { $("t-cambiar").disabled = true; try { await Promise.race([subir(), new Promise((ok) => setTimeout(ok, 4000))]); } catch (e) { /* queda en el aparato */ } }
-      if (!esEstaca()) localStorage.setItem(CLAVE + "@" + plano(est.nombre), JSON.stringify(est));
-      localStorage.setItem(CLAVE, JSON.stringify({ clases: {}, cambio: true })); location.reload();
-    });
   }
 
   /* ---------- Una clase ---------- */
@@ -243,7 +227,8 @@
     if (enLinea()) traer().then(() => pintarTodo(true)).catch((e) => { if (e.message !== "noaprobado" && !filas.some((f) => !f.hidden)) $("t-guia").textContent = "No pudimos ver tus clases. Revisa tu internet y vuelve a cargar la página."; });
   }
 
-  if (est.cambio) delete est.cambio;
+  // Al salir por el portal se sube lo último
+  window.antesDeSalir = () => { clearTimeout(reloj); return enLinea() ? subir() : null; };
   pintarNombre();
   if (NUM) {
     // Al abrir se mira qué le marcó su maestra y si hay algo más nuevo de otro aparato

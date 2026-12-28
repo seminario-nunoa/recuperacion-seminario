@@ -38,22 +38,32 @@ function archivarTodo() {
   }
 }
 function respaldoDe(libro, nombre) { try { return JSON.parse(localStorage.getItem(claveRespaldo(libro, nombre)) || "null"); } catch (e) { return null; } }
-const estado = JSON.parse(localStorage.getItem(CLAVE) || "{}");
-estado.secciones ||= {}; estado.repasos ||= {}; estado.bailes ||= []; estado.respuestas ||= {};
-// Si el alumno ya se registró en otro libro en este dispositivo, se usan los mismos datos
-// (y su propio avance de este libro, si lo tiene guardado en el aparato o en la nube).
-if (!estado.consejero) {
-  for (const c of LIBROS) {
-    if (c === CONFIG.CAPACITACION) continue;
-    try { const otro = JSON.parse(localStorage.getItem("seminario-rec-" + c) || "{}").consejero; if (otro) { estado.consejero = otro; break; } } catch (e) { /* nada */ }
-  }
-  if (estado.consejero) {
-    const r = respaldoDe(CONFIG.CAPACITACION, estado.consejero.nombre);
-    if (r) { Object.assign(estado, r, { consejero: estado.consejero }); }
-    estado._heredado = true;
-    localStorage.setItem(CLAVE, JSON.stringify(estado));
-  }
+// (Agu, 28 dic) Portal estudiantes: el joven entra una vez en portal.html y aquí ya se sabe quién es.
+// Sin haber entrado, un libro lo lleva a la entrada y después lo trae de vuelta.
+const K_SESION = "seminario-portal";
+const SES = (() => { try { return JSON.parse(localStorage.getItem(K_SESION) || "null"); } catch (e) { return null; } })();
+const PAGINA = location.pathname.split("/").pop() || "index.html";
+const ES_LIBRO = !!document.body.dataset.capacitacion;
+function pedirEntrada(salio) {
+  document.documentElement.style.visibility = "hidden";
+  location.replace("portal.html?ir=" + encodeURIComponent(PAGINA) + (salio ? "&salio=1" : ""));
 }
+if (ES_LIBRO && !SES) { pedirEntrada(); throw new Error("Falta entrar por el portal"); } // no sigue cargando el libro
+if (SES) for (const b of LIBROS) {
+  // Lo que haya en el aparato de otro joven se guarda aparte
+  let c = null;
+  try { c = JSON.parse(localStorage.getItem("seminario-rec-" + b) || "{}").consejero; } catch (e) { /* nada */ }
+  if (c && nombreClave(c.nombre) !== nombreClave(SES.nombre)) { archivarTodo(); break; }
+}
+const estado = JSON.parse(localStorage.getItem(CLAVE) || "{}");
+if (ES_LIBRO && !estado.consejero) {
+  Object.assign(estado, respaldoDe(CONFIG.CAPACITACION, SES.nombre) || {});
+  estado.consejero = { nombre: SES.nombre, barrio: SES.barrio || "" };
+  if (SES.estaca) Object.assign(estado, { consejero: { nombre: "Estaca", barrio: "", estaca: true }, plan: null, introAbierta: true });
+  else estado._heredado = true; // falta traer de la planilla lo que ya hizo en este libro
+}
+estado.secciones ||= {}; estado.repasos ||= {}; estado.bailes ||= []; estado.respuestas ||= {};
+if (ES_LIBRO) localStorage.setItem(CLAVE, JSON.stringify(estado));
 // (Agu, 28 dic) Portugués: la planilla dice el idioma del joven (plan.idioma) y la página lo lleva a la versión que le toca.
 // La versión en portugués tiene los mismos ids y manda las respuestas en español; sus textos los pone pt.js.
 const sinTildes = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
@@ -61,13 +71,13 @@ const ES_PT = document.body.dataset.idioma === "pt";
 (() => {
   const pares = { "antiguo-testamento.html": "velho-testamento.html", "doctrina-y-convenios.html": "doutrina-e-convenios.html", "index.html": "index-pt.html" };
   const idiomaDe = (e) => e && e.plan && typeof e.plan.idioma === "string" ? e.plan.idioma : null;
-  let idioma = document.body.dataset.capacitacion ? idiomaDe(estado) : null;
+  let idioma = SES && SES.portal ? SES.portal.idioma || "" : null;
   if (idioma === null) for (const b of LIBROS) {
     try { idioma = idiomaDe(JSON.parse(localStorage.getItem("seminario-rec-" + b) || "{}")); } catch (e) { /* nada */ }
     if (idioma !== null) break;
   }
   if (idioma === null || sinTildes(estado.consejero && estado.consejero.nombre) === "estaca") return;
-  const aqui = location.pathname.split("/").pop() || "index.html";
+  const aqui = PAGINA;
   const otra = idioma === "pt" ? pares[aqui] : Object.keys(pares).find((k) => pares[k] === aqui);
   if (otra) location.replace(otra + location.search + location.hash);
 })();
@@ -247,68 +257,6 @@ function pintarInfoSesion() {
 }
 function pintarSegunSesion() { pintarVideos(); pintarStaff(); pintarInfoSesion(); }
 
-/* ---------- Registro ---------- */
-function iniciarRegistro() {
-  const reg = $("#registro");
-  if (!reg) return;
-  const pintar = () => {
-    const c = estado.consejero;
-    reg.classList.toggle("registro--ok", !!c);
-    if (c) $("#reg-nombre-saludo").textContent = esEstaca() ? "Estaca (modo revisión: puedes ver todos los libros y semanas; nada se guarda en la planilla)" : [c.nombre, c.barrio].filter(Boolean).join(" · ");
-  };
-  $("#reg-form").addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    const f = ev.target, msg = $("#reg-mensaje"), boton = $("button[type=submit]", f);
-    const datos = { nombre: f.nombre.value.trim(), barrio: "" };
-    msg.textContent = "";
-    if (sinTildes(datos.nombre) === "estaca") {
-      Object.keys(estado).forEach((k) => delete estado[k]);
-      Object.assign(estado, { secciones: {}, repasos: {}, bailes: [], respuestas: {}, consejero: { nombre: "Estaca", barrio: "", estaca: true }, plan: null, introAbierta: true });
-      guardar(); location.reload(); return;
-    }
-    if (CONFIG.ENDPOINT) {
-      boton.disabled = true; msg.textContent = "Revisando…";
-      try {
-        const r = await llamarNube({ accion: "cargar", libro: CONFIG.CAPACITACION, ...datos });
-        if (!r.ok && r.error === "noencontrado") { msg.textContent = "No encontramos ese nombre. Escribe tu primer nombre y tu primer apellido. Si sigue sin aparecer, habla con tu maestra."; boton.disabled = false; return; }
-        window._planNuevo = r && r.plan;
-        datos.barrio = r.barrio || "";
-        if (r.ok && r.existe && r.estado) {
-          localStorage.setItem(CLAVE, JSON.stringify({ ...r.estado, consejero: datos, plan: r.plan || null, irAlPlan: true }));
-          location.reload();
-          return;
-        }
-      } catch (e) { /* sin internet: sigue solo en este aparato */ }
-      boton.disabled = false; msg.textContent = "";
-    }
-    const resp = respaldoDe(CONFIG.CAPACITACION, datos.nombre);
-    if (resp) { // ya había avanzado en este aparato: se recupera lo suyo
-      localStorage.setItem(CLAVE, JSON.stringify({ ...resp, consejero: datos, plan: window._planNuevo || resp.plan || null, irAlPlan: true }));
-      location.reload();
-      return;
-    }
-    Object.keys(estado).forEach((k) => delete estado[k]); // nombre nuevo: empieza de cero en este aparato
-    Object.assign(estado, { secciones: {}, repasos: {}, bailes: [], respuestas: {}, dias: {} });
-    estado.consejero = datos; estado.plan = window._planNuevo || null;
-    document.body.classList.remove("sin-registro");
-    if (window._planNuevo && window._planNuevo.encontrado) { estado.plan = window._planNuevo; estado.irAlPlan = true; guardar(); if (typeof subirNube === "function") subirNube(); setTimeout(() => location.reload(), 600); return; }
-    guardar();  // se recarga para que todo parta limpio con el nombre nuevo
-    if (typeof subirNube === "function") subirNube();
-    setTimeout(() => location.reload(), 600);
-  });
-  $("#reg-cambiar").addEventListener("click", async (ev) => {
-    // (Agu, 27 dic) Antes estaba solo en este libro y al recargar volvía el nombre guardado en otro libro.
-    // Ahora: se sube lo pendiente, se guarda el avance de este joven aparte y se limpian todos los libros.
-    const b = ev.currentTarget; b.disabled = true; b.textContent = "Guardando…";
-    clearTimeout(_nubeTimer);
-    guardar();
-    try { await Promise.race([subirNube(), new Promise((ok) => setTimeout(ok, 4000))]); } catch (e) { /* queda en el aparato */ }
-    archivarTodo();
-    location.reload();
-  });
-  pintar();
-}
-
 function pedirRegistro() {
   if (estado.consejero) return true;
   alert("Antes de continuar, completa tus datos al inicio de la página para que tu avance quede guardado.");
@@ -468,6 +416,8 @@ function iniciarDesarrollo() {
       clearTimeout(t);
       t = setTimeout(() => { estado.desarrollo[ta.dataset.resp] = ta.value.trim(); guardar(); }, 400);
     });
+    // Al salir del cuadro se guarda al tiro: puede ir a "Mi portal" o a "Salir" antes de esos 400 ms
+    ta.addEventListener("change", () => { clearTimeout(t); estado.desarrollo[ta.dataset.resp] = ta.value.trim(); guardar(); });
   });
   $$("input[data-diario]").forEach((cb) => {
     const id = cb.dataset.diario;
@@ -771,15 +721,18 @@ function respuestasPlanas() {
   return out;
 }
 async function llamarNube(cuerpo) {
-  if (esEstaca() && cuerpo.accion !== "cargar") return { ok: false, estaca: true };
-  const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...cuerpo, reinicio: REINICIO }) });
-  return r.json();
+  if (esEstaca()) return { ok: false, estaca: true };
+  const r = await fetch(CONFIG.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...cuerpo, sesion: SES.sesion, reinicio: REINICIO }) });
+  const x = await r.json();
+  // La sesión terminó o su maestro le cambió la clave: entra de nuevo. Lo que alcanzó a hacer queda en el aparato
+  if (x && x.error === "sesion") { guardar(); localStorage.removeItem(K_SESION); pedirEntrada(true); }
+  return x;
 }
 function subirNube() {
   if (esEstaca()) { pintarNube("estaca"); return; }
   const c = estado.consejero;
   if (!CONFIG.ENDPOINT || !c || !c.nombre || tareasCerradas()) return;
-  const lecciones = $$(".m-leccion");
+  guardar();
   const cuerpo = {
     accion: "guardar", libro: CONFIG.CAPACITACION, nombre: c.nombre, barrio: c.barrio, estado,
     clases: Math.min(clasesDe(document), metaClases()), total: metaClases(),
@@ -789,7 +742,9 @@ function subirNube() {
   pintarNube("enviando");
   return llamarNube(cuerpo).then((r) => pintarNube(r && r.ok ? "ok" : "error")).catch(() => pintarNube("error"));
 }
-function programarNube() {
+// estado.mod: cuándo hizo algo por última vez. Con eso se sabe si lo más nuevo está en este aparato o en la planilla
+function programarNube(ev) {
+  if (ev && ev.type !== "online") { estado.mod = Date.now(); if (ev.type === "change") guardar(); }
   clearTimeout(_nubeTimer);
   _nubeTimer = setTimeout(subirNube, 3000);
 }
@@ -807,7 +762,8 @@ function iniciarNube() {
   document.addEventListener("change", programarNube);
   window.addEventListener("online", programarNube);
   document.addEventListener("click", (ev) => { if (ev.target.closest("#final-enviar")) setTimeout(subirNube, 600); });
-  if (estado.consejero?.nombre) programarNube();
+  // Al salir por el portal se sube lo último
+  window.antesDeSalir = () => { clearTimeout(_nubeTimer); return estado._heredado ? null : subirNube(); };
 }
 
 /* ---------- Plan personal según la planilla S4 (Agu, 11 dic) ----------
@@ -836,7 +792,7 @@ function pasajesDelPlan() {
 }
 function aplicarPlan() {
   // Antes de escribir el nombre no se muestra nada más (Agu, 11 dic)
-  document.body.classList.toggle("sin-registro", !estado.consejero);
+  document.body.classList.toggle("sin-registro", !estado.consejero || !!estado._heredado);
   const p = estado.plan, todos = pasajesTodos();
   // Deshacer marcas de un plan anterior
   (estado.planMarcadas || []).forEach((id) => { delete estado.secciones[id]; });
@@ -936,13 +892,15 @@ function iniciarPlan() {
     const s = document.body.classList.contains("plan-cero") && $("#recursos");
     if (s) setTimeout(() => { location.hash = s.id; s.scrollIntoView({ behavior: "smooth" }); }, 300);
   }
-  // Revisar si la planilla cambió (por ejemplo, la maestra marcó más clases)
-  const c = estado.consejero;
-  if (!CONFIG.ENDPOINT || !c || !c.nombre) return;
-  llamarNube({ accion: "plan", libro: CONFIG.CAPACITACION, nombre: c.nombre, barrio: c.barrio })
+  // Revisar si la planilla cambió (la maestra marcó más clases) o si avanzó en otro aparato
+  const c = estado.consejero, antes = estado.mod || 0;
+  if (!CONFIG.ENDPOINT || !c || !c.nombre || esEstaca()) return;
+  llamarNube({ accion: "cargar", libro: CONFIG.CAPACITACION, nombre: c.nombre, barrio: c.barrio })
     .then((r) => {
       if (!r || !r.ok) return;
-      if (JSON.stringify(r.plan || null) !== JSON.stringify(estado.plan || null)) { estado.plan = r.plan || null; guardar(); location.reload(); }
+      if (r.estado && (r.estado.mod || 0) > antes && (estado.mod || 0) === antes) { ponerDeLaNube(r); location.reload(); return; }
+      if (JSON.stringify(r.plan || null) !== JSON.stringify(estado.plan || null)) { estado.plan = r.plan || null; guardar(); location.reload(); return; }
+      programarNube();
     }).catch(() => {});
 }
 document.addEventListener("change", () => setTimeout(pintarPlan, 120));
@@ -1107,7 +1065,7 @@ async function borrarSubido(caja, i) {
   try {
     const r = await llamarNube({ accion: "borrarArchivo", libro: CONFIG.CAPACITACION, nombre: c.nombre, barrio: c.barrio, url: a.url });
     if (!r || !r.ok) throw new Error("error");
-    lista.splice(i, 1); guardar(); pintarSubidos(caja);
+    lista.splice(i, 1); guardar(); programarNube({}); pintarSubidos(caja);
     est.textContent = (a.tipo === "foto" ? "Foto eliminada." : "Audio eliminado.") + " Puedes enviar otro.";
   } catch (e) { est.textContent = "No se pudo eliminar. Revisa tu internet e inténtalo de nuevo."; }
 }
@@ -1117,7 +1075,7 @@ document.addEventListener("click", (ev) => {
 });
 async function subirArchivo(caja, blob, nombreArchivo) {
   const est = $(".subir__estado", caja), c = estado.consejero;
-  if (!c || !c.nombre) { est.textContent = "Primero escribe tu nombre arriba."; return; }
+  if (!c || !c.nombre) { est.textContent = "Primero entra por el Portal estudiantes."; return; }
   if (esEstaca()) { est.textContent = "En modo Estaca no se envían fotos ni audios."; return; }
   if (!CONFIG.ENDPOINT) { est.textContent = "No se pudo enviar."; return; }
   let tipo = blob.type || "";
@@ -1136,7 +1094,7 @@ async function subirArchivo(caja, blob, nombreArchivo) {
     if (!r || !r.ok) throw new Error((r && r.error) || "error");
     estado.archivos = estado.archivos || {};
     (estado.archivos[caja.dataset.subir] = estado.archivos[caja.dataset.subir] || []).push({ tipo: tipo.indexOf("image") === 0 ? "foto" : "audio", url: r.url, hora: new Date().toLocaleString("es-CL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) });
-    guardar(); pintarSubidos(caja);
+    guardar(); programarNube({}); pintarSubidos(caja);
     est.textContent = "";
   } catch (e) {
     est.textContent = e.message === "grande" ? "El archivo es muy grande. Prueba con uno más corto." : "No se pudo enviar. Revisa tu internet e inténtalo de nuevo.";
@@ -1425,26 +1383,27 @@ function iniciarFinal() {
   pintarFinal();
 }
 
-// (Agu, 27 dic) Si el nombre vino de otro libro, se trae de la nube lo que este joven ya hizo en este libro
+function ponerDeLaNube(r) {
+  localStorage.setItem(CLAVE, JSON.stringify({ ...r.estado, consejero: estado.consejero, plan: r.plan || null, _heredado: undefined, irAlPlan: true }));
+}
+// La primera vez que abre este libro en el aparato: se trae su plan y lo que ya hizo. Si en el aparato quedó algo más nuevo, vale eso
 async function revisarHeredado() {
   if (!estado._heredado) return false;
-  delete estado._heredado; guardar();
-  const c = estado.consejero;
-  if (!CONFIG.ENDPOINT || !c || !c.nombre || esEstaca() || Object.keys(estado.secciones || {}).length) return false;
+  const caja = $("#registro"), decir = (t) => { if (caja) { caja.classList.add("registro--buscando"); caja.innerHTML = `<p role="status">${t}</p>`; } };
+  decir("Estamos buscando tus tareas…");
   try {
-    const r = await llamarNube({ accion: "cargar", libro: CONFIG.CAPACITACION, nombre: c.nombre, barrio: "" });
-    if (r && r.ok && r.existe && r.estado) {
-      localStorage.setItem(CLAVE, JSON.stringify({ ...r.estado, consejero: { ...c, barrio: r.barrio || c.barrio || "" }, plan: r.plan || null }));
-      location.reload(); return true;
-    }
-  } catch (e) { /* sin internet */ }
-  return false;
+    const c = estado.consejero, r = await llamarNube({ accion: "cargar", libro: CONFIG.CAPACITACION, nombre: c.nombre, barrio: c.barrio });
+    if (!r || !r.ok) throw new Error((r && r.error) || "error");
+    if (r.estado && (r.estado.mod || 0) >= (estado.mod || 0)) ponerDeLaNube(r);
+    else { delete estado._heredado; estado.plan = r.plan || null; estado.irAlPlan = true; guardar(); }
+    location.reload();
+  } catch (e) { decir("No pudimos abrir tus tareas. Revisa tu internet y vuelve a cargar la página."); }
+  return true;
 }
 
 /* ---------- Inicio ---------- */
 (async () => {
   await cargarDatos();
-  iniciarRegistro();
   iniciarModulos();
   iniciarSecciones();
   iniciarRepasos();

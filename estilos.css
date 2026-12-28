@@ -608,3 +608,41 @@ body.tareas-cerradas #plan-aviso{display:block!important}
 .inicio-tit + .mosaico,.inicio-tit + .ficha{margin-top:20px}
 .ficha--ancha{display:grid;grid-template-columns:minmax(0,2fr) 3fr;gap:26px;align-items:center}
 @media (max-width:760px){.ficha--ancha{grid-template-columns:1fr;gap:0}}
+
+/* ---------- Portal estudiantes (Agu, 28 dic) ---------- */
+.entrada-maestros{gap:12px;align-items:center}
+.entrada-maestros b{font-size:16px;line-height:1.25;text-align:right}
+.entrada-maestros a{white-space:nowrap}
+.entrada-maestros a[aria-current]{background:var(--enlace);border-color:var(--enlace);color:#fff}
+.po-hola{text-align:center;font-weight:400;margin:28px 20px -30px}
+.po-entrar{max-width:440px;margin:5vh auto 0;padding:0 20px;min-height:62vh}
+.po-entrar h1,.po-mio h1{font:700 32px/1.2 "Roboto Slab",serif;margin:0 0 22px}
+.po-entrar label{display:block;font-weight:600;font-size:15px;line-height:24px;margin-top:18px}
+.po-entrar input{display:block;width:100%;height:48px;margin-top:5px;padding:0 12px;font:400 17px "Open Sans",sans-serif;border:1px solid #7c8689;border-radius:3px;background:#fff;color:var(--texto)}
+.po-clave{position:relative;display:block}
+.po-clave input{padding-right:78px}
+.po-clave button{position:absolute;right:0;top:0;height:48px;padding:0 14px;background:none;border:0;font:600 14px "Open Sans",sans-serif;color:var(--enlace);cursor:pointer}
+.po-entrar .boton-rojo{width:100%;height:48px;margin:24px 0 12px;font-size:16px;font-weight:600}
+.po-entrar p{margin:0 0 12px;font-size:15px;font-weight:400;color:#5a6366}
+.po-entrar .po-error{color:#a80028;font-weight:600}
+.po-error:empty,.po-pie:empty{display:none}
+.po-mio{max-width:1100px;margin:0 auto;padding:36px 20px 60px;min-height:62vh}
+.po-mio h1{margin:0}
+.po-mio h1+p,.po-pie{margin:4px 0 0;font-size:15px;font-weight:400;color:#4c5457}
+.po-mio h2{font-size:20px;font-weight:700;margin:38px 0 4px}
+.po-mio .mosaico,.po-mio .ficha--ancha{margin-top:18px}
+.po-libro{display:flex;flex-direction:column}
+.po-libro .boton-rojo{margin-top:auto;padding:12px;height:48px;text-align:center;font-size:16px;font-weight:600}
+.po-libro .po-listo{font-weight:700;color:#0b6f36}
+.po-va{height:8px;margin:8px 0 16px;border-radius:4px;background:#e1e6e7;overflow:hidden}
+.po-va i{display:block;height:100%;background:var(--pfj-verde)}
+.po-aviso{font-weight:400;background:var(--gris-suave);padding:16px 18px;margin:26px 0 0}
+.po-pie{margin-top:28px}
+.po-entrar :focus-visible,.entrada-maestros a:focus-visible{outline:3px solid var(--pfj-celeste);outline-offset:2px}
+/* El joven ya entró por el portal: el cuadro del nombre no se usa */
+.registro#registro:not(.registro--buscando){display:none}
+@media (max-width:760px){
+  .entrada-maestros{gap:8px;padding:12px 14px 0}
+  .entrada-maestros a{padding:9px 12px}
+  .po-hola{margin-bottom:-12px}
+}
