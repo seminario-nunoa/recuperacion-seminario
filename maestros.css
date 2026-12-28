@@ -259,3 +259,12 @@ html:has(.pm-lado[open]) { overflow: hidden; }
 }
 .pm-abre { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin: 0 0 12px; padding: 12px 18px; border: 1px solid #cfd5d7; border-radius: 4px; background: #fff; color: var(--texto); font-size: 17px; font-weight: 700; text-align: left; cursor: pointer; }
 .pm-abre .pm-nota { flex: none; color: var(--enlace); font-weight: 600; } .pm-abre:hover { border-color: var(--pfj-azul); }
+/* Ayuda (?) */
+.pm-que { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; min-height: 0; margin: 0 0 0 4px; padding: 0; border: 1.5px solid var(--pfj-azul); border-radius: 50%; background: #fff; color: var(--pfj-azul); font: 700 15px/1 "Open Sans", sans-serif; vertical-align: middle; cursor: pointer; }
+.pm-que::after { content: ""; position: absolute; inset: -10px; } /* más fácil de apretar en el celular */
+.pm-que:hover, .pm-ayudame:hover .pm-que { background: var(--pfj-azul); color: #fff; }
+.pm-ayudame { display: inline-flex; align-items: center; gap: 9px; } .pm-ayudame .pm-que { margin: 0; }
+.pm-pasos { margin: 4px 0 0; padding: 0; list-style: none; counter-reset: paso; }
+.pm-pasos li { counter-increment: paso; position: relative; padding: 13px 0 13px 40px; border-bottom: 1px solid #e3e7e8; line-height: 1.5; }
+.pm-pasos li::before { content: counter(paso) "."; position: absolute; left: 4px; top: 10px; font: 700 20px/1.5 "Roboto Slab", serif; color: var(--pfj-azul); }
+.pm-lado .pm-pasos__nota { margin: 18px 0 0; color: #4c5558; line-height: 1.5; }
