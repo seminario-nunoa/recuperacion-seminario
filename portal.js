@@ -16,7 +16,9 @@
   // Aquí se anota qué páginas ya tienen su versión en portugués; en las demás el selector dice "em breve".
   const PARES = { "index.html": "index-pt.html", "nuevo-testamento.html": "novo-testamento.html", "libro-de-mormon.html": "livro-de-mormon.html", "antiguo-testamento.html": "velho-testamento.html", "doctrina-y-convenios.html": "doutrina-e-convenios.html" };
   const K_ID = "seminario-idioma", K_SITIO = "seminario-idioma-sitio", PAGINA = location.href.split(/[?#]/)[0].slice(RAIZ.length) || "index.html";
-  const enEs = (p) => Object.keys(PARES).find((k) => PARES[k] === p) || p, enPt = (p) => PARES[enEs(p)] || "";
+  // Las tareas de 2027 tienen el mismo nombre en la carpeta pt/
+  const enEs = (p) => Object.keys(PARES).find((k) => PARES[k] === p) || p.replace("tareas-2027/pt/", "tareas-2027/");
+  const enPt = (p) => PARES[enEs(p)] || (/^tareas-2027\/./.test(p) ? enEs(p).replace("tareas-2027/", "tareas-2027/pt/") : "");
   const PAG_PT = document.body.dataset.idioma === "pt";
   // Manda lo que eligió en el selector; si no ha elegido, el idioma que tiene en la planilla
   const elegido = () => localStorage.getItem(K_ID) || (ses && ses.portal ? (ses.portal.idioma === "pt" ? "pt" : "es") : "");
@@ -24,7 +26,7 @@
     const otra = PAG_PT ? enEs(PAGINA) : enPt(PAGINA);
     if (otra && otra !== PAGINA) { window.IDIOMA_CAMBIA = true; document.documentElement.style.visibility = "hidden"; location.replace(RAIZ + otra + location.search + location.hash); return; }
   }
-  const PT = PAG_PT || elegido() === "pt" || (EN_PORTAL && !elegido() && Object.values(PARES).includes(new URLSearchParams(location.search).get("ir")));
+  const PT = PAG_PT || elegido() === "pt" || (EN_PORTAL && !elegido() && ((x) => !!x && enEs(x) !== x)(new URLSearchParams(location.search).get("ir")));
   if (EN_PORTAL && PT) document.documentElement.lang = "pt-BR";
   const T = (es, pt) => PT ? pt : es;
   const inicio = () => RAIZ + T("index.html", "index-pt.html");
@@ -63,10 +65,14 @@
 
   /* ---------- Selector de idioma ---------- */
   // En qué pasaje va y cuánto ha bajado en él, para seguir en el mismo lugar al cambiar
+  const BLOQUES = ".columna p, .columna li, .columna h2, .columna h3, .columna h4, .columna h5, .columna textarea"; // las tareas no tienen secciones con id
   function sitio() {
     let el = null;
     document.querySelectorAll("section[id],.modulo[id],[data-seccion][id]").forEach((e) => { if (e.getClientRects().length && e.getBoundingClientRect().top <= innerHeight * .35 && e.getBoundingClientRect().bottom > 0) el = e; });
-    if (!el) return null;
+    if (!el) {
+      const n = [...document.querySelectorAll(BLOQUES)].findIndex((e) => e.getClientRects().length && e.getBoundingClientRect().bottom > innerHeight * .35);
+      return document.querySelector(".t-clase") && scrollY > 200 && n >= 0 ? { n, va: 0 } : null;
+    }
     const r = el.getBoundingClientRect();
     return { id: el.id, va: (innerHeight * .35 - r.top) / r.height };
   }
@@ -77,7 +83,7 @@
     if (EN_PORTAL) return location.reload();
     const s = sitio();
     sessionStorage.setItem(K_SITIO, JSON.stringify(s || {}));
-    location.replace(RAIZ + (a === "pt" ? enPt(PAGINA) : enEs(PAGINA)) + location.search + (s ? "#" + s.id : ""));
+    location.replace(RAIZ + (a === "pt" ? enPt(PAGINA) : enEs(PAGINA)) + location.search + (s && s.id ? "#" + s.id : ""));
   }
   function selector() {
     const hay = EN_PORTAL || !!enPt(PAGINA), pt = EN_PORTAL ? PT : PAG_PT;
@@ -89,8 +95,9 @@
     const s = JSON.parse(sessionStorage.getItem(K_SITIO) || "null"); sessionStorage.removeItem(K_SITIO);
     if (s) {
       window.IDIOMA_CAMBIADO = true;
-      if (s.id) addEventListener("load", () => setTimeout(() => {
-        const e = document.getElementById(s.id); if (!e || !e.getClientRects().length) return;
+      const alCargar = (f) => document.readyState === "complete" ? f() : addEventListener("load", f);
+      if (s.id || s.n >= 0) alCargar(() => setTimeout(() => {
+        const e = s.id ? document.getElementById(s.id) : document.querySelectorAll(BLOQUES)[s.n]; if (!e || !e.getClientRects().length) return;
         const r = e.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + r.height * s.va - innerHeight * .35, behavior: "instant" });
       }, 400));
     }
@@ -121,7 +128,7 @@
   /* ---------- portal.html: la entrada, y adentro "Mi portal" ---------- */
   const caja = document.getElementById("portal"), q = new URLSearchParams(location.search);
   // Solo páginas de este sitio: "libro-de-mormon.html" o "tareas-2027/clase-007.html"
-  const ir = /^(tareas-2027\/)?[a-z0-9-]+\.html$/.test(q.get("ir") || "") ? q.get("ir") : "";
+  const ir = /^(tareas-2027\/(pt\/)?)?[a-z0-9-]+\.html$/.test(q.get("ir") || "") ? q.get("ir") : "";
   const FOTO = { LDM: [T("Libro de Mormón", "O Livro de Mórmon"), 2024, "img-1", T("libro-de-mormon.html", "livro-de-mormon.html")], DYC: [T("Doctrina y Convenios", "Doutrina e Convênios"), 2025, "img-2", T("doctrina-y-convenios.html", "doutrina-e-convenios.html")],
     AT: [T("Antiguo Testamento", "Velho Testamento"), 2026, "img-3", T("antiguo-testamento.html", "velho-testamento.html")], NT: [T("Nuevo Testamento", "Novo Testamento"), 2023, "img-nt23", T("nuevo-testamento.html", "novo-testamento.html")] };
   const SIN_RED = T("No se pudo conectar. Revisa tu internet e inténtalo de nuevo.", "Não foi possível conectar. Verifique sua internet e tente de novo.");

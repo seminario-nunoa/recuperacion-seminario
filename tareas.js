@@ -12,16 +12,18 @@
   const plano = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/\s+/g, " ");
   const leer = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
   const NUM = document.body.dataset.clase || "";
+  // tareas-2027/pt/ son las mismas clases en portugués. A la planilla siempre llega lo mismo
+  const PT = document.body.dataset.idioma === "pt", T = (es, pt) => PT ? pt : es;
 
   /* ---------- Lo guardado ---------- */
   // (Agu, 28 dic) Portal estudiantes: ya entró con su nombre y su clave. Si no, se le pide y vuelve a esta misma clase
   const K_SESION = "seminario-portal", SES = leer(K_SESION), RAIZ = document.currentScript.src.replace(/[^/]*$/, "");
   function pedirEntrada(salio) {
     document.documentElement.style.visibility = "hidden";
-    location.replace(RAIZ + "portal.html?ir=tareas-2027/" + (location.pathname.split("/").pop() || "index.html") + (salio ? "&salio=1" : ""));
+    location.replace(RAIZ + "portal.html?ir=tareas-2027/" + (PT ? "pt/" : "") + (location.pathname.split("/").pop() || "index.html") + (salio ? "&salio=1" : ""));
   }
   if (!SES) return pedirEntrada();
-  const barra = document.createElement("script"); barra.src = RAIZ + "portal.js?v=20261228ie"; document.body.append(barra); // botones de arriba
+  const barra = document.createElement("script"); barra.src = RAIZ + "portal.js?v=20261228if"; barra.onload = () => { if (window.IDIOMA_CAMBIADO && NUM) programar(); }; document.body.append(barra); // botones de arriba
   let est = leer(CLAVE) || {};
   if (est.nombre && plano(est.nombre) !== plano(SES.nombre)) { // lo de otro joven se guarda aparte
     if (plano(est.nombre) !== "estaca") localStorage.setItem(CLAVE + "@" + plano(est.nombre), JSON.stringify(est));
@@ -81,9 +83,9 @@
   function decir(t) { if ($("t-nube")) $("t-nube").textContent = t; }
   function programar() {
     guardar();
-    if (!enLinea()) { decir(est.nombre && !esEstaca() ? "Guardado en este aparato." : ""); return; }
-    decir("Guardando…"); clearTimeout(reloj);
-    reloj = setTimeout(() => subir().then(() => decir("Guardado.")).catch((e) => decir(e.message === "noaprobado" ? "" : "Sin conexión. Quedó guardado en este aparato.")), 3000);
+    if (!enLinea()) { decir(est.nombre && !esEstaca() ? T("Guardado en este aparato.", "Salvo neste aparelho.") : ""); return; }
+    decir(T("Guardando…", "Salvando…")); clearTimeout(reloj);
+    reloj = setTimeout(() => subir().then(() => decir(T("Guardado.", "Salvo."))).catch((e) => decir(e.message === "noaprobado" ? "" : T("Sin conexión. Quedó guardado en este aparato.", "Sem conexão. Ficou salvo neste aparelho."))), 3000);
   }
   window.addEventListener("online", () => { if (est.nombre) programar(); });
 
@@ -92,7 +94,7 @@
     document.body.classList.toggle("t-sin-nombre", !est.nombre);
     document.body.classList.toggle("t-cerrado", !!(enLinea() && est.cerrado));
     document.body.classList.toggle("t-no-marcada", !!(NUM && est.nombre && !est.cerrado && !leToca(NUM)));
-    if ($("t-hola")) $("t-hola").textContent = esEstaca() ? "Estaca: puedes revisar todas las clases y no se guarda nada." : est.nombre || "";
+    if ($("t-hola")) $("t-hola").textContent = esEstaca() ? T("Estaca: puedes revisar todas las clases y no se guarda nada.", "Estaca: você pode ver todas as aulas e nada é salvo.") : est.nombre || "";
   }
 
   /* ---------- Una clase ---------- */
@@ -122,9 +124,9 @@
       cajas.forEach((t) => { t.nextElementSibling.textContent = t.value.length + " / 500"; });
       const n = faltan(), c = est.clases[NUM] || {}, foto = (c.a || []).length > 0;
       const cambio = c.envio && JSON.stringify(c.envio.filas) !== JSON.stringify(filas());
-      $("t-cuenta").textContent = c.envio && !cambio && devuelta(NUM) ? "Tu maestra la revisó y te falta completar algo. Corrige tus respuestas y envíala otra vez." : c.envio && !cambio ? "Ya enviaste esta clase a tu maestra." : n === 0 ? "Ya respondiste todo lo de esta clase." :
-        (n === 1 ? "Te falta 1 respuesta" : "Te faltan " + n + " respuestas") + (foto ? ". Si están en la foto o el audio que subiste, puedes enviar igual." : ". También puedes responder en tu cuaderno y subir una foto.");
-      $("t-enviar").textContent = c.envio ? "Enviar los cambios" : "Enviar a mi maestra";
+      $("t-cuenta").textContent = c.envio && !cambio && devuelta(NUM) ? T("Tu maestra la revisó y te falta completar algo. Corrige tus respuestas y envíala otra vez.", "Sua professora a revisou e falta completar algo. Corrija suas respostas e envie-a de novo.") : c.envio && !cambio ? T("Ya enviaste esta clase a tu maestra.", "Você já enviou esta aula à sua professora.") : n === 0 ? T("Ya respondiste todo lo de esta clase.", "Você já respondeu a tudo desta aula.") :
+        (n === 1 ? T("Te falta 1 respuesta", "Falta 1 resposta") : T("Te faltan " + n + " respuestas", "Faltam " + n + " respostas")) + (foto ? T(". Si están en la foto o el audio que subiste, puedes enviar igual.", ". Se estiverem na foto ou no áudio que você enviou, pode enviar mesmo assim.") : T(". También puedes responder en tu cuaderno y subir una foto.", ". Você também pode responder em seu caderno e enviar uma foto."));
+      $("t-enviar").textContent = c.envio ? T("Enviar los cambios", "Enviar as alterações") : T("Enviar a mi maestra", "Enviar à minha professora");
       $("t-enviar").disabled = !est.nombre || (n > 0 && !foto) || (c.envio && !cambio);
     }
     function anotar() {
@@ -139,8 +141,8 @@
     contar();
     $("t-enviar").addEventListener("click", async () => {
       const msg = $("t-msg"), c = clase(), antes = c.envio;
-      if (esEstaca()) { msg.textContent = "En modo Estaca no se envía nada."; return; }
-      if (!ABIERTO) { msg.textContent = "Todavía no se puede enviar. Tus respuestas quedaron guardadas en este aparato."; return; }
+      if (esEstaca()) { msg.textContent = T("En modo Estaca no se envía nada.", "No modo Estaca nada é enviado."); return; }
+      if (!ABIERTO) { msg.textContent = T("Todavía no se puede enviar. Tus respuestas quedaron guardadas en este aparato.", "Ainda não é possível enviar. Suas respostas ficaram salvas neste aparelho."); return; }
       clearTimeout(reloj); $("t-enviar").disabled = true; msg.textContent = "Enviando…";
       const fs = filas();
       // Lo que borró después de enviar llega vacío, para que la maestra no vea una respuesta vieja
@@ -151,10 +153,10 @@
         await subir();
         est.completar = (est.completar || []).filter((n) => n !== NUM);
         d.envio.filas = filas(); guardar();
-        msg.textContent = "Listo. Tu maestra ya puede leerla."; programar();
+        msg.textContent = T("Listo. Tu maestra ya puede leerla.", "Pronto. Sua professora já pode ler."); programar();
       } catch (e) {
         const d = clase(); if (antes) d.envio = antes; else delete d.envio; guardar();
-        msg.textContent = e.message === "noencontrado" ? "No encontramos tu nombre. Habla con tu maestra." : e.message === "noaprobado" ? "Tus tareas todavía no están abiertas. Habla con tu maestra." : e.message === "recargar" ? "Vuelve a cargar la página e inténtalo otra vez." : "No se pudo enviar. Revisa tu internet e inténtalo de nuevo.";
+        msg.textContent = e.message === "noencontrado" ? T("No encontramos tu nombre. Habla con tu maestra.", "Não encontramos seu nome. Fale com sua professora.") : e.message === "noaprobado" ? T("Tus tareas todavía no están abiertas. Habla con tu maestra.", "Suas tarefas ainda não estão abertas. Fale com sua professora.") : e.message === "recargar" ? T("Vuelve a cargar la página e inténtalo otra vez.", "Recarregue a página e tente de novo.") : T("No se pudo enviar. Revisa tu internet e inténtalo de nuevo.", "Não foi possível enviar. Verifique sua internet e tente de novo.");
       }
       contar();
     });
@@ -165,11 +167,11 @@
       const ul = $("t-subidos"); ul.textContent = "";
       ((est.clases[NUM] || {}).a || []).forEach((a, i) => {
         const li = document.createElement("li"), b = document.createElement("button");
-        li.textContent = a.tipo === "foto" ? "Foto subida " : "Audio subido "; b.type = "button"; b.className = "subir__borrar"; b.textContent = "Eliminar";
+        li.textContent = a.tipo === "foto" ? T("Foto subida ", "Foto enviada ") : T("Audio subido ", "Áudio enviado "); b.type = "button"; b.className = "subir__borrar"; b.textContent = T("Eliminar", "Excluir");
         b.addEventListener("click", async () => {
-          aviso.textContent = "Eliminando…";
+          aviso.textContent = T("Eliminando…", "Excluindo…");
           try { const r = await llamar({ accion: "borrarArchivo", url: a.url }); if (!r.ok) throw 0; clase().a.splice(i, 1); clase().mod = Date.now(); pintar(); contar(); programar(); aviso.textContent = ""; }
-          catch (e) { aviso.textContent = "No se pudo eliminar. Revisa tu internet e inténtalo de nuevo."; }
+          catch (e) { aviso.textContent = T("No se pudo eliminar. Revisa tu internet e inténtalo de nuevo.", "Não foi possível excluir. Verifique sua internet e tente de novo."); }
         });
         li.append(b); ul.append(li);
       });
@@ -184,11 +186,11 @@
     $("t-archivo").addEventListener("change", async (ev) => {
       let f = ev.target.files[0]; ev.target.value = "";
       if (!f) return;
-      if (esEstaca()) { aviso.textContent = "En modo Estaca no se envía nada."; return; }
-      if (!ABIERTO) { aviso.textContent = "Todavía no se pueden subir fotos ni audios."; return; }
+      if (esEstaca()) { aviso.textContent = T("En modo Estaca no se envía nada.", "No modo Estaca nada é enviado."); return; }
+      if (!ABIERTO) { aviso.textContent = T("Todavía no se pueden subir fotos ni audios.", "Ainda não é possível enviar fotos nem áudios."); return; }
       const foto = f.type.startsWith("image/"), nombre = f.name;
-      if (!foto && !f.type.startsWith("audio/")) { aviso.textContent = "Solo se pueden subir fotos o audios."; return; }
-      aviso.textContent = "Subiendo. No cierres la página."; caja.classList.add("subir--enviando");
+      if (!foto && !f.type.startsWith("audio/")) { aviso.textContent = T("Solo se pueden subir fotos o audios.", "Só é possível enviar fotos ou áudios."); return; }
+      aviso.textContent = T("Subiendo. No cierres la página.", "Enviando. Não feche a página."); caja.classList.add("subir--enviando");
       try {
         if (foto) f = await achicar(f);
         if (f.size > MAX_ARCHIVO) throw new Error("grande");
@@ -197,7 +199,7 @@
         if (!r.ok) throw new Error(r.error);
         const c = clase(); c.a = c.a || []; c.a.push({ tipo: foto ? "foto" : "audio", url: r.url }); c.mod = Date.now();
         pintar(); contar(); programar(); aviso.textContent = "";
-      } catch (e) { aviso.textContent = e.message === "grande" ? "El archivo es muy grande. Prueba con uno más corto." : "No se pudo subir. Revisa tu internet e inténtalo de nuevo."; }
+      } catch (e) { aviso.textContent = e.message === "grande" ? T("El archivo es muy grande. Prueba con uno más corto.", "O arquivo é muito grande. Tente com um mais curto.") : T("No se pudo subir. Revisa tu internet e inténtalo de nuevo.", "Não foi possível enviar. Verifique sua internet e tente de novo."); }
       caja.classList.remove("subir--enviando");
     });
     pintar();
@@ -209,7 +211,7 @@
     $$(".t-lista li").forEach((li) => {
       const c = est.clases[li.dataset.n], e = li.querySelector(".t-estado");
       e.classList.toggle("t-estado--falta", devuelta(li.dataset.n));
-      e.textContent = devuelta(li.dataset.n) ? "Te falta completar" : !c ? "" : c.envio ? "Enviada" : Object.keys(c.r || {}).length || (c.a || []).length ? "Empezada" : "";
+      e.textContent = devuelta(li.dataset.n) ? T("Te falta completar", "Falta completar") : !c ? "" : c.envio ? "Enviada" : Object.keys(c.r || {}).length || (c.a || []).length ? T("Empezada", "Começada") : "";
     });
   }
   function iniciarLista() {
@@ -220,7 +222,7 @@
       filas.forEach((f) => { f.hidden = !leToca(f.dataset.n); }); ocultar();
       document.querySelector(".t-buscar").hidden = true;
       const hay = filas.some((f) => !f.hidden);
-      $("t-guia").textContent = hay ? "Estas son las clases que te marcó tu maestra. Haz cada una completa." : listo ? "Tu maestra todavía no te ha marcado clases. Habla con ella." : "Buscando tus clases…";
+      $("t-guia").textContent = hay ? T("Estas son las clases que te marcó tu maestra. Haz cada una completa.", "Estas são as aulas que sua professora marcou para você. Faça cada uma por completo.") : listo ? T("Tu maestra todavía no te ha marcado clases. Habla con ella.", "Sua professora ainda não marcou aulas para você. Fale com ela.") : T("Buscando tus clases…", "Procurando suas aulas…");
     }
     $("t-busca").addEventListener("input", (e) => {
       const q = plano(e.target.value), n = /^\d+$/.test(q);
@@ -229,7 +231,7 @@
       $("t-nada").hidden = filas.some((f) => !f.hidden);
     });
     pintarTodo(!!est.tareas);
-    if (enLinea()) traer().then(() => pintarTodo(true)).catch((e) => { if (e.message !== "noaprobado" && !filas.some((f) => !f.hidden)) $("t-guia").textContent = "No pudimos ver tus clases. Revisa tu internet y vuelve a cargar la página."; });
+    if (enLinea()) traer().then(() => pintarTodo(true)).catch((e) => { if (e.message !== "noaprobado" && !filas.some((f) => !f.hidden)) $("t-guia").textContent = T("No pudimos ver tus clases. Revisa tu internet y vuelve a cargar la página.", "Não conseguimos ver suas aulas. Verifique sua internet e recarregue a página."); });
   }
 
   // Al salir por el portal se sube lo último
