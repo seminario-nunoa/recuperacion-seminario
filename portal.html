@@ -24,25 +24,22 @@
 .po-entrar p{margin:0 0 12px;font-size:15px;font-weight:400;color:#5a6366}
 .po-entrar .po-error{color:#a80028;font-weight:600}
 .po-error:empty{display:none}
-.po-mio{max-width:760px;margin:0 auto;padding:36px 20px 60px}
+.po-mio{max-width:1100px;margin:0 auto;padding:36px 20px 60px}
 .po-mio header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
 .po-mio h1{font:700 32px/1.2 "Roboto Slab",serif;margin:0}
 .po-mio header p{margin:4px 0 0;font-size:15px;font-weight:400;color:#4c5457}
 .po-mio h2{font-size:20px;font-weight:700;margin:38px 0 4px}
-.po-libro{display:grid;grid-template-columns:1fr auto;gap:4px 24px;align-items:center;padding:20px 0;border-bottom:1px solid #d9dedf}
-.po-libro h3{margin:0;font-size:18px;font-weight:700}
-.po-libro p{margin:0;font-size:15px;font-weight:400;color:#4c5457}
-.po-libro .boton-rojo{grid-row:1/4;grid-column:2;padding:12px 24px;font-size:15px;font-weight:600;min-height:44px}
-.po-libro .po-listo{grid-row:1/4;grid-column:2;font-weight:700;color:#0b6f36}
-.po-va{height:8px;margin:6px 0;border-radius:4px;background:#e1e6e7;overflow:hidden}
+.po-mio .mosaico{margin-top:18px}
+.po-libro{display:flex;flex-direction:column}
+.po-libro .boton-rojo{margin-top:auto;height:48px;font-size:16px;font-weight:600}
+.po-libro .po-listo{font-weight:700;color:#0b6f36}
+.po-va{height:8px;margin:8px 0 16px;border-radius:4px;background:#e1e6e7;overflow:hidden}
 .po-va i{display:block;height:100%;background:var(--pfj-verde)}
 .po-aviso{font-weight:400;background:var(--gris-suave);padding:16px 18px;margin:26px 0 0}
 input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--pfj-celeste);outline-offset:2px}
 @media (max-width:760px){
   .entrada-maestros{gap:8px;padding:12px 14px 0}
   .entrada-maestros a{padding:9px 12px}
-  .po-libro{grid-template-columns:1fr}
-  .po-libro .boton-rojo,.po-libro .po-listo{grid-row:auto;grid-column:1;margin-top:8px}
   .po-demo button{display:block}
 }
 </style>
@@ -116,14 +113,15 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
   }
   addEventListener("hashchange", () => { if (location.hash === "#entrar" || !$("#portal").hidden || dentro) pintar(); });
   function mostrar(g) {
-    const filas = (g.libros || []).map(([t, anio, va, debe]) => `<div class="po-libro"><h3>${t}, ${anio}</h3>` + (debe
+    const FOTO = { 2024: "img-1", 2025: "img-2", 2026: "img-3" }; // las mismas fotos de las fichas del inicio
+    const filas = (g.libros || []).map(([t, anio, va, debe]) => `<article class="ficha po-libro"><div class="ficha__img ${FOTO[anio]}"><span class="num">${anio}</span></div><h3>${t}</h3>` + (debe
       ? `<p>${va ? `Llevas ${va} de ${debe} clases por recuperar` : `Tienes ${debe} clases por recuperar`}</p><div class="po-va" aria-hidden="true"><i style="width:${Math.round(va / debe * 100)}%"></i></div><button type="button" class="boton-rojo" data-libro="${t}">${va ? "Seguir" : "Empezar"}</button>`
-      : `<p>No debes clases de este libro.</p><span class="po-listo">Listo</span>`) + `</div>`).join("");
+      : `<p>No debes clases de este libro.</p><span class="po-listo">Listo</span>`) + `</article>`).join("");
     $("#mio").innerHTML = `<main class="po-mio"><header><div><h1 tabindex="-1">Hola, ${g.nombre.split(" ")[0]}</h1><p>Barrio ${g.barrio}</p></div><button type="button" class="boton-borde" id="salir">Salir</button></header>` +
       (g.cerrado ? `<p class="po-aviso"><b>Tus tareas todavía no están abiertas.</b> Habla con tu maestro o maestra para que te las abra. Después entra de nuevo aquí.</p>`
-        : `<h2>Recupera un año</h2>${filas}<h2>Tareas de 2027</h2><div class="po-libro"><h3>Nuevo Testamento, 2027</h3><p style="grid-column:1/-1">Próximamente. Si faltas a una clase, aquí la harás.</p></div><p class="po-error" role="status" style="color:inherit"></p>`) + `</main>`;
+        : `<h2>Recupera un año</h2><div class="mosaico">${filas}</div><p class="po-error" role="status" style="color:inherit"></p><h2>Tareas de 2027</h2><article class="ficha ficha--ancha" style="margin-top:18px"><div class="ficha__img img-nt prox"><span class="num">2027</span></div><div><h3>Nuevo Testamento</h3><p>Si faltas a una clase durante 2027, aquí la harás.</p></div></article>`) + `</main>`;
     $("#salir").addEventListener("click", () => { location.hash = ""; });
-    $("#mio").onclick = (ev) => { const l = ev.target.dataset.libro; if (l) $("#mio .po-error").textContent = `Aquí se abre ${l}, sin pedir el nombre otra vez. En la demo los libros no se abren.`; };
+    $("#mio").onclick = (ev) => { const l = ev.target.dataset.libro; const t = $("#mio .po-error"); if (l) t.textContent = `Aquí se abre ${l}, sin pedir el nombre otra vez. En la demo los libros no se abren.`, t.scrollIntoView({ block: "center" }); };
     $("#mio h1").focus({ preventScroll: true });
   }
   // El inicio es el mismo de siempre
