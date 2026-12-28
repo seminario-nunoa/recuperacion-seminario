@@ -316,14 +316,14 @@
     cumple: ["Ya cumplen", "Tienen completas las clases, lecturas y evaluaciones hasta 2026. Les falta solo aprobar 2027.", (j) => situacion(j) === "Cumple"],
     recupera: ["En recuperación", "Sus maestros están trabajando con ellos.", (j) => situacion(j) === "En recuperación"],
     mios: ["Mis jóvenes", "Los que elegiste para trabajar.", (j) => j.mio],
-    miosCumplen: ["Ya cumplen", "Tienen completas las clases, lecturas y evaluaciones hasta 2026. Les falta solo aprobar 2027.", (j) => j.mio && comoEsta(j) === "Cumple"],
-    miosVan: ["En recuperación", "Ya empezaron sus tareas en la página, y todavía les faltan.", (j) => j.mio && comoEsta(j) === "En recuperación"],
-    miosParten: ["Aún no empiezan", "Tienen las tareas abiertas, y no han hecho ninguna.", (j) => j.mio && comoEsta(j) === "Aún no empieza"],
+    miosCumplen: ["Ya cumplen", "De los que elegiste, tienen completas las clases, lecturas y evaluaciones hasta 2026. Les falta solo aprobar 2027.", (j) => j.mio && comoEsta(j) === "Cumple"],
+    miosVan: ["En recuperación", "De los que elegiste, ya empezaron sus tareas en la página y todavía les faltan.", (j) => j.mio && comoEsta(j) === "En recuperación"],
+    miosParten: ["Aún no empiezan", "De los que elegiste, tienen las tareas abiertas y no han hecho ninguna.", (j) => j.mio && comoEsta(j) === "Aún no empieza"],
     sin: ["Sin asignar", "Todavía deben, y ningún maestro los ha elegido para trabajar.", (j) => situacion(j) === "Sin asignar"],
     ...Object.fromEntries(Object.keys(LIBROS).map((c) => ["libro" + c, [`Les falta ${LIBROS[c]}`, "Todavía no completan las clases, lecturas y evaluaciones de este libro.", (j) => leFalta(j, c)]])),
     ...Object.fromEntries(TRAMOS.map(([t, f], i) => ["tramo" + i, [`${t} ${i === 3 ? "crédito" : "créditos"}`, "Para graduarse se necesitan 4.", (j) => f(creditos(j))]]))
   };
-  const cuadrosMaestro = () => `<ul class="pm-cifras">${["mios", "miosCumplen", "miosVan", "miosParten"].map((g) => `<li><button data-grupo="${g}"><b>${datos.jovenes.filter(GRUPOS[g][2]).length}</b><span>${GRUPOS[g][0]}</span><small>${GRUPOS[g][1]}</small></button></li>`).join("")}</ul><p class="pm-suave">Aprieta un número para ver quiénes son y cómo van.</p>`;
+  const cuadrosMaestro = () => `<ul class="pm-cifras">${["mios", "miosCumplen", "miosVan", "miosParten"].map((g) => `<li><button data-grupo="${g}"><b>${datos.jovenes.filter(GRUPOS[g][2]).length}${g === "mios" ? "" : `<i> de ${datos.jovenes.filter((j) => j.mio).length}</i>`}</b><span>${GRUPOS[g][0]}</span><small>${GRUPOS[g][1]}</small></button></li>`).join("")}</ul><p class="pm-suave">Aprieta un número para ver quiénes son y cómo van.</p>`;
   function resumenEstaca(barrios) {
     const js = datos.jovenes, de = (g, xs = js) => xs.filter(GRUPOS[g][2]), alcanzan = js.filter(puede).length, empezaron = de("recupera").filter((j) => estadoJoven(j) !== "Aún no empieza").length;
     const orden = [...barrios].sort((a, b) => a.localeCompare(b, "es"));
@@ -885,6 +885,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228n"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228o"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();

@@ -279,3 +279,4 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 /* Con los cuatro libros la tabla lleva más columnas: el nombre cede ancho y el estado no se sale de su celda */
 @media (min-width: 761px) { .pm-hoja th:first-child { width: 22%; } .pm-hoja td.pm-ancha { font-size: 13px; padding-left: 2px; padding-right: 2px; } }
 @media (max-width: 480px) { .pm-hoja thead th { font-size: 10.5px; letter-spacing: -.2px; padding: 0 1px; } .pm-hoja th:first-child { width: 30%; } }
+.pm-cifras b i { font: 400 15px "Open Sans", sans-serif; color: #5a6366; }
