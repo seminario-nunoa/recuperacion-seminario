@@ -716,7 +716,7 @@
     const est = comoEsta, ESTS = datos.elige ? EN_BARRIO : EN_ESTACA;
     if (!datos.elige) $("#pm-conteo").innerHTML = ESTS.map((e) => [e, base.filter((j) => est(j) === e).length]).map(([e, n]) => `<span>${e} <b>${n}</b></span>`).join("");
     const js = base.filter((j) => (!filtro.texto.trim() || llano(alDerecho(j.nombre)).includes(llano(filtro.texto.trim()))) && (!filtro.revisar || pendientes(j)) && (!filtro.estado || est(j) === filtro.estado));
-    // Van los tres libros aunque ya los tenga completos. El Nuevo Testamento es el curso de 2027: mientras WISE no traiga sus clases, dice cuándo parte
+    // Van los cuatro libros aunque ya los tenga completos. El Nuevo Testamento es solo lo que debe de 2023: lo de 2027 va en su propia parte (Agu, 28 dic)
     const comoVan = [...Object.keys(LIBROS).map((x) => [x, `<abbr title="${LIBROS[x]}">${CORTO[x]}</abbr>`, (j) => leFalta(j, x) ? empezo(j.libros[x]) ? 1 : 0 : 2, (j) => !leToca(j, x) ? `<td class="pm-req--no">No debe</td>` : !leFalta(j, x) ? `<td class="pm-req--ok">Listo</td>` : empezo(j.libros[x]) ? `<td class="pm-req--va">En curso</td>` : `<td class="pm-req--falta">Falta</td>`]),
       ["avance", "Progreso", progreso, (j) => { const n = progreso(j); return `<td class="pm-ancha">${n} %${datos.elige ? `<span class="pm-barra"><i style="width:${n}%"></i></span>` : barra75(situacion(j) === "Cumple" ? { tenia: 1, recupero: 0, necesita: 1 } : camino(j))}</td>`; }, "pm-ancha"]];
     const columnasEstaca = [["tiene", "Créditos", creditos, (j) => `<td class="pm-ancha">${esc(j.s4?.tiene ?? "–")} de 4</td>`, "pm-ancha"], ...comoVan,
