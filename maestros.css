@@ -256,3 +256,5 @@ html:has(.pm-lado[open]) { overflow: hidden; }
   .pm-req--dice tr { padding: 10px 0; border-top: 1px solid #cfd5d7; } .pm-req--dice tbody th:first-child { display: block; width: auto; border: 0; padding: 0 0 4px; font-size: 16px; }
   .pm-req--dice td { display: flex; justify-content: space-between; gap: 12px; padding: 7px 8px; text-align: right; } .pm-req--dice td::before { content: attr(data-t); color: #4c5558; font-weight: 400; text-align: left; }
 }
+.pm-abre { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin: 0 0 12px; padding: 12px 18px; border: 1px solid #cfd5d7; border-radius: 4px; background: #fff; color: var(--texto); font-size: 17px; font-weight: 700; text-align: left; cursor: pointer; }
+.pm-abre .pm-nota { flex: none; color: var(--enlace); font-weight: 600; } .pm-abre:hover { border-color: var(--pfj-azul); }

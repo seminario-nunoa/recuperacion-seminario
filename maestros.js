@@ -562,7 +562,18 @@
     if (r.error === "sesion") return cerrar(MENSAJES.sesion);
     if (!r.ok) { caja.innerHTML = `<p class="pm-error" role="alert">${SIN_RED}</p><button class="boton-borde">Intentar de nuevo</button>`; $("button", caja).addEventListener("click", () => ponerSemestres(caja, j, c)); return; }
     caja.innerHTML = semestres(j, c, r.clases);
-    if (caja.closest(".pm-lado")) $$("details", caja).forEach((x) => { x.open = false; }); // cerradas: así se ven los dos semestres de una mirada
+    // En la ventanita las listas parten cerradas; en la página del joven se abren en la ventanita (Agu, 27 dic)
+    if (caja.closest(".pm-lado")) return $$("details", caja).forEach((x) => { x.open = false; });
+    let sem = "";
+    [...caja.children].forEach((x) => {
+      if (x.matches("h2")) sem = x.textContent;
+      if (!x.matches("details")) return;
+      const b = document.createElement("button"), dice = `${esc(alDerecho(j.nombre))} · ${LIBROS[c]} · ${sem}`, titulo = $("summary span", x).textContent, n = $("summary small", x).textContent, cuerpo = $(".pm-pasaje__cuerpo", x).innerHTML;
+      b.className = "pm-abre"; b.innerHTML = `<span>${titulo}</span><small class="pm-nota">Ver las ${n} ›</small>`;
+      if (n === "1") $("small", b).textContent = "Ver ›";
+      b.addEventListener("click", () => alLado({ titulo: `${titulo} (${n})`, dice, medio: true, cuerpo }));
+      x.replaceWith(b);
+    });
   }
   // La ficha completa, con todos sus libros, en una hoja que solo existe al imprimir
   // Lo que lleva la ficha: lo de la S4 menos lo que el joven ya recuperó en la página
@@ -832,6 +843,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228f"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228g"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();
