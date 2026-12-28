@@ -460,7 +460,7 @@
     const cols = [["estado", "Estado", (j) => ESTS.indexOf(est(j)), (j) => `<td class="pm-ancha">${est(j)}</td>`, "pm-ancha"],
       ...(conBarrio ? [["barrio", "Barrio", (j) => j.barrio, (j) => `<td class="pm-ancha">${esc(j.barrio)}</td>`, "pm-ancha"]] : []),
       ...(datos.elige ? comoVan : columnasEstaca),
-      ...(!datos.elige ? [] : [["revisar", "Tareas", pendientes, (j) => `<td>${pendientes(j) ? `<button class="pm-ver" data-joven="${datos.jovenes.indexOf(j)}" data-abre="" data-tareas aria-label="Revisar ${cuantos(pendientes(j), "tarea", "tareas")} de ${esc(alDerecho(j.nombre))}">Revisar <b>${pendientes(j)}</b></button>` : codigos(j).some((x) => j.libros[x].pasajes) ? "Al día" : `<span aria-label="Sin tareas todavía">–</span>`}</td>`]])];
+      ...(!datos.elige ? [] : [["revisar", "Tareas por revisar", pendientes, (j) => `<td>${pendientes(j) ? `<button class="pm-ver" data-joven="${datos.jovenes.indexOf(j)}" data-abre="" data-tareas aria-label="Revisar ${cuantos(pendientes(j), "tarea", "tareas")} de ${esc(alDerecho(j.nombre))}">Revisar <b>${pendientes(j)}</b></button>` : codigos(j).some((x) => j.libros[x].pasajes) ? `<span class="pm-suave">Todo revisado</span>` : `<span class="pm-suave">Aún no envía</span>`}</td>`]])];
     if (!datos.elige && filtro.orden === "revisar") { filtro.orden = "estado"; filtro.baja = false; }
     const col = cols.find(([k]) => k === filtro.orden);
     js.sort((a, b) => { const x = col?.[2]?.(a), y = col?.[2]?.(b), d = !col ? 0 : typeof x === "string" ? x.localeCompare(y, "es") : x - y; return (col ? d || porNombre(a, b) * (filtro.baja ? -1 : 1) : porNombre(a, b)) * (filtro.baja ? -1 : 1); });
@@ -885,6 +885,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228o"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228p"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();
