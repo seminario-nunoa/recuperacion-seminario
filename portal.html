@@ -56,7 +56,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 </div></aside>
 <section class="po-panel" id="portal"><div>
   <h2>Portal estudiantes</h2>
-  <p>Los supervisores y líderes de estaca también entran por aquí.</p>
+  <p>Entra para ver lo que te toca y seguir donde quedaste.</p>
   <form class="po-form" novalidate>
     <label>Nombre y apellido<input name="nombre" autocomplete="name" autocapitalize="words" spellcheck="false"></label>
     <div><label for="fecha">Fecha de nacimiento</label>
@@ -66,7 +66,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
   </form>
   <p class="po-error" role="alert"></p>
   <button type="button" class="po-link" id="nopuedo" aria-expanded="false">No puedo entrar</button>
-  <a class="po-link" style="display:inline-block" href="maestros.html?ejemplo">Soy maestro: entrar con la clave de mi barrio</a>
+  <a class="po-link" style="display:inline-block" href="maestros.html?ejemplo">Soy maestro o líder: entrar con mi clave</a>
   <p id="ayuda" hidden>Revisa que tu fecha tenga 8 números y que hayas escrito tu primer nombre y tu primer apellido. Si sigue sin funcionar, habla con tu maestro o maestra: puede corregir tu fecha en su panel.</p>
 </div></section>
 <div id="mio" hidden></div>
@@ -79,9 +79,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
   const $ = (s) => document.querySelector(s);
   const GENTE = [
     { nombre: "Martina Ejemplo", fecha: "05032010", quien: "estudiante", barrio: "Grecia", libros: [["Libro de Mormón", 2024, 14, 57], ["Doctrina y Convenios", 2025, 0, 90], ["Antiguo Testamento", 2026, 0, 0]] },
-    { nombre: "Emilia Ejemplo", fecha: "21072011", quien: "estudiante sin tareas abiertas", barrio: "Grecia", cerrado: true },
-    { nombre: "Rosa Ejemplo", fecha: "10101998", quien: "supervisora", va: "maestros.html?ejemplo=supervisor" },
-    { nombre: "Andrés Ejemplo", fecha: "03121975", quien: "líder de estaca", va: "maestros.html?ejemplo=estaca" }
+    { nombre: "Emilia Ejemplo", fecha: "21072011", quien: "estudiante sin tareas abiertas", barrio: "Grecia", cerrado: true }
   ];
   const limpio = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
   const form = $(".po-form"), error = $(".po-error"), clave = form.fecha, ver = $(".po-clave button");
@@ -108,7 +106,6 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
     // El mismo mensaje si falla el nombre o la fecha: así nadie averigua quién está inscrito
     if (!g) { fallos++; error.textContent = "El nombre y la fecha no coinciden. Revísalos e inténtalo de nuevo."; return; }
     fallos = 0; error.textContent = "";
-    if (g.va) { location.href = g.va; return; }
     entrar(g);
   });
 
