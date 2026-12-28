@@ -9,7 +9,7 @@ window.FICHA = (() => {
   const CM = 72 / 2.54, W = 595.28, H = 841.89, IZQ = 1.8 * CM, X = IZQ + 6, ANCHO = W - 2 * X, ARRIBA = 1.8 * CM + 6, ABAJO = H - 1.9 * CM - 6;
   const AZUL = "#1f5f7f", CELESTE = "#e8f1f5", LINEA = "#c8c8c8", GRIS = "#595959", VERDE = "#2e7d32", ROJO = "#c00000", CEBRA = "#f5f8fa";
   const AQUI = document.currentScript?.src.replace(/[^/]*$/, "") || "";
-  const LIBRO = { 2024: "Libro de Mormón", 2025: "Doctrina y Convenios", 2026: "Antiguo Testamento", 2027: "Nuevo Testamento" };
+  const LIBRO = { 2023: "Nuevo Testamento", 2024: "Libro de Mormón", 2025: "Doctrina y Convenios", 2026: "Antiguo Testamento", 2027: "Nuevo Testamento" };
   const SEM = { 1: "1.er semestre", 2: "2.º semestre" }, SEMC = { 1: "1.er sem.", 2: "2.º sem." };
   const pl = (n, s, p) => `${n} ${n === 1 ? s : p || s + "s"}`, coma = (n) => String(n).replace(".", ","), union = (xs) => xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " y " + xs.at(-1);
 
@@ -105,23 +105,23 @@ window.FICHA = (() => {
     const C = (t, o) => ({ t: String(t), ...S, centro: true, ...o });
 
     /* Portada */
-    const sems = d.sems, debe = new Set(sems.map((x) => x.s)), AÑOS = ["2024", "2025", "2026"], de = (a) => sems.filter((x) => x.s.startsWith(a));
+    const sems = d.sems, debe = new Set(sems.map((x) => x.s)), cursos = d.cursos || ["2024-1", "2024-2", "2025-1", "2025-2", "2026-1", "2026-2"], AÑOS = [...new Set(cursos.map((x) => x.slice(0, 4)))], salio = /^Ya sali/.test(d.situacion || ""), de = (a) => sems.filter((x) => x.s.startsWith(a));
     const suma = (xs, k) => xs.reduce((n, x) => n + Number(x[k]), 0), dias = suma(sems, "dias"), caps = suma(sems, "cap"), evs = suma(sems, "ev"), hechas = suma(sems, "recuperadas");
     nueva();
     parrafo("Ficha de recuperación de Seminario", { z: 24, l: 28, b: true, c: AZUL }); aire(4);
     parrafo("Estaca Santiago Chile Ñuñoa", { z: 12.5, l: 16, c: GRIS }); aire(8); raya();
-    recuadro([["Nombre", d.nombre, "Barrio", d.barrio], ["Año en 2027", "S4 (último año)", "Créditos", `${coma(d.tiene)} de 4`]], [2.9, 5.6, 2.4, 6.5], 6);
+    recuadro([["Nombre", d.nombre, "Barrio", d.barrio], ["Año en 2027", d.situacion ? d.situacion.replace(" en 2027", "") : "S4 (último año)", "Créditos", `${coma(d.tiene)} de 4`]], [2.9, 5.6, 2.4, 6.5], 6);
     titulo("Resumen");
     const enteros = [], medios = [];
-    AÑOS.forEach((a) => { const ok = [1, 2].filter((n) => !debe.has(`${a}-${n}`)); if (ok.length === 2) enteros.push(a); else if (ok.length) medios.push(`el ${SEM[ok[0]]} de ${a}`); });
+    AÑOS.forEach((a) => { const ok = [1, 2].filter((n) => cursos.includes(`${a}-${n}`) && !debe.has(`${a}-${n}`)); if (ok.length === 2) enteros.push(a); else if (ok.length) medios.push(`el ${SEM[ok[0]]} de ${a}`); });
     const aprobo = [...enteros, ...medios], cred = (n) => `**${coma(n)} crédito${n === 1 ? "" : "s"}**`, listo = !dias && !caps && !evs;
     const puntos = ["Para graduarse se necesitan **4 créditos**. Cada semestre aprobado da 0,5 crédito (75 % de asistencia, lectura asignada y evaluación).",
-      `Tiene ${cred(d.tiene)}${(6 - debe.size) * 0.5 === d.tiene && aprobo.length ? `: aprobó ${union(aprobo)}` : ""}.`];
+      `Tiene ${cred(d.tiene)}${(cursos.length - debe.size) * 0.5 === d.tiene && aprobo.length ? `: aprobó ${union(aprobo)}` : ""}.`];
     if (debe.size) {
       const partes = AÑOS.flatMap((a) => { const xs = de(a); return xs.length === 2 ? [a] : xs.length ? [`el ${SEM[xs[0].s.slice(-1)]} de ${a}`] : []; }), solos = partes.every((q) => /^\d{4}$/.test(q));
       puntos.push(`Debe recuperar ${cred(d.recuperar)}: ${solos ? (partes.length === 1 ? `el año ${partes[0]}` : `los ${debe.size} semestres de ${union(partes)}`) : union(partes.map((q) => /^\d{4}$/.test(q) ? q + " completo" : q))}${sems.every((x) => x.como === "No lo cursó") ? ", que no cursó" : ""}.`);
     } else puntos.push("No debe nada de años anteriores.");
-    puntos.push(d.tiene + d.recuperar < 4 ? "El último crédito lo gana cursando **2027**." : "Con eso completa los 4 créditos. En 2027 sigue en clases.");
+    puntos.push(d.situacion ? (salio ? `Con eso llega a ${cred(Math.min(4, d.tiene + d.recuperar))}.` : "Los créditos que faltan los gana cursando los años que le quedan de Seminario.") : d.tiene + d.recuperar < 4 ? "El último crédito lo gana cursando **2027**." : "Con eso completa los 4 créditos. En 2027 sigue en clases.");
     if (hechas) puntos.push(`Ya recuperó **${pl(hechas, "día")} de clase** con sus tareas.`);
     if (debe.size) puntos.push(listo ? "**Ya completó todo lo que debía.** Falta que Seminario registre sus créditos." : `Total a recuperar: **${pl(dias, "día")} de clase, ${pl(caps, "capítulo")} de lectura y ${pl(evs, "evaluación", "evaluaciones")}**.`);
     puntos.forEach((t) => parrafo(t, { ...N, s: 12, bala: true, despues: 3 }));
@@ -132,7 +132,7 @@ window.FICHA = (() => {
         const estado = !xs.length ? C("Aprobado", { c: VERDE, b: true }) : !n && !c && !e ? C("Recuperado", { c: VERDE, b: true }) : C(`Por recuperar${xs.length === 1 ? ` (${SEMC[xs[0].s.slice(-1)]})` : ""}`, { c: ROJO });
         return [C(a), C(LIBRO[a]), estado, C(n || "—"), C(c ? pl(c, "capítulo") : "—"), C(e || "—")];
       }),
-      [C("2027"), C(LIBRO[2027]), C("Por cursar"), C("75 % del año"), C("Asignada en 2027"), C("2")],
+      ...(salio ? [] : [[C("2027"), C(LIBRO[2027]), C("Por cursar"), C("75 % del año"), C("Asignada en 2027"), C("2")]]),
       [C("Total", { b: true }), C(""), C(""), C(dias, { b: true }), C(caps ? pl(caps, "capítulo") : "—", { b: true }), C(evs, { b: true })]
     ], [1.6, 3.6, 2.8, 3, 3.2, 3.2], { total: true });
 
@@ -144,9 +144,9 @@ window.FICHA = (() => {
       const cuenta = !cuadra && !otra ? "" : otra ? (x.recuperadas ? ` (ya recuperó ${x.recuperadas})` : "") : completas ? ` (75 % de ${x.clases.length} = ${pide}, menos ${completas} hechas)` : ` (75 % de ${x.clases.length})`;
       recuadro([["Total de clases", String(x.clases.length), "Asistió", x.como === "No lo cursó" ? "0 (no cursó)" : otra ? "En otra unidad o estaca" : String(x.fue)],
         ["Días a recuperar", `**${x.dias}**${cuenta}`, "Evaluación", x.ev ? "Pendiente" : "Rendida"],
-        ["Lectura asignada", x.cap ? `${x.lectura} (${pl(x.cap, "capítulo")})` : "Cumplida"]], [3.6, 6.6, 2.4, 4.8], 5);
+        ["Lectura asignada", x.cap ? (x.lectura ? `${x.lectura} (${pl(x.cap, "capítulo")})` : pl(x.cap, "capítulo")) : "Cumplida"]], [3.6, 6.6, 2.4, 4.8], 5);
       aire(8);
-      parrafo(`Total de clases del semestre, con la lección que correspondía según la guía de ritmo de avance. ${x.dias ? `Debe recuperar ${x.dias} de las que tienen el cuadro vacío.` : "No debe días de este semestre."} Aprieta la lección para abrirla.`, { ...S, c: GRIS, despues: 5 });
+      parrafo(`Total de clases del semestre, ${a === "2023" ? "con la fecha de ese año y la lección de esa semana en Nuevo Testamento 2027." : "con la lección que correspondía según la guía de ritmo de avance."} ${x.dias ? `Debe recuperar ${x.dias} de las que tienen el cuadro vacío.` : "No debe días de este semestre."} Aprieta la lección para abrirla.`, { ...S, c: GRIS, despues: 5 });
       tabla(["N.º", "Fecha", "Lección según la guía", "Completada"], x.clases.map((z, i) => [C(i + 1), C(z.fecha), { t: z.leccion, ...S, ...(z.link ? { c: AZUL, u: z.link } : {}) }, { caja: true, ok: z.ok }]), [1.1, 2.8, 10.9, 2.6]);
     });
     paginas.forEach((p, i) => {

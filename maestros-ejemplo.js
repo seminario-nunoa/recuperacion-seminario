@@ -30,6 +30,14 @@
   const ESTACA = new URLSearchParams(location.search).get("ejemplo") === "estaca"; // ?ejemplo=estaca: lo que ven los líderes de estaca
   const OTRAS = { "Ñuñoa 1": "Elena Ejemplo", "Ñuñoa 2": "Marta Ejemplo", "Macul 2": "Pedro Ejemplo" }; // Los Plátanos todavía no elige
   jovenes.forEach((j, i) => { j.con = i < 3 ? (NUEVO ? [] : [YO]) : OTRAS[j.barrio] && !j.nombre.includes("Mora") ? [OTRAS[j.barrio]] : []; });
+  // Alumnos que no están en edad de graduación: se buscan y se agregan. En la demo de estaca ya hay uno agregado
+  const otros = [
+    { nombre: "Ejemplo Carrasco, Emilia", barrio: "Grecia", situacion: "S3 en 2027", cursos: ["2025-1", "2025-2", "2026-1", "2026-2"], libros: { DYC: l(57, 0, "", 0, ["2025-1", 8, true], ["2025-2", 0, false]) } },
+    { nombre: "Ejemplo Burgos, Gaspar", barrio: "Grecia", situacion: "Ya salió de Seminario", cursos: ["2023-1", "2023-2", "2024-1", "2024-2", "2025-1", "2025-2", "2026-1", "2026-2"], libros: { NT: l(60, 0, "", 0, ["2023-1", 0, true], ["2023-2", 16, true]), AT: l(30, 0, "", 0, ["2026-2", 18, false]) } },
+    { nombre: "Ejemplo Carvajal, Isidora", barrio: "Grecia", situacion: "S2 en 2027", cursos: ["2026-1", "2026-2"], libros: {} },
+    { nombre: "Ejemplo Tapia, Renata", barrio: "Ñuñoa 1", situacion: "S3 en 2027", cursos: ["2025-1", "2025-2", "2026-1", "2026-2"], libros: { AT: l(40, 0, "", 0, ["2026-2", 18, true]) } }
+  ].map((j) => { const n = Object.values(j.libros).reduce((x, y) => x + y.sem.length, 0) / 2; return { ...j, otro: true, con: [], s4: { tiene: j.cursos.length / 2 - n, recuperar: n } }; });
+  jovenes.push(Object.assign(otros[3], { con: ["Elena Ejemplo"] }));
   const filas = {};
   let n = 0;
   const poner = (j, c, semana, d, pasaje, pregunta, respuesta, extra = {}) => (filas[j + c] ||= []).push({ id: "ej|" + (extra.ev ? `eval${extra.ev}-` : "") + (++n) + (extra.diario ? "-diario" : ""), semana, dia: d, pasaje, pregunta, respuesta, archivo: "", fecha: hoy - dia, nota: "", comentario: "", pendiente: true, revisada: 0, reviso: "", ...extra });
@@ -82,11 +90,13 @@
   window.EJEMPLO_MAESTROS = async (accion, d, lecturasDe) => {
     if (accion === "maestroEntrar") return { ok: true, sesion: "ejemplo" };
     if (accion === "maestroJovenes") { if (!vio) { vio = true; await new Promise((si) => setTimeout(si, 1600)); } contar(); // la primera vez demora un poco, como la de verdad
-      await leer(lecturasDe); return { ok: true, nombre: ESTACA ? "Líderes de estaca" : YO, elige: !ESTACA, jovenes: jovenes.filter((j) => ESTACA || j.barrio === "Grecia").map((j) => ({ ...j, mio: j.con.includes(YO) })) }; }
+      await leer(lecturasDe); return { ok: true, nombre: ESTACA ? "Líderes de estaca" : YO, elige: !ESTACA, jovenes: jovenes.filter((j) => (ESTACA || j.barrio === "Grecia") && (!j.otro || j.con.length)).map((j) => ({ ...j, mio: j.con.includes(YO) })) }; }
+    if (accion === "maestroBuscar") { const llano = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), xs = otros.filter((j) => j.barrio === "Grecia" && llano(d.texto).split(/\s+/).every((t) => llano(j.nombre).split(/[ ,]+/).some((p) => p.startsWith(t)))); return { ok: true, total: xs.length, alumnos: xs.map((j) => ({ nombre: j.nombre, barrio: j.barrio, situacion: j.situacion, libros: Object.keys(j.libros), ya: j.con.includes(YO) })) }; }
+    if (accion === "maestroAgregar") { const j = otros.find((x) => x.nombre === d.nombre); if (!j.con.includes(YO)) j.con.push(YO); if (!jovenes.includes(j)) jovenes.push(j); contar(); return { ok: true, joven: { ...j, mio: true } }; }
     if (accion === "maestroElegir") { const yo = YO; jovenes.forEach((j) => { j.con = j.con.filter((n) => n !== yo); if (d.jovenes.some((x) => x.nombre === j.nombre && x.barrio === j.barrio)) j.con.push(yo); }); return { ok: true }; }
     if (accion === "maestroRespuestas") return { ok: true, leido: Date.now(), filas: (filas[jovenes.findIndex((j) => j.nombre === d.joven) + d.libro] || []).map((f) => ({ ...f })) };
     if (accion === "maestroClases") {
-      const c = d.libro, j = jovenes.find((x) => x.nombre === d.joven), L = { LDM: ["Helamán 5:1–13", "Dominio de la doctrina: Helamán 5:12", "2 Nefi 28:27–32", "Alma 7:1–13", "Mosíah 28", "Repaso del Dominio de la doctrina 1"], DYC: ["Doctrina y Convenios 21", "Doctrina y Convenios 64:1–17", "Fijar metas"], AT: ["Génesis 39", "Éxodo 20:12–17", "Rut"] }[c];
+      const c = d.libro, j = jovenes.find((x) => x.nombre === d.joven), L = { LDM: ["Helamán 5:1–13", "Dominio de la doctrina: Helamán 5:12", "2 Nefi 28:27–32", "Alma 7:1–13", "Mosíah 28", "Repaso del Dominio de la doctrina 1"], DYC: ["Doctrina y Convenios 21", "Doctrina y Convenios 64:1–17", "Fijar metas"], AT: ["Génesis 39", "Éxodo 20:12–17", "Rut"], NT: ["Lección 32: Mateo 11:28–30: “Venid a mí”", "Lección 33: Marcos 2:23–28", "Lección 34: Lucas 11:1–13"] }[c];
       // Las primeras clases del primer semestre son de verdad del libro; el resto completa las 60
       return { ok: true, clases: j.libros[c].sem.flatMap((s, k) => {
         const [a, m] = s.sem.split("-"), va = Math.max(0, 45 - s.dias), xs = [], d = new Date(+a, m === "1" ? 2 : 6, 5);
