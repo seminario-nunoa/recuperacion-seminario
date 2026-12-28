@@ -33,11 +33,13 @@
   // Alumnos que no están en edad de graduación: se buscan y se agregan. En la demo de estaca ya hay uno agregado
   const otros = [
     { nombre: "Ejemplo Carrasco, Emilia", barrio: "Grecia", situacion: "S3 en 2027", cursos: ["2025-1", "2025-2", "2026-1", "2026-2"], libros: { DYC: l(57, 0, "", 0, ["2025-1", 8, true], ["2025-2", 0, false]) } },
-    { nombre: "Ejemplo Burgos, Gaspar", barrio: "Grecia", situacion: "Ya salió de Seminario", cursos: ["2023-1", "2023-2", "2024-1", "2024-2", "2025-1", "2025-2", "2026-1", "2026-2"], libros: { NT: l(60, 0, "", 0, ["2023-1", 0, true], ["2023-2", 16, true]), AT: l(30, 0, "", 0, ["2026-2", 18, false]) } },
+    { nombre: "Ejemplo Burgos, Gaspar", barrio: "Grecia", situacion: "Ya salió de Seminario", cursos: ["2023-1", "2023-2", "2024-1", "2024-2"], libros: { NT: l(60, 0, "", 0, ["2023-1", 0, true], ["2023-2", 16, true]), LDM: l(30, 0, "", 0, ["2024-2", 12, false]) } },
     { nombre: "Ejemplo Carvajal, Isidora", barrio: "Grecia", situacion: "S2 en 2027", cursos: ["2026-1", "2026-2"], libros: {} },
     { nombre: "Ejemplo Tapia, Renata", barrio: "Ñuñoa 1", situacion: "S3 en 2027", cursos: ["2025-1", "2025-2", "2026-1", "2026-2"], libros: { AT: l(40, 0, "", 0, ["2026-2", 18, true]) } }
   ].map((j) => { const n = Object.values(j.libros).reduce((x, y) => x + y.sem.length, 0) / 2; return { ...j, otro: true, con: [], s4: { tiene: j.cursos.length / 2 - n, recuperar: n } }; });
   jovenes.push(Object.assign(otros[3], { con: ["Elena Ejemplo"] }));
+  // Un "S5": ya pasó su 4.º año y todavía se puede graduar. Sale en la lista sin que lo agreguen
+  jovenes.push({ nombre: "Ejemplo Rivas, Damián", barrio: "Grecia", otro: true, s5: true, situacion: "Ya salió de Seminario", cursos: ["2025-1", "2025-2", "2026-1", "2026-2"], con: [], s4: { tiene: 2.5, recuperar: 1.5 }, libros: { DYC: l(48, 0, "", 0, ["2025-2", 7, true]), AT: l(70, 0, "", 0, ["2026-1", 11, true], ["2026-2", 18, false]) } });
   jovenes.find((j) => j.nombre.includes("Mora")).quitado = { motivo: "No hemos podido hablar con el joven" };
   const filas = {};
   let n = 0;
@@ -97,10 +99,10 @@
   window.EJEMPLO_MAESTROS = async (accion, d, lecturasDe) => {
     if (accion === "maestroEntrar") return { ok: true, sesion: "ejemplo" };
     if (accion === "maestroJovenes") { if (!vio) { vio = true; await new Promise((si) => setTimeout(si, 1600)); } contar(); // la primera vez demora un poco, como la de verdad
-      await leer(lecturasDe); return { ok: true, nombre: ESTACA ? "Líderes de estaca" : YO, elige: !ESTACA, jovenes: jovenes.filter((j) => (ESTACA || j.barrio === "Grecia") && (!j.otro || j.con.length) && (ESTACA || !j.quitado)).map((j) => ({ ...j, mio: j.con.includes(YO) })), quitados: ESTACA ? [] : jovenes.filter((j) => j.quitado && j.barrio === "Grecia").map((j) => ({ nombre: j.nombre, barrio: j.barrio, motivo: j.quitado.motivo })) }; }
+      await leer(lecturasDe); return { ok: true, nombre: ESTACA ? "Líderes de estaca" : YO, elige: !ESTACA, jovenes: jovenes.filter((j) => (ESTACA || j.barrio === "Grecia") && (!j.otro || j.s5 || j.con.length) && (ESTACA || !j.quitado)).map((j) => ({ ...j, mio: j.con.includes(YO) })), quitados: ESTACA ? [] : jovenes.filter((j) => j.quitado && j.barrio === "Grecia").map((j) => ({ nombre: j.nombre, barrio: j.barrio, motivo: j.quitado.motivo })) }; }
     if (accion === "maestroBuscar") { const llano = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), xs = otros.filter((j) => j.barrio === "Grecia" && llano(d.texto).split(/\s+/).every((t) => llano(j.nombre).split(/[ ,]+/).some((p) => p.startsWith(t)))); return { ok: true, total: xs.length, alumnos: xs.map((j) => ({ nombre: j.nombre, barrio: j.barrio, situacion: j.situacion, libros: Object.keys(j.libros), debe: Object.fromEntries(Object.entries(j.libros).map(([c, x]) => [c, [x.debe > 0, x.sem.some((s) => s.cap > 0), x.sem.some((s) => s.ev)]])), ya: j.con.includes(YO) })) }; }
     if (accion === "maestroAgregar") { const j = [...otros, ...jovenes].find((x) => x.nombre === d.nombre); delete j.quitado; if (!j.con.includes(YO)) j.con.push(YO); if (!jovenes.includes(j)) jovenes.push(j); contar(); return { ok: true, joven: { ...j, mio: true } }; }
-    if (accion === "maestroQuitar") { const j = jovenes.find((x) => x.nombre === d.nombre); j.con = j.con.filter((n) => n !== YO); if (j.otro) return { ok: true }; j.quitado = { motivo: d.motivo }; return { ok: true, quitado: { nombre: j.nombre, barrio: j.barrio, motivo: d.motivo } }; }
+    if (accion === "maestroQuitar") { const j = jovenes.find((x) => x.nombre === d.nombre); j.con = j.con.filter((n) => n !== YO); if (j.otro && !j.s5) return { ok: true }; j.quitado = { motivo: d.motivo }; return { ok: true, quitado: { nombre: j.nombre, barrio: j.barrio, motivo: d.motivo } }; }
     if (accion === "maestroElegir") { const yo = YO; jovenes.forEach((j) => { j.con = j.con.filter((n) => n !== yo); if (d.jovenes.some((x) => x.nombre === j.nombre && x.barrio === j.barrio)) j.con.push(yo); }); return { ok: true }; }
     if (accion === "maestroRespuestas") return { ok: true, leido: Date.now(), filas: (filas[jovenes.findIndex((j) => j.nombre === d.joven) + d.libro] || []).map((f) => ({ ...f })) };
     if (accion === "maestroClases") {
