@@ -48,6 +48,7 @@ function pedirEntrada(salio) {
   document.documentElement.style.visibility = "hidden";
   location.replace("portal.html?ir=" + encodeURIComponent(PAGINA) + (salio ? "&salio=1" : ""));
 }
+if (window.IDIOMA_CAMBIA) throw new Error("Cambiando de idioma"); // portal.js ya va a la otra versión
 if (ES_LIBRO && !SES) { pedirEntrada(); throw new Error("Falta entrar por el portal"); } // no sigue cargando el libro
 if (SES) for (const b of LIBROS) {
   // Lo que haya en el aparato de otro joven se guarda aparte
@@ -64,23 +65,10 @@ if (ES_LIBRO && !estado.consejero) {
 }
 estado.secciones ||= {}; estado.repasos ||= {}; estado.bailes ||= []; estado.respuestas ||= {};
 if (ES_LIBRO) localStorage.setItem(CLAVE, JSON.stringify(estado));
-// (Agu, 28 dic) Portugués: la planilla dice el idioma del joven (plan.idioma) y la página lo lleva a la versión que le toca.
-// La versión en portugués tiene los mismos ids y manda las respuestas en español; sus textos los pone pt.js.
+// (Agu, 28 dic) Dos idiomas: portal.js pone el selector y lleva a la versión que toca. Las dos tienen los mismos ids y guardan
+// en el mismo lugar, así lo respondido en una se ve en la otra; a la planilla todo llega en español. Los textos de aquí los traduce pt.js.
 const sinTildes = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
 const ES_PT = document.body.dataset.idioma === "pt";
-(() => {
-  const pares = { "antiguo-testamento.html": "velho-testamento.html", "doctrina-y-convenios.html": "doutrina-e-convenios.html", "index.html": "index-pt.html" };
-  const idiomaDe = (e) => e && e.plan && typeof e.plan.idioma === "string" ? e.plan.idioma : null;
-  let idioma = SES && SES.portal ? SES.portal.idioma || "" : null;
-  if (idioma === null) for (const b of LIBROS) {
-    try { idioma = idiomaDe(JSON.parse(localStorage.getItem("seminario-rec-" + b) || "{}")); } catch (e) { /* nada */ }
-    if (idioma !== null) break;
-  }
-  if (idioma === null || sinTildes(estado.consejero && estado.consejero.nombre) === "estaca") return;
-  const aqui = PAGINA;
-  const otra = idioma === "pt" ? pares[aqui] : Object.keys(pares).find((k) => pares[k] === aqui);
-  if (otra) location.replace(otra + location.search + location.hash);
-})();
 // Título en español de una sección o semana (así llega a la planilla y al panel)
 const tituloEs = (h) => (h ? h.dataset.es || h.textContent : "").trim();
 // Las preguntas de cada semana usan "LDM-1", "LDM-2"…
@@ -761,6 +749,7 @@ function iniciarNube() {
   document.addEventListener("input", programarNube);
   document.addEventListener("change", programarNube);
   window.addEventListener("online", programarNube);
+  if (window.IDIOMA_CAMBIADO) programarNube(); // lo último que escribió antes de cambiar de idioma
   document.addEventListener("click", (ev) => { if (ev.target.closest("#final-enviar")) setTimeout(subirNube, 600); });
   // Al salir por el portal se sube lo último
   window.antesDeSalir = () => { clearTimeout(_nubeTimer); return estado._heredado ? null : subirNube(); };
@@ -1263,7 +1252,7 @@ function mostrarIntroPag(id) {
 }
 function pintarIntroSiguiente() {
   if (!$("#intro-libro")) return;
-  if (!introPag) mostrarIntroPag(estado.secciones["intro-libro"] ? "intro-principios" : "intro-libro");
+  if (!introPag) mostrarIntroPag(window.IDIOMA_CAMBIADO && /^#intro-(libro|principios)$/.test(location.hash) ? location.hash.slice(1) : estado.secciones["intro-libro"] ? "intro-principios" : "intro-libro");
   const box = $(".intro-siguiente"); if (box) box.hidden = !estado.secciones["intro-principios"] || !!estado.introAbierta;
 }
 document.addEventListener("change", (ev) => { if (ev.target.closest("#intro-principios .completar")) setTimeout(pintarIntroSiguiente, 20); });

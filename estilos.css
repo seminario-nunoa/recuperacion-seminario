@@ -652,3 +652,12 @@ body.tareas-cerradas #plan-aviso{display:block!important}
 /* Autor de la obra y escritura vinculada: datos chicos, sin cargar la lección */
 .m-leccion .m-credito { font-size: 13px; line-height: 1.4; color: var(--gris-medio); margin: 6px 0 14px; }
 .m-leccion .m-vinculo { font-size: 14px; color: var(--gris-medio); margin: 8px 0 0; }
+
+/* Selector de idioma, arriba a la izquierda (Agu, 28 dic) */
+.entrada-maestros .idiomas{margin-right:auto;display:flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap}
+.entrada-maestros .idiomas a{padding:8px 0;border:0;font-weight:400;text-decoration:underline}
+.entrada-maestros .idiomas b{font-size:15px;font-weight:700}
+.entrada-maestros .idiomas i{color:#9aa3a6;font-style:normal}
+.entrada-maestros .idiomas > span{color:#5a6366}
+.entrada-maestros .idiomas small{font-size:12px}
+@media (max-width:760px){.entrada-maestros{flex-wrap:wrap;justify-content:flex-end}.entrada-maestros .idiomas{flex:1 0 100%}}

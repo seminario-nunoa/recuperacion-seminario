@@ -12,7 +12,20 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const plano = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
   let ses = leer(K); // { sesion, nombre: "Nombres Apellidos", corto: "Nombre Apellido", barrio, estaca, portal }
-  const PT = document.body.dataset.idioma === "pt" || (EN_PORTAL && /[?&]ir=(index-pt|doutrina-e-convenios|velho-testamento)\.html/.test(location.search)) || !!(ses && ses.portal && ses.portal.idioma === "pt");
+  // (Agu, 28 dic) La misma página en dos idiomas: el selector "Español | Português" va arriba a la izquierda.
+  // Aquí se anota qué páginas ya tienen su versión en portugués; en las demás el selector dice "em breve".
+  const PARES = { "index.html": "index-pt.html", "antiguo-testamento.html": "velho-testamento.html", "doctrina-y-convenios.html": "doutrina-e-convenios.html" };
+  const K_ID = "seminario-idioma", K_SITIO = "seminario-idioma-sitio", PAGINA = location.href.split(/[?#]/)[0].slice(RAIZ.length) || "index.html";
+  const enEs = (p) => Object.keys(PARES).find((k) => PARES[k] === p) || p, enPt = (p) => PARES[enEs(p)] || "";
+  const PAG_PT = document.body.dataset.idioma === "pt";
+  // Manda lo que eligió en el selector; si no ha elegido, el idioma que tiene en la planilla
+  const elegido = () => localStorage.getItem(K_ID) || (ses && ses.portal ? (ses.portal.idioma === "pt" ? "pt" : "es") : "");
+  if (!EN_PORTAL && elegido() && (elegido() === "pt") !== PAG_PT) {
+    const otra = PAG_PT ? enEs(PAGINA) : enPt(PAGINA);
+    if (otra && otra !== PAGINA) { window.IDIOMA_CAMBIA = true; document.documentElement.style.visibility = "hidden"; location.replace(RAIZ + otra + location.search + location.hash); return; }
+  }
+  const PT = PAG_PT || elegido() === "pt" || (EN_PORTAL && !elegido() && Object.values(PARES).includes(new URLSearchParams(location.search).get("ir")));
+  if (EN_PORTAL && PT) document.documentElement.lang = "pt-BR";
   const T = (es, pt) => PT ? pt : es;
   const inicio = () => RAIZ + T("index.html", "index-pt.html");
 
@@ -21,6 +34,9 @@
     const x = String(p.nombre).split(","), de = (s) => String(s || "").trim(), ap = de(x[0]), no = de(x[1]);
     ses = { sesion, nombre: `${no} ${ap}`.trim(), corto: no ? `${no.split(" ")[0]} ${ap.split(" ")[0]}` : ap, barrio: p.barrio, portal: p };
     localStorage.setItem(K, JSON.stringify(ses));
+    // Se recuerda el idioma que eligió cada joven en este aparato
+    const suyo = `${K_ID}@${plano(ses.nombre)}`, ya = localStorage.getItem(K_ID);
+    if (ya) localStorage.setItem(suyo, ya); else if (localStorage.getItem(suyo)) localStorage.setItem(K_ID, localStorage.getItem(suyo));
   }
   async function llamar(cuerpo) {
     const r = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cuerpo) });
@@ -41,9 +57,44 @@
     b.textContent = T("Saliendo…", "Saindo…");
     // La página del libro sube lo último antes de salir
     if (window.antesDeSalir) try { await Promise.race([window.antesDeSalir(), new Promise((ok) => setTimeout(ok, 4000))]); } catch (e) { /* queda en el aparato */ }
-    archivar(); localStorage.removeItem(K);
+    archivar(); localStorage.removeItem(K); localStorage.removeItem(K_ID);
     location.href = inicio();
   }
+
+  /* ---------- Selector de idioma ---------- */
+  // En qué pasaje va y cuánto ha bajado en él, para seguir en el mismo lugar al cambiar
+  function sitio() {
+    let el = null;
+    document.querySelectorAll("section[id],.modulo[id],[data-seccion][id]").forEach((e) => { if (e.getClientRects().length && e.getBoundingClientRect().top <= innerHeight * .35 && e.getBoundingClientRect().bottom > 0) el = e; });
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { id: el.id, va: (innerHeight * .35 - r.top) / r.height };
+  }
+  function cambiarIdioma(a) {
+    if (document.activeElement) document.activeElement.blur(); // con esto se guarda el cuadro que estaba escribiendo
+    localStorage.setItem(K_ID, a);
+    if (ses && !ses.estaca) localStorage.setItem(`${K_ID}@${plano(ses.nombre)}`, a);
+    if (EN_PORTAL) return location.reload();
+    const s = sitio();
+    sessionStorage.setItem(K_SITIO, JSON.stringify(s || {}));
+    location.replace(RAIZ + (a === "pt" ? enPt(PAGINA) : enEs(PAGINA)) + location.search + (s ? "#" + s.id : ""));
+  }
+  function selector() {
+    const hay = EN_PORTAL || !!enPt(PAGINA), pt = EN_PORTAL ? PT : PAG_PT;
+    const op = (id, t, aqui) => aqui ? `<b lang="${id}" aria-current="true">${t}</b>` : `<a href="#" lang="${id}" data-idioma-ir="${id}">${t}</a>`;
+    return `<span class="idiomas" role="group" aria-label="${T("Idioma de la página", "Idioma da página")}">${op("es", "Español", !pt)}<i aria-hidden="true">|</i>${hay ? op("pt", "Português", pt) : `<span lang="pt">Português <small>em breve</small></span>`}</span>`;
+  }
+  // Después de cambiar: vuelve al mismo lugar y sube a la planilla lo último que escribió
+  try {
+    const s = JSON.parse(sessionStorage.getItem(K_SITIO) || "null"); sessionStorage.removeItem(K_SITIO);
+    if (s) {
+      window.IDIOMA_CAMBIADO = true;
+      if (s.id) addEventListener("load", () => setTimeout(() => {
+        const e = document.getElementById(s.id); if (!e || !e.getClientRects().length) return;
+        const r = e.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + r.height * s.va - innerHeight * .35, behavior: "instant" });
+      }, 400));
+    }
+  } catch (e) { /* parte arriba */ }
 
   /* ---------- Botones de arriba ---------- */
   function botones() {
@@ -52,14 +103,15 @@
     nav.setAttribute("aria-label", T("Entradas", "Entradas"));
     const esInicio = /(^|\/)(index(-pt)?\.html)?$/.test(location.pathname) && !location.pathname.includes("/tareas-2027/");
     const ini = esInicio ? "" : `<a href="${inicio()}">${T("Inicio", "Início")}</a>`;
-    nav.innerHTML = ses
+    nav.innerHTML = selector() + (ses
       ? `${ini}<b>${esc(ses.corto)}</b>${ses.estaca ? "" : `<a href="${RAIZ}portal.html"${EN_PORTAL ? ' aria-current="page"' : ""}>${T("Mi portal", "Meu portal")}</a>`}<a href="#" data-salir>${T("Salir", "Sair")}</a>`
-      : EN_PORTAL ? ini : `<a href="${RAIZ}maestros.html">${T("Panel de maestros", "Painel de professores")}</a><a href="${RAIZ}portal.html${PT ? "?ir=index-pt.html" : ""}">${T("Portal estudiantes", "Portal dos alunos")}</a>`;
+      : EN_PORTAL ? ini : `<a href="${RAIZ}maestros.html">${T("Panel de maestros", "Painel de professores")}</a><a href="${RAIZ}portal.html${PT ? "?ir=index-pt.html" : ""}">${T("Portal estudiantes", "Portal dos alunos")}</a>`);
+    nav.querySelectorAll("[data-idioma-ir]").forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); cambiarIdioma(a.dataset.idiomaIr); }));
     const s = nav.querySelector("[data-salir]");
     if (s) s.addEventListener("click", (ev) => { ev.preventDefault(); salir(s); }, { once: true });
     if (esInicio && ses) {
       const p = document.createElement("p"); p.className = "po-hola";
-      p.textContent = ses.estaca ? "Modo Estaca: puedes ver todos los libros y no se guarda nada." : T(`Hola, ${ses.corto.split(" ")[0]}. Elige más abajo el año que quieres recuperar.`, `Olá, ${ses.corto.split(" ")[0]}. Escolha abaixo o ano que você quer recuperar.`);
+      p.textContent = ses.estaca ? T("Modo Estaca: puedes ver todos los libros y no se guarda nada.", "Modo Estaca: você pode ver todos os livros e nada é salvo.") : T(`Hola, ${ses.corto.split(" ")[0]}. Elige más abajo el año que quieres recuperar.`, `Olá, ${ses.corto.split(" ")[0]}. Escolha abaixo o ano que você quer recuperar.`);
       nav.after(p);
     }
   }
@@ -76,7 +128,7 @@
   const SE_CERRO = T("Tu entrada se cerró. Escribe tu nombre y tu clave de nuevo.", "Seu acesso foi encerrado. Escreva seu nome e sua senha de novo.");
 
   function entrada(aviso = "") {
-    const libro = Object.values(FOTO).find((x) => x[3] && x[3] === ir);
+    const libro = Object.values(FOTO).find((x) => x[3] && enEs(x[3]) === enEs(ir));
     caja.innerHTML = `<form class="po-entrar" novalidate><h1>${T("Portal estudiantes", "Portal dos alunos")}</h1>
       ${libro ? `<p>${T("Escribe tu nombre y tu clave para abrir", "Escreva seu nome e sua senha para abrir")} ${libro[0]}.</p>` : ""}
       <label>${T("Nombre y apellido", "Nome e sobrenome")}<input name="nombre" autocomplete="username" autocapitalize="words" spellcheck="false"></label>
@@ -107,7 +159,7 @@
     f.nombre.focus({ preventScroll: true });
   }
   // Si había elegido un libro, va directo a ese. Si no, vuelve al inicio para elegir
-  function seguir() { location.replace(RAIZ + (ir || (ses.portal && ses.portal.idioma === "pt" ? "index-pt.html" : "index.html"))); }
+  function seguir() { location.replace(RAIZ + (ir || (elegido() === "pt" || (ses.estaca && PT) ? "index-pt.html" : "index.html"))); }
 
   function pintar(p, viejo) {
     const orden = Object.keys(p.libros || {}).filter((c) => FOTO[c]).sort((a, b) => FOTO[a][1] - FOTO[b][1]);
