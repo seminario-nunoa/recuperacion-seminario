@@ -12,7 +12,7 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const plano = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
   let ses = leer(K); // { sesion, nombre: "Nombres Apellidos", corto: "Nombre Apellido", barrio, estaca, portal }
-  const PT = document.body.dataset.idioma === "pt" || !!(ses && ses.portal && ses.portal.idioma === "pt");
+  const PT = document.body.dataset.idioma === "pt" || (EN_PORTAL && /[?&]ir=(index-pt|doutrina-e-convenios|velho-testamento)\.html/.test(location.search)) || !!(ses && ses.portal && ses.portal.idioma === "pt");
   const T = (es, pt) => PT ? pt : es;
   const inicio = () => RAIZ + T("index.html", "index-pt.html");
 
@@ -54,7 +54,7 @@
     const ini = esInicio ? "" : `<a href="${inicio()}">${T("Inicio", "Início")}</a>`;
     nav.innerHTML = ses
       ? `${ini}<b>${esc(ses.corto)}</b>${ses.estaca ? "" : `<a href="${RAIZ}portal.html"${EN_PORTAL ? ' aria-current="page"' : ""}>${T("Mi portal", "Meu portal")}</a>`}<a href="#" data-salir>${T("Salir", "Sair")}</a>`
-      : EN_PORTAL ? ini : `<a href="${RAIZ}maestros.html">${T("Panel de maestros", "Painel de professores")}</a><a href="${RAIZ}portal.html">${T("Portal estudiantes", "Portal dos alunos")}</a>`;
+      : EN_PORTAL ? ini : `<a href="${RAIZ}maestros.html">${T("Panel de maestros", "Painel de professores")}</a><a href="${RAIZ}portal.html${PT ? "?ir=index-pt.html" : ""}">${T("Portal estudiantes", "Portal dos alunos")}</a>`;
     const s = nav.querySelector("[data-salir]");
     if (s) s.addEventListener("click", (ev) => { ev.preventDefault(); salir(s); }, { once: true });
     if (esInicio && ses) {
@@ -72,33 +72,35 @@
   const ir = /^(tareas-2027\/)?[a-z0-9-]+\.html$/.test(q.get("ir") || "") ? q.get("ir") : "";
   const FOTO = { LDM: ["Libro de Mormón", 2024, "img-1", "libro-de-mormon.html"], DYC: [T("Doctrina y Convenios", "Doutrina e Convênios"), 2025, "img-2", T("doctrina-y-convenios.html", "doutrina-e-convenios.html")],
     AT: [T("Antiguo Testamento", "Velho Testamento"), 2026, "img-3", T("antiguo-testamento.html", "velho-testamento.html")], NT: [T("Nuevo Testamento", "Novo Testamento"), 2023, "img-nt23", "nuevo-testamento.html"] };
-  const SIN_RED = "No se pudo conectar. Revisa tu internet e inténtalo de nuevo.";
+  const SIN_RED = T("No se pudo conectar. Revisa tu internet e inténtalo de nuevo.", "Não foi possível conectar. Verifique sua internet e tente de novo.");
+  const SE_CERRO = T("Tu entrada se cerró. Escribe tu nombre y tu clave de nuevo.", "Seu acesso foi encerrado. Escreva seu nome e sua senha de novo.");
 
   function entrada(aviso = "") {
     const libro = Object.values(FOTO).find((x) => x[3] && x[3] === ir);
     caja.innerHTML = `<form class="po-entrar" novalidate><h1>${T("Portal estudiantes", "Portal dos alunos")}</h1>
-      ${libro ? `<p>Escribe tu nombre y tu clave para abrir ${libro[0]}.</p>` : ""}
-      <label>Nombre y apellido<input name="nombre" autocomplete="username" autocapitalize="words" spellcheck="false"></label>
-      <label for="clave">Clave</label>
-      <span class="po-clave"><input id="clave" name="clave" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"><button type="button" aria-label="Ver la clave que escribí">Ver</button></span>
+      ${libro ? `<p>${T("Escribe tu nombre y tu clave para abrir", "Escreva seu nome e sua senha para abrir")} ${libro[0]}.</p>` : ""}
+      <label>${T("Nombre y apellido", "Nome e sobrenome")}<input name="nombre" autocomplete="username" autocapitalize="words" spellcheck="false"></label>
+      <label for="clave">${T("Clave", "Senha")}</label>
+      <span class="po-clave"><input id="clave" name="clave" type="password" inputmode="numeric" autocomplete="current-password" aria-describedby="clave-ayuda"><button type="button" aria-label="${T("Ver la clave que escribí", "Ver a senha que escrevi")}">Ver</button></span>
+      <small id="clave-ayuda" class="po-ayuda">${T("Tu clave es tu fecha de nacimiento: día, mes y año, 8 números juntos. Ejemplo: si fuera el 5 de marzo de 1985, escribe 05031985.", "Sua senha é sua data de nascimento: dia, mês e ano, 8 números juntos. Exemplo: se fosse 5 de março de 1985, escreva 05031985.")}</small>
       <button class="boton-rojo">Entrar</button>
       <p class="po-error" role="alert">${esc(aviso)}</p>
-      <p>¿No sabes tu clave? Pídesela a tu maestro.</p></form>`;
+      <p>${T("¿No puedes entrar? Habla con tu maestro.", "Não consegue entrar? Fale com seu professor.")}</p></form>`;
     const f = caja.querySelector("form"), e = f.querySelector(".po-error"), ver = f.querySelector(".po-clave button"), b = f.querySelector(".boton-rojo");
-    ver.addEventListener("click", () => { const si = f.clave.type === "password"; f.clave.type = si ? "text" : "password"; ver.textContent = si ? "Ocultar" : "Ver"; ver.setAttribute("aria-label", si ? "Ocultar la clave" : "Ver la clave que escribí"); });
+    ver.addEventListener("click", () => { const si = f.clave.type === "password"; f.clave.type = si ? "text" : "password"; ver.textContent = si ? "Ocultar" : "Ver"; ver.setAttribute("aria-label", si ? T("Ocultar la clave", "Ocultar a senha") : T("Ver la clave que escribí", "Ver a senha que escrevi")); });
     f.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const nombre = f.nombre.value.trim();
       // Modo "Estaca" (Agu, 20 dic): para revisar los libros, sin datos de nadie y sin guardar nada
       if (plano(nombre) === "estaca") { archivar(); ses = { nombre: "Estaca", corto: "Estaca", barrio: "", estaca: true }; localStorage.setItem(K, JSON.stringify(ses)); return seguir(); }
-      if (nombre.split(/\s+/).length < 2) { e.textContent = "Escribe tu primer nombre y tu primer apellido."; return f.nombre.focus(); }
-      if (!f.clave.value.trim()) { e.textContent = "Escribe tu clave."; return f.clave.focus(); }
+      if (nombre.split(/\s+/).length < 2) { e.textContent = T("Escribe tu primer nombre y tu primer apellido.", "Escreva seu primeiro nome e seu primeiro sobrenome."); return f.nombre.focus(); }
+      if (!f.clave.value.trim()) { e.textContent = T("Escribe tu clave.", "Escreva sua senha."); return f.clave.focus(); }
       b.disabled = true; b.textContent = "Entrando…"; e.textContent = "";
       try {
         const r = await llamar({ accion: "entrar", nombre, clave: f.clave.value });
         if (r.ok) { archivar(); guardarSesion(r.sesion, r.portal); return seguir(); }
         // El mismo mensaje si falla el nombre o la clave: así nadie averigua quién está inscrito
-        e.textContent = r.error === "bloqueado" ? "Hubo muchos intentos. Espera 15 minutos o habla con tu maestro." : r.error === "nocoincide" || r.error === "datos" ? "El nombre o la clave no están bien. Revísalos e inténtalo de nuevo." : SIN_RED;
+        e.textContent = r.error === "bloqueado" ? T("Hubo muchos intentos. Espera 15 minutos o habla con tu maestro.", "Houve muitas tentativas. Espere 15 minutos ou fale com seu professor.") : r.error === "nocoincide" || r.error === "datos" ? T("El nombre o la clave no están bien. Revísalos: la clave son 8 números, día, mes y año.", "O nome ou a senha não estão certos. Confira: a senha são 8 números, dia, mês e ano.") : SIN_RED;
       } catch (x) { e.textContent = SIN_RED; }
       b.disabled = false; b.textContent = "Entrar";
     });
@@ -126,11 +128,11 @@
     try {
       const r = await llamar({ accion: "portal", sesion: ses.sesion });
       if (r.ok) { guardarSesion(ses.sesion, r.portal); return pintar(r.portal); }
-      if (r.error === "sesion") { localStorage.removeItem(K); ses = null; botones(); return entrada("Tu entrada se cerró. Escribe tu nombre y tu clave de nuevo."); }
+      if (r.error === "sesion") { localStorage.removeItem(K); ses = null; botones(); return entrada(SE_CERRO); }
       throw 0;
     } catch (e) { pintar(ses.portal, T("No se pudo actualizar. Revisa tu internet.", "Não foi possível atualizar. Verifique sua internet.")); }
   }
   if (ses && !ses.estaca && !q.has("salio")) miPortal();
   else if (ses && ses.estaca) seguir();
-  else entrada(q.has("salio") ? "Tu entrada se cerró. Escribe tu nombre y tu clave de nuevo." : "");
+  else entrada(q.has("salio") ? SE_CERRO : "");
 })();
