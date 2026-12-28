@@ -237,15 +237,22 @@ html:has(.pm-lado[open]) { overflow: hidden; }
 @media (max-width: 560px) { .pm-pasaje summary:has(.pm-nota) { flex-wrap: wrap; } .pm-pasaje summary .pm-nota { flex-basis: 100%; } }
 /* Ventanita de estaca: cómo va cada joven */
 .pm-avances li { display: block; padding: 16px 0 6px; } .pm-avances li > b { font-size: 17px; }
-.pm-va { display: grid; grid-template-columns: 158px 1fr 44px; gap: 12px; align-items: center; font-size: 14px; margin-top: 6px; }
+.pm-va { display: grid; grid-template-columns: 158px 1fr 46px; gap: 12px; align-items: center; font-size: 14px; margin-top: 6px; }
 .pm-va .pm-barra { margin: 0; } .pm-va > b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pm-va--total { font-size: 15px; margin: 10px 0; } .pm-va--total .pm-barra { height: 10px; } .pm-va--total > b { font-weight: 700; }
 .pm-aldia { margin: 8px 0 0; font-weight: 700; color: #0a6130; }
 .pm-avances__pie { display: flex; justify-content: space-between; } .pm-link--ficha { color: #5a6366; font-weight: 400; }
-@media (max-width: 420px) { .pm-va { grid-template-columns: 146px 1fr 42px; gap: 8px; } }
+@media (max-width: 420px) { .pm-va { grid-template-columns: 146px 1fr 44px; gap: 8px; } }
 .pm-lado--medio { width: min(620px, 100%); } .pm-lado__cuerpo h2 { font-size: 19px; } .pm-lado .pm-tabs { margin-top: 20px; }
 .pm-lado--medio .pm-avances__pie { margin-top: 18px; border-top: 1px solid #e3e7e8; padding-top: 6px; }
 .pm-lado__barrio { position: sticky; top: -14px; z-index: 1; margin: 0 -22px; padding: 11px 22px; background: #eaf1f4; color: var(--pfj-azul); font-size: 17px; font-weight: 700; display: flex; justify-content: space-between; align-items: baseline; }
 .pm-lado__barrio small { font-size: 14px; font-weight: 400; color: #4c5558; } .pm-lado section + section { margin-top: 14px; }
 .pm-avances li { scroll-margin-top: 46px; }
 @media (max-width: 560px) { .pm-lado__barrio { top: -12px; margin: 0 -16px; padding: 11px 16px; } }
+/* Requisitos de un joven: en el celular, cada libro es una lista */
+.pm-req--dice { font-size: 15px; } .pm-req--dice td { padding: 10px 6px; } .pm-req--dice th:first-child { width: 22%; font-weight: 700; } .pm-req--dice thead th:first-child { font-weight: 400; }
+@media (max-width: 560px) {
+  .pm-req--dice, .pm-req--dice tbody, .pm-req--dice tr { display: block; font-size: 15px; } .pm-req--dice thead { display: none; }
+  .pm-req--dice tr { padding: 10px 0; border-top: 1px solid #cfd5d7; } .pm-req--dice tbody th:first-child { display: block; width: auto; border: 0; padding: 0 0 4px; font-size: 16px; }
+  .pm-req--dice td { display: flex; justify-content: space-between; gap: 12px; padding: 7px 8px; text-align: right; } .pm-req--dice td::before { content: attr(data-t); color: #4c5558; font-weight: 400; text-align: left; }
+}
