@@ -13,7 +13,9 @@
 .po-demo button,.po-link{background:none;border:0;padding:8px 0;margin-right:18px;min-height:40px;font:600 14px "Open Sans",sans-serif;color:var(--enlace);cursor:pointer;text-align:left}
 .po-demo button:hover,.po-link:hover{text-decoration:underline}
 .entrada-maestros{gap:12px;align-items:center}
-.entrada-maestros b{margin-right:auto;font-size:16px}
+.entrada-maestros b{font-size:16px;line-height:1.25;text-align:right}
+.entrada-maestros a{white-space:nowrap}
+.entrada-maestros a[aria-current]{background:var(--enlace);border-color:var(--enlace);color:#fff}
 .po-hola{text-align:center;font-weight:400;margin:28px 20px -30px}
 .po-entrar{max-width:440px;margin:5vh auto 0;padding:0 20px;min-height:62vh}
 .po-entrar h1{font:700 32px/1.2 "Roboto Slab",serif;margin:0 0 22px}
@@ -126,7 +128,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
     ["portal", "mio", "inicio"].forEach((x) => { $("#" + x).hidden = x !== pantalla; });
     $("#botones").hidden = pantalla === "portal";
     $("#botones").innerHTML = dentro
-      ? `<b>${primero(dentro)}</b>${h ? `<a href="#">Inicio</a>` : ""}${h === "mi-portal" ? "" : `<a href="#mi-portal">Mi portal</a>`}<a href="#" data-salir>Salir</a>`
+      ? `${pantalla === "mio" ? `<a href="#">Inicio</a>` : ""}<b>${dentro.nombre}</b><a href="#mi-portal"${h === "mi-portal" ? ' aria-current="page"' : ""}>Mi portal</a><a href="#" data-salir>Salir</a>`
       : `<a href="maestros.html?ejemplo">Panel de maestros</a><a href="#entrar">Portal estudiantes</a>`;
     $("#hola").hidden = !dentro || pantalla !== "inicio";
     if (dentro) $("#hola").textContent = `Hola, ${primero(dentro)}. Elige más abajo el año que quieres recuperar.`;
