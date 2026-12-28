@@ -347,3 +347,4 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 .pm-corrige { margin: 4px 0 0; }
 .pm-corregir label { font-weight: 600; }
 .pm-corregir input { display: block; width: 100%; max-width: 260px; font-size: 17px; padding: 11px 12px; margin: 5px 0 14px; border: 1px solid #7c8689; border-radius: 3px; background: #fff; color: var(--texto); }
+#pm-otros:has(.pm-elegir__fila) .pm-vacio { display: none; }

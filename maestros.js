@@ -243,7 +243,7 @@
     return `<h1>Elegir jóvenes para trabajar${ayuda("elegir")}</h1><p class="pm-suave">Primero están los jóvenes de tu barrio que se pueden graduar. Marca con quiénes vas a trabajar: se guarda solo y se les abren las tareas. Debajo de cada nombre dice qué debe. Puedes cambiarlo cuando quieras.</p><p class="pm-hecho" role="status"></p>
       <form class="pm-elegir">${barrios.map((b) => `<fieldset><legend>Jóvenes que se pueden graduar en 2027${barrios.length > 1 ? ` · Barrio ${esc(b)}` : ""}</legend><p class="pm-suave">En 2027 están en edad de graduación.</p>${filas(b, "s4")}</fieldset>`).join("")}
       <fieldset id="pm-s5"${datos.jovenes.some((j) => tipoDe(j) === "s5") ? "" : " hidden"}><legend>Ya pasaron su 4.º año y todavía se pueden graduar</legend><p class="pm-suave">Les faltan créditos. Si recuperan lo que deben, completan los 4. Si alguno ya no está en el barrio o no va a recuperar, lo puedes quitar con “Quitar”.</p>${barrios.map((b) => filas(b, "s5")).join("")}</fieldset>
-      <fieldset id="pm-otros"${datos.jovenes.some((j) => tipoDe(j) === "otros") ? "" : " hidden"}><legend>Alumnos que quieren ponerse al día, pero no se gradúan en 2027</legend>${barrios.map((b) => filas(b, "otros")).join("")}</fieldset>
+      <fieldset id="pm-otros"><legend>Alumnos que quieren ponerse al día, pero no se gradúan en 2027</legend><p class="pm-suave pm-vacio">Todavía no hay nadie en esta lista. <button type="button" class="pm-link" data-iragregar>Buscar y agregar a un alumno</button></p>${barrios.map((b) => filas(b, "otros")).join("")}</fieldset>
       <section class="pm-tarjeta pm-agregar"><h2>Agregar a otro alumno</h2><p class="pm-suave">Para quien quiera recuperar y no esté en las listas anteriores: alumnos de otros cursos o que ya salieron de Seminario. Busca entre los inscritos de tu barrio desde 2023.</p>
       <input class="pm-buscar" type="search" id="pm-agrega" placeholder="Escribe su nombre o apellido" aria-label="Nombre o apellido del alumno" autocomplete="off"><div id="pm-hallados" aria-live="polite"></div>
       ${(datos.quitados || []).length ? `<h3>Los que se pueden graduar y quitaste</h3><ul class="pm-porver">${datos.quitados.map((q, n) => `<li><span><b>${esc(alDerecho(q.nombre))}</b><small>${esc(q.motivo)}</small></span><button type="button" class="boton-borde" data-vuelve="${n}" aria-label="Volver a agregar a ${esc(alDerecho(q.nombre))}">Volver a agregar</button></li>`).join("")}</ul>` : ""}</section>
@@ -325,6 +325,7 @@
     const abrir = (r) => $$("[data-joven]", r).forEach((b) => b.addEventListener("click", () => { abre = ""; location.hash = "joven-" + b.dataset.joven; }));
     const f = $(".pm-elegir");
     abrir(f); escucharAgregar(f, abrir);
+    $("[data-iragregar]", f).addEventListener("click", () => { $(".pm-agregar", f).scrollIntoView({ block: "start" }); $("#pm-agrega", f).focus({ preventScroll: true }); });
     // Al quitar o volver a agregar se dibuja de nuevo, sin perder lo que estaba marcando
     const redibujar = (dice, marcar) => {
       const marcados = new Set($$("input:checked", f).map((x) => datos.jovenes[+x.value])), y = scrollY;
@@ -562,7 +563,7 @@
       <tbody>${orden.map((b) => `<tr><th scope="row">${esc(b)}</th>${["todos", "cumple", "recupera", "sin"].map((g) => num(g, b)).join("")}</tr>`).join("")}</tbody></table>
       <div class="pm-mitad"><section class="pm-tarjeta"><h2>Libros que faltan por recuperar${ayuda("libros")}</h2><ul class="pm-lineas">${librosDe(js).map((c) => { const n = de("libro" + c).length; return linea(LIBROS[c], "libro" + c, n, n ? `Les falta a ${n} de ${js.length}` : "Todos lo tienen"); }).join("")}</ul></section>
       <section class="pm-tarjeta"><h2>Créditos que ya tienen${ayuda("creditos")}</h2><ul class="pm-lineas">${TRAMOS.map(([t], i) => { const n = de("tramo" + i).length; return linea(t, "tramo" + i, n, cuantos(n, "joven", "jóvenes")); }).join("")}</ul><p class="pm-suave pm-pie">Para graduarse se necesitan 4. El último es el de 2027.</p></section></div>
-      ${otros ? `<section class="pm-tarjeta"><h2>Otros jóvenes que están recuperando${ayuda("otros")}</h2><p>${otros === 1 ? "Hay 1 joven más" : `Hay ${otros} jóvenes más`} que no ${otros === 1 ? "está" : "están"} en edad de graduación en 2027 y que sus maestros agregaron. <button class="pm-link" data-grupo="otros">Ver quiénes son</button></p></section>` : ""}`;
+      <section class="pm-tarjeta"><h2>Otros jóvenes que están recuperando${ayuda("otros")}</h2><p>${!otros ? "Todavía ningún maestro ha agregado a alumnos que quieran ponerse al día y no se gradúen en 2027." : `${otros === 1 ? "Hay 1 joven más" : `Hay ${otros} jóvenes más`} que no ${otros === 1 ? "está" : "están"} en edad de graduación en 2027 y que sus maestros agregaron. <button class="pm-link" data-grupo="otros">Ver quiénes son</button>`}</p></section>`;
   }
 
   /* ---------- Ventanita al lado: se abre sobre la página y se cierra sin salir de ella (Agu, 27 dic) ---------- */
@@ -601,7 +602,7 @@
     if (foco) { const x = $(`[data-avance="${foco}"]`, caja); x.closest("li").scrollIntoView({ block: "start", behavior: "instant" }); x.focus({ preventScroll: true }); }
   }
   function conFicha() {
-    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zh"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
+    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zi"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
   }
   async function ladoFicha(j, volver = null) {
     const nombre = alDerecho(j.nombre), aqui = location.hash === `#joven-${datos.jovenes.indexOf(j)}`;
@@ -1175,9 +1176,9 @@
     if (r && datos) ladoJovenes(r.g, r.b, r.foco);
   });
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zh"; s.onload = cargar;
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zi"; s.onload = cargar;
     if (DEMO27) {
-      const t = document.createElement("script"); t.src = "maestros-2027.js?v=20261228zh"; document.body.appendChild(t);
+      const t = document.createElement("script"); t.src = "maestros-2027.js?v=20261228zi"; document.body.appendChild(t);
       t.onload = async () => { await window.PANEL27.iniciar({ raiz, esc, cuantos, llano, alLado, pintar, partes, barra75, activa: () => en27 && !!datos, salir: () => { datos = null; entrada(); } }); document.body.appendChild(s); };
     } else document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
