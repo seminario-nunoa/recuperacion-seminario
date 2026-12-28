@@ -335,3 +335,12 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 .pm-quitar input { width: 20px; height: 20px; min-height: 0; margin: 0; flex: none; accent-color: var(--pfj-azul); }
 .pm-quitar textarea { width: 100%; margin: 6px 0 4px; } .pm-quitar small { color: #5a6366; font-size: 14px; }
 .pm-quitar__pie { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; } .pm-quitar__pie button { flex: 1 1 200px; margin: 0; }
+/* Tareas de 2027: por ahora solo la demo */
+.pm-partes { padding: 4px 16px; } .pm-partes button { font-size: 16px; font-weight: 600; }
+.pm-p27 { list-style: none; margin: 0; padding: 0; } .pm-p27 li { border-top: 1px solid #e3e7e8; }
+.pm-p27 button { display: block; width: 100%; padding: 12px 4px; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; } .pm-p27 button b { color: var(--enlace); } .pm-p27 button:hover b { text-decoration: underline; }
+.pm-p27 .pm-barra, .pm-p27__va .pm-barra { width: 100%; margin: 7px 0; } .pm-p27 small { display: block; font-size: 14px; color: #5a6366; } .pm-p27__va { max-width: 560px; } .pm-p27__va p { margin: 0; }
+.pm-elegir .pm-p27__clase { font-size: 15px; font-weight: 600; color: var(--texto); }
+.pm-elegir .pm-p27__est { font-weight: 600; } .pm-elegir .pm-p27__est--falta { color: #6b4700; } .pm-elegir .pm-p27__est--lista { color: #0a6130; } .pm-elegir .pm-p27__est--mal { color: #97002a; }
+.pm-elegir a.pm-link { text-decoration: none; }
+.pm-p27__fila .pm-elegir__pie { width: 96px; }

@@ -7,6 +7,9 @@
 (() => {
   const ENDPOINT = "https://script.google.com/macros/s/AKfycbypZ7tE8Ldmd-Umi1ZrmEOsA6CKqILwZ8QRbHNXbuuIn77Xoad4OoVaZSm_u68-OSU/exec";
   const EJEMPLO = new URLSearchParams(location.search).has("ejemplo");
+  // Demo de "Tareas de 2027" (Agu, 28 dic): segunda parte del panel, aparte de graduación. El panel real todavía no la tiene
+  const DEMO27 = new URLSearchParams(location.search).get("ejemplo") === "2027";
+  let en27 = DEMO27;
   const LIBROS = { LDM: "Libro de Mormón", DYC: "Doctrina y Convenios", AT: "Antiguo Testamento", NT: "Nuevo Testamento" };
   const KSES = "seminario-maestro";
   const raiz = document.getElementById("panel");
@@ -44,13 +47,13 @@
     sesion: "Pasó mucho rato y se cerró tu entrada. Vuelve a escribir tu clave."
   };
   const SIN_RED = "No se pudo conectar. Revisa tu internet e inténtalo de nuevo.";
-  const aviso = EJEMPLO ? `<p class="pm-ejemplo"><b>Demo.</b> Los jóvenes, los maestros y las respuestas son inventados. Lo que marques aquí no se guarda. Ver como: <a href="?ejemplo">maestros de Grecia</a> · <a href="?ejemplo=nuevo">maestros que recién entran</a> · <a href="?ejemplo=supervisor">supervisores</a> · <a href="?ejemplo=estaca">líderes de estaca</a></p>` : "";
+  const aviso = EJEMPLO ? `<p class="pm-ejemplo"><b>Demo.</b> Los jóvenes, los maestros y las respuestas son inventados. Lo que marques aquí no se guarda. Ver como: <a href="?ejemplo">maestros de Grecia</a> · <a href="?ejemplo=nuevo">maestros que recién entran</a> · <a href="?ejemplo=supervisor">supervisores</a> · <a href="?ejemplo=2027">tareas de 2027</a> · <a href="?ejemplo=estaca">líderes de estaca</a></p>` : "";
   function pintar(html) {
     urls.forEach((u) => URL.revokeObjectURL(u)); urls = [];
     document.querySelector(".pm-lado")?.close();
     raiz.innerHTML = aviso + html;
     // Al pasar a otra pantalla el contenido aparece de a poco; si es la misma, cambia sin efecto (Agu, 27 dic)
-    const p = datos ? vista + location.hash : "entrada";
+    const p = !datos ? "entrada" : en27 ? "27" + window.PANEL27.clave() : vista + location.hash;
     if (p !== pantalla && !matchMedia("(prefers-reduced-motion: reduce)").matches) raiz.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: "ease-out" });
     pantalla = p;
   }
@@ -136,7 +139,7 @@
   // (La fecha de la clave es la del último reinicio: al cambiarla, todos ven la bienvenida otra vez)
   // La primera vez que entran en ese aparato se les da la bienvenida, con los pasos. Después, los pasos salen solo mientras no hayan elegido a nadie (Agu y una maestra, 27 dic)
   function avisarPrimero() {
-    if (!datos.elige || datos.supervisor || location.hash) return;
+    if (en27 || !datos.elige || datos.supervisor || location.hash) return;
     const barrio = datos.jovenes[0]?.barrio || "", K = "seminario-panel-bienvenida-20261228-" + barrio, eligio = datos.jovenes.some((j) => j.mio);
     let nueva = !eligio; // la demo no guarda nada: saluda siempre a quien no ha elegido
     if (!EJEMPLO) try { nueva = !localStorage.getItem(K); localStorage.setItem(K, "1"); } catch (e) { nueva = false; }
@@ -414,7 +417,7 @@
     const tabs = enBarrios ? [] : [["resumen", datos.elige ? "Mi panel" : "Resumen"], ...(datos.elige ? [["elegir", `1. Elegir jóvenes<span class="pm-largo"> para trabajar</span>`]] : []), ["jovenes", (datos.elige ? "2. " : "") + hoja()]];
     // El barrio va siempre junto al título, para no perderse al moverse por el panel (Agu, 28 dic)
     const s = datos.supervisor, suBarrio = s && !enBarrios ? s.barrio : s ? "" : datos.elige ? [...new Set(datos.jovenes.map((j) => j.barrio))].join(", ") : "";
-    return `${s && !enBarrios ? `<nav class="pm-super" aria-label="Cambiar de barrio"><b>Cambiar de barrio</b>${s.barrios.map((b) => `<button data-ver="${esc(b)}"${b === s.barrio ? ` aria-current="true"` : ""}>${esc(b)}</button>`).join("")}<button data-ver="estaca"${s.barrio ? "" : ` aria-current="true"`}>Estaca Ñuñoa</button></nav>` : ""}<nav class="pm-menu" aria-label="Panel de graduación"><b>${s ? "Panel de supervisores de Seminario" : datos.elige ? "Panel de graduación para maestros" : "Panel de graduación · Estaca Ñuñoa"}${enBarrios ? `<span>Estaca Ñuñoa · ${s.barrios.length} barrios</span>` : suBarrio ? `<span>Barrio ${esc(suBarrio)}</span>` : s ? `<span>Estaca Ñuñoa, como líder de estaca</span>` : ""}</b><div>${tabs.map(([v, t]) => `<button data-vista="${v}"${v === activa ? ` aria-current="page"` : ""}>${t}</button>`).join("")}<button data-salir>Salir</button></div></nav>`;
+    return `${partes()}${s && !enBarrios ? `<nav class="pm-super" aria-label="Cambiar de barrio"><b>Cambiar de barrio</b>${s.barrios.map((b) => `<button data-ver="${esc(b)}"${b === s.barrio ? ` aria-current="true"` : ""}>${esc(b)}</button>`).join("")}<button data-ver="estaca"${s.barrio ? "" : ` aria-current="true"`}>Estaca Ñuñoa</button></nav>` : ""}<nav class="pm-menu" aria-label="Panel de graduación"><b>${s ? "Panel de supervisores de Seminario" : datos.elige ? "Panel de graduación para maestros" : "Panel de graduación · Estaca Ñuñoa"}${enBarrios ? `<span>Estaca Ñuñoa · ${s.barrios.length} barrios</span>` : suBarrio ? `<span>Barrio ${esc(suBarrio)}</span>` : s ? `<span>Estaca Ñuñoa, como líder de estaca</span>` : ""}</b><div>${tabs.map(([v, t]) => `<button data-vista="${v}"${v === activa ? ` aria-current="page"` : ""}>${t}</button>`).join("")}<button data-salir>Salir</button></div></nav>`;
   }
   function irA(v, cambios = {}) {
     regreso = null; vista = v; barrio = ""; filtro = { ...SIN_FILTRO, ...cambios };
@@ -597,7 +600,7 @@
     if (foco) { const x = $(`[data-avance="${foco}"]`, caja); x.closest("li").scrollIntoView({ block: "start", behavior: "instant" }); x.focus({ preventScroll: true }); }
   }
   function conFicha() {
-    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zf"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
+    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zg"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
   }
   async function ladoFicha(j, volver = null) {
     const nombre = alDerecho(j.nombre), aqui = location.hash === `#joven-${datos.jovenes.indexOf(j)}`;
@@ -746,8 +749,12 @@
     const hs = await Promise.all(datos.jovenes.map(huella)), j = datos.jovenes[hs.indexOf(h)];
     if (j) ladoFicha(j); else alLado({ titulo: "No se encontró esa ficha", cuerpo: `<p>Con tu clave no puedes ver a este joven. Si es de otro barrio, entra con la clave de ese barrio o la de la estaca.</p>` });
   }
+  // Las dos partes del panel, siempre arriba: graduación por un lado y las tareas de este año por otro
+  const partes = () => DEMO27 ? `<nav class="pm-super pm-partes" aria-label="Partes del panel"><button data-p27=""${en27 ? "" : ` aria-current="true"`}>Graduación y recuperar años</button><button data-p27="1"${en27 ? ` aria-current="true"` : ""}>Tareas de 2027</button></nav>` : "";
+  if (DEMO27) raiz.addEventListener("click", (ev) => { const b = ev.target.closest("[data-p27]"); if (!b || !datos) return; en27 = !!b.dataset.p27; regreso = null; vista = ""; history.replaceState(null, "", location.pathname + location.search); mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); });
   function mostrar() {
     if (!datos) return;
+    if (en27) return window.PANEL27.dibujar();
     pedido++;
     const f = location.hash.match(/^#ficha-([0-9a-f]{12})$/);
     if (f) return abrirEnlace(f[1]);
@@ -1146,6 +1153,10 @@
     if (r && datos) ladoJovenes(r.g, r.b, r.foco);
   });
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zf"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zg"; s.onload = cargar;
+    if (DEMO27) {
+      const t = document.createElement("script"); t.src = "maestros-2027.js?v=20261228zg"; document.body.appendChild(t);
+      t.onload = async () => { await window.PANEL27.iniciar({ raiz, esc, cuantos, llano, alLado, pintar, partes, barra75, activa: () => en27 && !!datos, salir: () => { datos = null; entrada(); } }); document.body.appendChild(s); };
+    } else document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();
