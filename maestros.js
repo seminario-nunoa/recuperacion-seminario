@@ -7,9 +7,9 @@
 (() => {
   const ENDPOINT = "https://script.google.com/macros/s/AKfycbypZ7tE8Ldmd-Umi1ZrmEOsA6CKqILwZ8QRbHNXbuuIn77Xoad4OoVaZSm_u68-OSU/exec";
   const EJEMPLO = new URLSearchParams(location.search).has("ejemplo");
-  // Demo de "Tareas de 2027" (Agu, 28 dic): segunda parte del panel, aparte de graduación. El panel real todavía no la tiene
-  const DEMO27 = new URLSearchParams(location.search).get("ejemplo") === "2027";
-  let en27 = DEMO27;
+  // "Tareas de 2027" (Agu, 28 dic): segunda parte del panel, aparte de graduación. Está en maestros-2027.js. ?ejemplo=2027 parte ahí (2027e: como estaca)
+  const DEMO27 = /^2027/.test(new URLSearchParams(location.search).get("ejemplo") || "");
+  let en27 = DEMO27, viejo = false; // viejo: en la otra parte se cambió de barrio y hay que volver a buscar a los jóvenes
   const LIBROS = { LDM: "Libro de Mormón", DYC: "Doctrina y Convenios", AT: "Antiguo Testamento", NT: "Nuevo Testamento" };
   const KSES = "seminario-maestro";
   const raiz = document.getElementById("panel");
@@ -37,9 +37,7 @@
     if (verBarrio) cuerpo = { verBarrio, ...cuerpo };
     if (EJEMPLO) return window.EJEMPLO_MAESTROS(accion, cuerpo, lecturasDe);
     const r = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ accion, sesion, ...cuerpo }) });
-    const x = await r.json();
-    [...(x.jovenes || []), x.joven].forEach((j) => { if (j?.t27) j.libros.T27 = j.t27; });
-    return x;
+    return r.json();
   }
   const MENSAJES = {
     clave: "La clave no está bien. Revísala e inténtalo de nuevo.",
@@ -58,7 +56,7 @@
     pantalla = p;
   }
   let pantalla = "";
-  function cerrar(mensaje) { sesion = vista = barrio = ""; enBarrios = false; guardaBarrio(""); filtro = { ...SIN_FILTRO }; datos = actual = null; sessionStorage.removeItem(KSES); entrada(mensaje); }
+  function cerrar(mensaje) { sesion = vista = barrio = ""; enBarrios = false; guardaBarrio(""); filtro = { ...SIN_FILTRO }; datos = actual = null; en27 = DEMO27; viejo = false; window.PANEL27.olvidar(); sessionStorage.removeItem(KSES); entrada(mensaje); }
 
   /* ---------- Ayuda (?): a los maestros les dice qué hacer, paso a paso; a la estaca, de qué se trata (Agu, 27 dic) ----------
      Cada una: título, pasos para el maestro, nota al final y explicación para la estaca. */
@@ -127,6 +125,7 @@
   async function cargar() {
     if (guardando) await guardando;
     if (!sesion) return;
+    window.PANEL27.olvidar();
     pintar(espera("Estamos buscando a tus jóvenes…", false));
     try {
       const [r, version] = await Promise.all([api("maestroJovenes"), hayNueva()]);
@@ -158,10 +157,7 @@
 
   /* ---------- Lista de jóvenes ---------- */
   const codigos = (j) => Object.keys(LIBROS).filter((c) => j.libros[c] && (j.libros[c].sem.length || j.libros[c].pasajes));
-  // Tareas del año 2027: la clase exacta a la que faltó. Van aparte de los libros, para no cambiar lo que debe ni los números de graduación (Agu, 28 dic)
-  const TITULO = { ...LIBROS, T27: "Tareas de 2027" };
-  const conAnio = (j) => [...codigos(j), ...(j.libros.T27?.pasajes ? ["T27"] : [])];
-  const pendientes = (j) => conAnio(j).reduce((n, c) => n + j.libros[c].pendientes, 0);
+  const pendientes = (j) => codigos(j).reduce((n, c) => n + j.libros[c].pendientes, 0);
   const barra = (l) => `<span class="pm-barra"><i style="width:${l.debe ? Math.min(100, Math.round(l.clases / l.debe * 100)) : 0}%"></i></span>`;
   /* ---------- Clases por dominio ---------- */
   // Los 24 pasajes de cada libro, en el orden de las Escrituras. Una clase es de un dominio si su lección estudia ese pasaje.
@@ -437,10 +433,11 @@
       await cargar();
       window.scrollTo({ top: 0, behavior: "instant" });
     }));
-    $("[data-salir]").addEventListener("click", () => {
-      if (EJEMPLO) { vista = barrio = verBarrio = ""; history.replaceState(null, "", location.pathname + location.search); return entrada(); }
-      Promise.resolve(guardando).then(() => { if (sesion) { api("maestroSalir").catch(() => {}); cerrar(); } });
-    });
+    $("[data-salir]").addEventListener("click", salir);
+  }
+  function salir() {
+    if (EJEMPLO) { vista = barrio = verBarrio = ""; en27 = DEMO27; viejo = false; datos = null; window.PANEL27.olvidar(); history.replaceState(null, "", location.pathname + location.search); return entrada(); }
+    Promise.resolve(guardando).then(() => { if (sesion) { api("maestroSalir").catch(() => {}); cerrar(); } });
   }
   function lista() {
     actual = null;
@@ -507,7 +504,7 @@
     const conProy = js.flatMap((j) => codigos(j).map((c) => [j, c, porAnotar(j.libros[c])])).filter((x) => x[2].length).sort((a, b) => porNombre(a[0], b[0]));
     // Siempre a la vista, aunque no haya ninguno esperando (Agu, 27 dic)
     const proyectos = `<section class="pm-tarjeta"><h2>Proyectos por anotar${conProy.length ? ` (${conProy.reduce((n, x) => n + x[2].length, 0)})` : ""}${ayuda("proyectos")}</h2>${conProy.length ? `<p class="pm-suave">Ya revisaste sus tareas de esa semana. Cuando te muestre su proyecto, anota qué hizo.</p><ul class="pm-porver">${conProy.map(([j, c, ns]) => `<li><span><b>${esc(alDerecho(j.nombre))}</b><small>${LIBROS[c]}: ${ns.length === 1 ? "Semana" : "Semanas"} ${ns.join(", ").replace(/, (\d)$/, " y $1")}</small></span><button class="boton-borde" data-joven="${datos.jovenes.indexOf(j)}" data-abre="${c}" data-proyectos aria-label="Anotar el proyecto de ${esc(alDerecho(j.nombre))}">Anotar proyecto</button></li>`).join("")}</ul>` : `<p>No hay proyectos por anotar. Cuando termines de revisar las tareas de una semana, aparecerá aquí.</p>`}<p><button class="pm-link" data-anotar>¿Un joven ya te mostró su proyecto? Anótalo aquí</button></p></section>`;
-    const tareas = `<section class="pm-tarjeta"><h2>Tareas pendientes de revisar${porVer ? ` (${porVer})` : ""}${ayuda("tareas")}</h2>${conTareas.length ? `<ul class="pm-porver">${conTareas.map((j) => `<li><span><b>${esc(alDerecho(j.nombre))}</b><small>${conAnio(j).filter((c) => j.libros[c].pendientes).map((c) => `${TITULO[c]}: ${c === "T27" ? cuantos(j.libros[c].pendientes, "clase", "clases") : cuantos(j.libros[c].pendientes, "tarea", "tareas")}${evsPorVer(j.libros[c]).map((n) => ` · Evaluación ${n}`).join("")}`).join("<br>")}</small></span><button class="boton-rojo" data-joven="${datos.jovenes.indexOf(j)}" aria-label="Revisar las tareas de ${esc(alDerecho(j.nombre))}">Revisar</button></li>`).join("")}</ul>` : `<p>No hay tareas por revisar. Cuando un joven responda algo, aparecerá aquí.</p>`}</section>`;
+    const tareas = `<section class="pm-tarjeta"><h2>Tareas pendientes de revisar${porVer ? ` (${porVer})` : ""}${ayuda("tareas")}</h2>${conTareas.length ? `<ul class="pm-porver">${conTareas.map((j) => `<li><span><b>${esc(alDerecho(j.nombre))}</b><small>${codigos(j).filter((c) => j.libros[c].pendientes).map((c) => `${LIBROS[c]}: ${cuantos(j.libros[c].pendientes, "tarea", "tareas")}${evsPorVer(j.libros[c]).map((n) => ` · Evaluación ${n}`).join("")}`).join("<br>")}</small></span><button class="boton-rojo" data-joven="${datos.jovenes.indexOf(j)}" aria-label="Revisar las tareas de ${esc(alDerecho(j.nombre))}">Revisar</button></li>`).join("")}</ul>` : `<p>No hay tareas por revisar. Cuando un joven responda algo, aparecerá aquí.</p>`}</section>`;
     return `${quien(`Barrio ${esc(barrios[0] || "")}`)}
       ${js.length ? `<div class="pm-dos">${accesos}<div>${tareas}${proyectos}</div></div>` : vacio}`;
   }
@@ -602,7 +599,7 @@
     if (foco) { const x = $(`[data-avance="${foco}"]`, caja); x.closest("li").scrollIntoView({ block: "start", behavior: "instant" }); x.focus({ preventScroll: true }); }
   }
   function conFicha() {
-    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zi"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
+    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zj"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
   }
   async function ladoFicha(j, volver = null) {
     const nombre = alDerecho(j.nombre), aqui = location.hash === `#joven-${datos.jovenes.indexOf(j)}`;
@@ -752,8 +749,13 @@
     if (j) ladoFicha(j); else alLado({ titulo: "No se encontró esa ficha", cuerpo: `<p>Con tu clave no puedes ver a este joven. Si es de otro barrio, entra con la clave de ese barrio o la de la estaca.</p>` });
   }
   // Las dos partes del panel, siempre arriba: graduación por un lado y las tareas de este año por otro
-  const partes = () => DEMO27 ? `<nav class="pm-super pm-partes" aria-label="Partes del panel"><button data-p27=""${en27 ? "" : ` aria-current="true"`}>Graduación y recuperar años</button><button data-p27="1"${en27 ? ` aria-current="true"` : ""}>Tareas de 2027</button></nav>` : "";
-  if (DEMO27) raiz.addEventListener("click", (ev) => { const b = ev.target.closest("[data-p27]"); if (!b || !datos) return; en27 = !!b.dataset.p27; regreso = null; vista = ""; history.replaceState(null, "", location.pathname + location.search); mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); });
+  const partes = () => `<nav class="pm-super pm-partes" aria-label="Partes del panel"><button data-p27=""${en27 ? "" : ` aria-current="true"`}>Graduación y recuperar años</button><button data-p27="1"${en27 ? ` aria-current="true"` : ""}>Tareas de 2027</button></nav>`;
+  raiz.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-p27]"); if (!b || !datos) return;
+    en27 = !!b.dataset.p27; regreso = null; vista = ""; history.replaceState(null, "", location.pathname + location.search);
+    if (!en27 && viejo) { viejo = false; enBarrios = false; cargar(); } else mostrar();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
   function mostrar() {
     if (!datos) return;
     if (en27) return window.PANEL27.dibujar();
@@ -763,7 +765,7 @@
     const m = location.hash.match(/^#joven-(\d+)$/), j = m && datos.jovenes[+m[1]];
     if (!j) return lista();
     actual = j;
-    const cs = conAnio(j);
+    const cs = codigos(j);
     libro = cs.find((c) => c === abre) || cs.find((c) => j.libros[c].pendientes) || cs.find((c) => j.libros[c].pasajes) || cs[0] || "";
     abre = ""; solo = datos.elige; if (!datos.elige) parte = "respuestas"; if (aTareas) parte = aTareas === "proyectos" ? "proyectos" : j.libros[libro] && j.libros[libro].pendientes === evsPorVer(j.libros[libro]).length ? "evaluaciones" : "respuestas";
     joven(); window.scrollTo({ top: 0, behavior: "instant" });
@@ -776,18 +778,18 @@
     return NOMBRES[v] + (n > 0 ? ` (${n})` : "");
   }
   function joven() {
-    const j = actual, cs = conAnio(j), l = j.libros[libro], anio = libro === "T27";
+    const j = actual, cs = codigos(j), l = j.libros[libro];
     // La estaca ve el mismo resumen que los maestros, sin nada que revisar (Agu, 27 dic)
-    const partes = anio ? [["respuestas"]] : [["respuestas"], ["lecturas"], ["evaluaciones"], ["proyectos"], ["clases"], ["semestres"]];
+    const partes = [["respuestas"], ["lecturas"], ["evaluaciones"], ["proyectos"], ["clases"], ["semestres"]];
     if (!partes.some(([v]) => v === parte)) parte = partes[0][0];
     const ver = () => ({ clases: traerClases, semestres: traerSemestres, lecturas: traerLecturas, evaluaciones: traer, respuestas: traer, proyectos: traerProyectos })[parte]();
     pintar(`${menu(vista === "elegir" ? "elegir" : "jovenes")}<button class="pm-link pm-volver" data-volver>‹ ${regreso ? "Volver" : vista === "elegir" ? "Elegir jóvenes para trabajar" : hoja()}</button>
-      <div class="pm-fijo"><h1>${esc(alDerecho(j.nombre))}</h1>${libro ? `<span>${TITULO[libro]}</span>` : ""}</div><p class="pm-suave">Barrio ${esc(j.barrio)}${j.otro ? ` · ${esc(j.situacion)}` : ""} · ${comoEsta(j)} · Tareas ${j.con?.length ? "abiertas" : "cerradas"}${datos.elige ? "" : ` · Trabaja con: ${esc((j.con || []).join(", ") || "nadie todavía")}`}</p>${datos.elige ? "" : `<p><button class="boton-borde" data-verficha>Ver ficha y descargarla en PDF</button></p>`}${datos.elige && datos.ingreso ? `<p class="pm-corrige"><button class="pm-link" data-corrige>Corregir su clave</button>${ayuda("claveJoven")}</p>` : ""}
+      <div class="pm-fijo"><h1>${esc(alDerecho(j.nombre))}</h1>${libro ? `<span>${LIBROS[libro]}</span>` : ""}</div><p class="pm-suave">Barrio ${esc(j.barrio)}${j.otro ? ` · ${esc(j.situacion)}` : ""} · ${comoEsta(j)} · Tareas ${j.con?.length ? "abiertas" : "cerradas"}${datos.elige ? "" : ` · Trabaja con: ${esc((j.con || []).join(", ") || "nadie todavía")}`}</p>${datos.elige ? "" : `<p><button class="boton-borde" data-verficha>Ver ficha y descargarla en PDF</button></p>`}${datos.elige && datos.ingreso ? `<p class="pm-corrige"><button class="pm-link" data-corrige>Corregir su clave</button>${ayuda("claveJoven")}</p>` : ""}
       ${tabla(j) ? `<h2>Requisitos${ayuda("requisitos")}</h2><div id="pm-req">${tabla(j)}</div><h2>Por libro</h2>` : ""}
-      ${cs.length ? `<div class="pm-tabs" id="pm-libros" role="tablist" aria-label="Libros">${cs.map((c) => `<button role="tab" data-libro="${c}" aria-selected="${c === libro}">${TITULO[c]}${datos.elige && j.libros[c].pendientes ? ` (${j.libros[c].pendientes})` : ""}</button>`).join("")}</div>
-      ${anio ? `<p class="pm-suave">Cuando falta a una clase de 2027, hace esa misma clase en la página y la envía.${l.ultima ? ` Última vez: ${fecha(l.ultima)}.` : ""}</p>` : `<div class="pm-datos"><span><b>${l.clases} de ${l.debe}</b> clases recuperadas</span>${l.lectura ? `<span>Lectura: ${esc(l.lectura.charAt(0).toLowerCase() + l.lectura.slice(1).split(":")[0])}</span>` : ""}${l.ultima ? `<span>Última vez: ${fecha(l.ultima)}</span>` : ""}${l.final ? `<span><b>Ya envió el final</b></span>` : ""}</div>
-      <div class="pm-seg" role="group" aria-label="Qué ver de este libro">${partes.map(([v]) => `<button data-parte="${v}" aria-pressed="${v === parte}">${nombreParte(v, l)}</button>`).join("")}</div>`}
-      ${libro === "NT" && !PAGINA.NT ? `<p class="pm-suave">Lo que debe de 2023. Las fechas a las que faltó son las de ese año, y las lecciones son las de esas mismas semanas en Nuevo Testamento 2027. Sus tareas de este libro todavía no están en la página.</p>` : ""}
+      ${cs.length ? `<div class="pm-tabs" id="pm-libros" role="tablist" aria-label="Libros">${cs.map((c) => `<button role="tab" data-libro="${c}" aria-selected="${c === libro}">${LIBROS[c]}${datos.elige && j.libros[c].pendientes ? ` (${j.libros[c].pendientes})` : ""}</button>`).join("")}</div>
+      <div class="pm-datos"><span><b>${l.clases} de ${l.debe}</b> clases recuperadas</span>${l.lectura ? `<span>Lectura: ${esc(l.lectura.charAt(0).toLowerCase() + l.lectura.slice(1).split(":")[0])}</span>` : ""}${l.ultima ? `<span>Última vez: ${fecha(l.ultima)}</span>` : ""}${l.final ? `<span><b>Ya envió el final</b></span>` : ""}</div>
+      <div class="pm-seg" role="group" aria-label="Qué ver de este libro">${partes.map(([v]) => `<button data-parte="${v}" aria-pressed="${v === parte}">${nombreParte(v, l)}</button>`).join("")}</div>
+      ${libro === "NT" ? `<p class="pm-suave">Lo que debe de 2023. Las fechas a las que faltó son las de ese año, y las lecciones son las de esas mismas semanas en Nuevo Testamento 2027.</p>` : ""}
       <div id="pm-ayuda">${ayudaParte(parte)}</div><div id="pm-resp"></div>` : `<p>No debe nada de ningún libro.</p>`}`);
     escucharMenu();
     $("[data-volver]").addEventListener("click", () => { if (vista !== "elegir") vista = "jovenes"; location.hash = ""; });
@@ -942,7 +944,7 @@
   /* ---------- Lecturas: qué capítulos leyó y cuáles le faltan (Agu, 27 dic) ----------
      La lista de capítulos está en la página de cada libro y lo que marcó el joven llega con sus títulos.
      Seminario registra cuántos leyó en clases, no cuáles: se dan por leídos los primeros, igual que en la página del joven. */
-  const LIBRO = window.DATOS_LIBROS || {}, PAGINA = { LDM: "libro-de-mormon", DYC: "doctrina-y-convenios", AT: "antiguo-testamento" };
+  const LIBRO = window.DATOS_LIBROS || {}, PAGINA = { LDM: "libro-de-mormon", DYC: "doctrina-y-convenios", AT: "antiguo-testamento", NT: "nuevo-testamento" };
   // Lo que está en la página de cada libro: las lecturas y, en orden, sus pasajes con la semana y el bloque del manual
   async function libroDe(c) {
     if (!PAGINA[c]) return { lecturas: [], proyectos: {}, pasajes: [] }; // todavía no tiene página
@@ -962,10 +964,10 @@
 
   /* ---------- Qué pasajes le tocan en su página ----------
      Mismo cálculo que pasajesDelPlan() de app.js y temasQueFaltan() de la planilla: si cambia allá, cambiarlo aquí. */
-  const METAS = { LDM: 93, DYC: 113, AT: 95 }, valePasaje = (c) => METAS[c] / 24;
+  const METAS = { LDM: 93, DYC: 113, AT: 95, NT: 94 }, valePasaje = (c) => METAS[c] / 24;
   const BLOQUES_LDM = "1 nefi,1,5,03-1-nephi-1-5|1 nefi,6,10,04-1-nephi-6-10|1 nefi,11,15,05-1-nephi-11-15|1 nefi,16,22,06-1-nephi-16-22|2 nefi,1,2,07-2-nephi-1-2|2 nefi,3,5,08-2-nephi-3-5|2 nefi,6,10,09-2-nephi-6-10|2 nefi,11,19,10-2-nephi-11-19|2 nefi,20,25,11-2-nephi-20-25|2 nefi,26,30,12-2-nephi-26-30|2 nefi,31,33,13-2-nephi-31-33|jacob,1,4,14-jacob-1-4|jacob,5,7,15-jacob-5-7|enos,1,1,16-enos-words-of-mormon|jarom,1,1,16-enos-words-of-mormon|omni,1,1,16-enos-words-of-mormon|palabras de mormon,1,1,16-enos-words-of-mormon|mosiah,1,3,17-mosiah-1-3|mosiah,4,6,18-mosiah-4-6|mosiah,7,10,19-mosiah-7-10|mosiah,11,17,20-mosiah-11-17|mosiah,18,24,21-mosiah-18-24|mosiah,25,28,22-mosiah-25-28|mosiah,29,29,23-mosiah-29-alma-4|alma,1,4,23-mosiah-29-alma-4|alma,5,7,24-alma-5-7|alma,8,12,25-alma-8-12|alma,13,16,26-alma-13-16|alma,17,22,27-alma-17-22|alma,23,29,28-alma-23-29|alma,30,31,29-alma-30-31|alma,32,35,30-alma-32-35|alma,36,38,31-alma-36-38|alma,39,42,32-alma-39-42|alma,43,52,33-alma-43-52|alma,53,63,34-alma-53-63|helaman,1,6,35-helaman-1-6|helaman,7,12,36-helaman-7-12|helaman,13,16,37-helaman-13-16|3 nefi,1,7,38-3-nephi-1-7|3 nefi,8,11,39-3-nephi-8-11|3 nefi,12,16,40-3-nephi-12-16|3 nefi,17,19,41-3-nephi-17-19|3 nefi,20,26,42-3-nephi-20-26|3 nefi,27,30,43-3-nephi-27-4-nephi|4 nefi,1,1,43-3-nephi-27-4-nephi|mormon,1,6,44-mormon-1-6|mormon,7,9,45-mormon-7-9|eter,1,5,46-ether-1-5|eter,6,11,47-ether-6-11|eter,12,15,48-ether-12-15|moroni,1,6,49-moroni-1-6|moroni,7,9,50-moroni-7-9|moroni,10,10,51-moroni-10".split("|").map((x) => x.split(","));
   function bloqueDe(x) {
-    const m = x.link.match(/\/(\d\d-[a-z0-9-]+)\/\d+-teacher/);
+    const m = x.link.match(/new-testament/.test(x.link) ? /\/(\d\d-[a-z0-9-]+)\/\d+-/ : /\/(\d\d-[a-z0-9-]+)\/\d+-teacher/);
     if (m) return m[1];
     const t = x.leccion.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/(1 nefi|2 nefi|3 nefi|4 nefi|jacob|enos|jarom|omni|palabras de mormon|mosiah|alma|helaman|mormon|eter|moroni)\s*(\d+)?/), cap = t && +(t[2] || 1);
     return ((t && BLOQUES_LDM.find((b) => b[0] === t[1] && cap >= +b[1] && cap <= +b[2])) || [])[3] || "";
@@ -1100,7 +1102,7 @@
     let titulo = "";
     caja.innerHTML = `<div id="pm-aviso-proy">${avisoProyecto(actual.libros[libro])}</div>` + (datos.elige ? `<div class="pm-filtro" role="group" aria-label="Qué mostrar"><button data-solo="1" aria-pressed="${solo}">Por revisar (${faltan})</button><button data-solo="" aria-pressed="${!solo}">Todo (${gs.length})</button></div>` : "") +
       ver.map((x) => {
-        const t = libro === "T27" ? "" : +x.semana ? "Semana " + x.semana : "Otras respuestas", h = t !== titulo ? `<h2>${t}</h2>` : "";
+        const t = +x.semana ? "Semana " + x.semana : "Otras respuestas", h = t !== titulo ? `<h2>${t}</h2>` : "";
         titulo = t;
         return h + tarjeta(x, gs.indexOf(x));
       }).join("");
@@ -1150,7 +1152,7 @@
     const n = $$(".pm-pasaje .pm-etq--falta").length, f1 = $('[data-solo="1"]'), tab = $(`[data-libro="${libro}"]`);
     if (f1) f1.textContent = `Por revisar (${l.pendientes - evsPorVer(l).length})`;
     $$("[data-parte]").forEach((b) => { b.textContent = nombreParte(b.dataset.parte, l); });
-    if (tab) tab.textContent = TITULO[libro] + (l.pendientes ? ` (${l.pendientes})` : "");
+    if (tab) tab.textContent = LIBROS[libro] + (l.pendientes ? ` (${l.pendientes})` : "");
     const p = $("#pm-aviso-proy"); if (p) p.innerHTML = avisoProyecto(l);
     $("summary", n ? $(".pm-etq--falta", $("#pm-resp")).closest(".pm-pasaje") : el).focus();
   }
@@ -1175,11 +1177,10 @@
     mostrar();
     if (r && datos) ladoJovenes(r.g, r.b, r.foco);
   });
+  window.PANEL27.iniciar({ raiz, esc, cuantos, llano, alDerecho, alLado, pintar, partes, espera, reintentar, barra75, api, abrirDoc, SIN_RED, activa: () => en27 && !!datos, cerrada: () => cerrar(MENSAJES.sesion), salir,
+    barrio: () => [...new Set(datos.jovenes.map((j) => j.barrio))].join(", "), verBarrio: () => verBarrio, cambiarBarrio: (b) => { guardaBarrio(b); viejo = true; } });
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zi"; s.onload = cargar;
-    if (DEMO27) {
-      const t = document.createElement("script"); t.src = "maestros-2027.js?v=20261228zi"; document.body.appendChild(t);
-      t.onload = async () => { await window.PANEL27.iniciar({ raiz, esc, cuantos, llano, alLado, pintar, partes, barra75, activa: () => en27 && !!datos, salir: () => { datos = null; entrada(); } }); document.body.appendChild(s); };
-    } else document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zj"; s.onload = cargar;
+    document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();

@@ -27,7 +27,7 @@
   });
   let vio = false;
   const NUEVO = new URLSearchParams(location.search).get("ejemplo") === "nuevo"; // ?ejemplo=nuevo: maestras que todavía no eligen a nadie
-  let ESTACA = new URLSearchParams(location.search).get("ejemplo") === "estaca"; // ?ejemplo=estaca: lo que ven los líderes de estaca
+  let ESTACA = new URLSearchParams(location.search).get("ejemplo").match(/^(estaca|2027e)$/) !== null; // ?ejemplo=estaca: lo que ven los líderes de estaca
   const OTRAS = { "Ñuñoa 1": "Elena Ejemplo", "Ñuñoa 2": "Marta Ejemplo", "Macul 2": "Pedro Ejemplo" }; // Los Plátanos todavía no elige
   jovenes.forEach((j, i) => { j.con = i < 3 ? (NUEVO ? [] : [YO]) : OTRAS[j.barrio] && !j.nombre.includes("Mora") ? [OTRAS[j.barrio]] : []; });
   // Alumnos que no están en edad de graduación: se buscan y se agregan. En la demo de estaca ya hay uno agregado
@@ -61,12 +61,6 @@
   poner(6, "DYC", "1", "1", "Doctrina y Convenios 1:30", "¿Qué significa para ti que la Iglesia sea viva?", "Que el Señor la sigue guiando hoy.", lista);
   poner(6, "DYC", "2", "1", "Doctrina y Convenios 18:10–11", "¿Cuánto vales para Dios?", "Tanto que Jesucristo murió por mí.");
   poner(8, "AT", "1", "1", "Amós 3:7", "¿Por qué crees que el Señor nos da profetas?", "Para no andar perdidos.", lista);
-  // Tareas de 2027: la clase exacta a la que faltó
-  [0, 6].forEach((i) => { jovenes[i].libros.T27 = l(0, 0, "", 1); });
-  poner(0, "T27", "Clase 7", "", "Clase 7 · Juan 1:35–51", "¿Qué te invita a hacer el Salvador cuando dice “Venid y ved”?", "A conocerlo yo, y no solo por lo que me cuentan.");
-  poner(0, "T27", "Clase 7", "", "Clase 7 · Juan 1:35–51", "¿A quién podrías invitar a venir y ver?", "A una compañera del colegio.");
-  poner(0, "T27", "Clase 12", "", "Clase 12 · Mateo 4:1–11", "¿Qué aprendes de cómo respondió Jesucristo a la tentación?", "Que conocía las Escrituras y las usó.", lista);
-  poner(6, "T27", "Clase 7", "", "Clase 7 · Juan 1:35–51", "¿Qué te invita a hacer el Salvador cuando dice “Venid y ved”?", "A seguirlo aunque me dé vergüenza.", lista);
   jovenes[4].libros.LDM.proy = { 1: { que: "Dio una noche de hogar a su familia sobre la fe de Nefi.", cuando: Date.now() - 2 * 864e5, reviso: "Elena Ejemplo" } };
   const contar = () => jovenes.forEach((j, i) => Object.keys(j.libros).forEach((c) => {
     const fs = filas[i + c] || [], u = (x) => new Set(x.map((f) => f.pasaje)).size;
@@ -100,8 +94,35 @@
   // ?ejemplo=supervisor: lo mismo que los maestros, cambiando de barrio arriba
   const SUPERVISOR = new URLSearchParams(location.search).get("ejemplo") === "supervisor", MAESTROS = { Grecia: YO, "Los Plátanos": "Luis Ejemplo", ...OTRAS };
   let B = "Grecia";
+  /* ---------- Tareas de 2027: asistencia y tareas INVENTADAS, de martes a viernes desde el 9 de marzo ---------- */
+  const DIAS27 = "2027-03-09 2027-03-10 2027-03-11 2027-03-12 2027-03-16 2027-03-17 2027-03-18 2027-03-19 2027-03-23 2027-03-24 2027-03-25 2027-03-30 2027-03-31 2027-04-01 2027-04-02 2027-04-06 2027-04-07 2027-04-08 2027-04-09".split(" ");
+  const a27 = (nombre, barrio, falto, pedidas = {}, entra = true) => ({ nombre, barrio, marcas: DIAS27.map((f, i) => f + (falto.includes(i) ? "F" : "S")).join(" "), pedidas: Object.fromEntries(Object.entries(pedidas).map(([n, [estado, i]]) => [n, { estado, dia: i === undefined ? "" : DIAS27[i], cuando: "2027-04-03" }])), entra });
+  const js27 = [
+    a27("Ejemplo Soto, Benjamín", "Grecia", [2, 17]), a27("Ejemplo Araya, Camilo", "Grecia", []),
+    a27("Ejemplo Carrasco, Emilia", "Grecia", [1, 4, 5, 8, 11, 13, 14], { 33: ["recuperada", 1], 38: ["revisar", 11], 35: ["pedida", 4] }),
+    a27("Ejemplo Carvajal, Isidora", "Grecia", [0, 1, 3, 6, 12, 15, 17, 18], {}, false),
+    a27("Ejemplo Rojas, Martina", "Grecia", [0, 2, 3, 5, 11, 12, 15, 16, 17], { 32: ["revisar", 0], 36: ["recuperada", 5], 38: ["pedida", 11] }), a27("Ejemplo Díaz, Tomás", "Grecia", [13]),
+    a27("Ejemplo Pino, Camila", "Ñuñoa 1", [4, 9], { 35: ["recuperada", 4] }), a27("Ejemplo Reyes, Valentina", "Ñuñoa 2", [1, 2, 6]), a27("Ejemplo Silva, Antonia", "Macul 2", [5]), a27("Ejemplo Bravo, Diego", "Los Plátanos", [0, 1, 2, 3, 4, 8, 9, 15])
+  ];
+  const dado27 = {}, resp27 = {};
+  js27.forEach((j, i) => Object.entries(j.pedidas).forEach(([n, p]) => { if (p.estado !== "pedida") resp27[i] = (resp27[i] || []).concat([["¿Qué aprendiste del Salvador en esta clase?", "Que se preocupa de cada persona, también cuando está cansada o sola."], ["¿Qué quieres hacer esta semana con lo que aprendiste?", "Orar en la mañana y no solo en la noche."]].map(([pregunta, respuesta], k) => ({ id: `27|${i}|${n}|${k}`, semana: "Clase " + n, pregunta, respuesta, archivo: "" })), n === "32" ? [{ id: `27|${i}|${n}|foto`, semana: "Clase " + n, pregunta: "Foto subida", respuesta: "", archivo: "foto" }] : []); }));
+  const ver27 = () => structuredClone({ ok: true, elige: !ESTACA, supervisor: SUPERVISOR ? { nombre: "Sara Ejemplo", barrio: ESTACA ? "" : B, barrios: Object.keys(MAESTROS).sort((a, b) => a.localeCompare(b, "es")) } : null, dado: dado27, jovenes: js27.filter((j) => ESTACA || j.barrio === B) });
+  function demo27(accion, d) {
+    const j = js27.find((x) => x.nombre === d.joven && x.barrio === d.barrio);
+    if (accion === "maestro27") return ver27();
+    if (accion === "maestro27Marcar") { d.cambios.forEach((c) => { if (c.si) j.pedidas[c.n] = { estado: "pedida", dia: c.dia, cuando: "2027-04-10" }; else delete j.pedidas[c.n]; }); return { ok: true }; }
+    if (accion === "maestro27Dia") {
+      (dado27[d.barrio] ||= {})[d.dia] = d.n;
+      js27.filter((x) => x.barrio === d.barrio).forEach((x) => { const a = Object.keys(x.pedidas).find((n) => x.pedidas[n].dia === d.dia && x.pedidas[n].estado === "pedida"); if (a && a !== d.n && !x.pedidas[d.n]) { x.pedidas[d.n] = x.pedidas[a]; delete x.pedidas[a]; } });
+      return ver27();
+    }
+    if (accion === "maestroRespuestas") return { ok: true, leido: Date.now(), filas: resp27[js27.indexOf(j)] || [] };
+    const [, i, n] = d.ids[0].split("|"); js27[i].pedidas[n].estado = d.nota === "Revisada" ? "recuperada" : "completar"; return { ok: true };
+  }
   window.EJEMPLO_MAESTROS = async (accion, d, lecturasDe) => {
     if (SUPERVISOR) { ESTACA = !d.verBarrio || d.verBarrio === "estaca"; B = ESTACA ? "" : d.verBarrio; YO = MAESTROS[B]; }
+    if (/^maestro27/.test(accion) || d.libro === "T27" || (d.ids && /^27/.test(d.ids[0]))) return demo27(accion, d);
+    if (accion === "maestroArchivo" && /^27/.test(d.id)) return { ok: true, tipo: "image/jpeg", datos: foto() };
     if (accion === "maestroClave") return d.clave === "00000000" ? { ok: false, error: "clave" } : { ok: true };
     if (accion === "maestroEntrar") return { ok: true, sesion: "ejemplo" };
     if (accion === "maestroJovenes") { if (!vio) { vio = true; await new Promise((si) => setTimeout(si, 1600)); } contar(); // la primera vez demora un poco, como la de verdad
