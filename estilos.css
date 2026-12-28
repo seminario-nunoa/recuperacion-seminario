@@ -661,3 +661,6 @@ body.tareas-cerradas #plan-aviso{display:block!important}
 .entrada-maestros .idiomas > span{color:#5a6366}
 .entrada-maestros .idiomas small{font-size:12px}
 @media (max-width:760px){.entrada-maestros{flex-wrap:wrap;justify-content:flex-end}.entrada-maestros .idiomas{flex:1 0 100%}}
+
+/* Objetivo de la lección, tal como lo trae el manual */
+.m-leccion .m-objetivo { margin: 0 0 18px; }
