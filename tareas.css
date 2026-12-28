@@ -54,6 +54,7 @@
 .t-archivo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 #t-nube { font-size: 13px; color: var(--gris-medio); min-height: 1.4em; }
 .t-estado { float: right; font-style: normal; font-size: 13px; font-weight: 600; color: #1b7a4b; }
+.t-estado--falta { color: #b3261e; }
 .t-no, .t-sin-nombre .t-no, .t-cerrado .t-no { display: none; }
 .t-no-marcada .t-no { display: block; }
 .t-no-marcada .bienvenida, .t-no-marcada .t-clase, .t-no-marcada .t-fin { display: none; }

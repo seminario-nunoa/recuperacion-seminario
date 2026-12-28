@@ -57,8 +57,10 @@
   function revisarElegido(r) { // solo hace tareas quien fue elegido por su maestra (Agu, 28 dic)
     est.cerrado = !(r.plan && r.plan.aprobado);
     est.tareas = ((r.plan && r.plan.tareas) || []).map(String); // las clases que le marcó su maestra
+    est.completar = ((r.plan && r.plan.completar) || []).map(String); // las que su maestra le devolvió con "Le falta completar"
     guardar(); pintarNombre();
   }
+  const devuelta = (n) => (est.completar || []).includes(n);
   // Las marcadas y las que ya envió. Estaca las ve todas
   const leToca = (n) => !enLinea() || (est.tareas || []).includes(n) || !!(est.clases[n] && est.clases[n].envio);
   function respuestasEnviadas() {
@@ -120,7 +122,7 @@
       cajas.forEach((t) => { t.nextElementSibling.textContent = t.value.length + " / 500"; });
       const n = faltan(), c = est.clases[NUM] || {}, foto = (c.a || []).length > 0;
       const cambio = c.envio && JSON.stringify(c.envio.filas) !== JSON.stringify(filas());
-      $("t-cuenta").textContent = c.envio && !cambio ? "Ya enviaste esta clase a tu maestra." : n === 0 ? "Ya respondiste todo lo de esta clase." :
+      $("t-cuenta").textContent = c.envio && !cambio && devuelta(NUM) ? "Tu maestra la revisó y te falta completar algo. Corrige tus respuestas y envíala otra vez." : c.envio && !cambio ? "Ya enviaste esta clase a tu maestra." : n === 0 ? "Ya respondiste todo lo de esta clase." :
         (n === 1 ? "Te falta 1 respuesta" : "Te faltan " + n + " respuestas") + (foto ? ". Si están en la foto o el audio que subiste, puedes enviar igual." : ". También puedes responder en tu cuaderno y subir una foto.");
       $("t-enviar").textContent = c.envio ? "Enviar los cambios" : "Enviar a mi maestra";
       $("t-enviar").disabled = !est.nombre || (n > 0 && !foto) || (c.envio && !cambio);
@@ -147,6 +149,7 @@
         await traer();
         const d = clase(); d.envio = { titulo: document.body.dataset.titulo, cuando: Date.now(), filas: fs }; d.mod = Date.now(); guardar();
         await subir();
+        est.completar = (est.completar || []).filter((n) => n !== NUM);
         d.envio.filas = filas(); guardar();
         msg.textContent = "Listo. Tu maestra ya puede leerla."; programar();
       } catch (e) {
@@ -198,13 +201,15 @@
       caja.classList.remove("subir--enviando");
     });
     pintar();
+    return contar;
   }
 
   /* ---------- La lista ---------- */
   function pintarLista() {
     $$(".t-lista li").forEach((li) => {
       const c = est.clases[li.dataset.n], e = li.querySelector(".t-estado");
-      e.textContent = !c ? "" : c.envio ? "Enviada" : Object.keys(c.r || {}).length || (c.a || []).length ? "Empezada" : "";
+      e.classList.toggle("t-estado--falta", devuelta(li.dataset.n));
+      e.textContent = devuelta(li.dataset.n) ? "Te falta completar" : !c ? "" : c.envio ? "Enviada" : Object.keys(c.r || {}).length || (c.a || []).length ? "Empezada" : "";
     });
   }
   function iniciarLista() {
@@ -234,9 +239,9 @@
     // Al abrir se mira qué le marcó su maestra y si hay algo más nuevo de otro aparato
     const mod = () => (est.clases[NUM] || {}).mod || 0, antes = mod();
     let escribio = false;
-    iniciarClase();
+    const contar = iniciarClase();
     document.addEventListener("input", () => { escribio = true; }, { once: true });
-    if (enLinea()) traer().then(() => { if (!escribio && mod() > antes) location.reload(); }).catch(() => {});
+    if (enLinea()) traer().then(() => { if (!escribio && mod() > antes) location.reload(); else contar(); }).catch(() => {});
   }
   if ($("t-busca")) iniciarLista();
 })();
