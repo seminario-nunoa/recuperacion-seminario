@@ -29,7 +29,7 @@
   }
   const MENSAJES = {
     clave: "La clave no está bien. Revísala e inténtalo de nuevo.",
-    bloqueado: "Hubo muchos intentos con claves malas. Espera un rato y prueba otra vez, o avísale al líder de estaca de Seminario.",
+    bloqueado: "Hubo muchos intentos con claves malas. Espera un rato y prueba otra vez, o avísale a la supervisora de Seminario.",
     sesion: "Pasó mucho rato y se cerró tu entrada. Vuelve a escribir tu clave."
   };
   const SIN_RED = "No se pudo conectar. Revisa tu internet e inténtalo de nuevo.";
@@ -48,7 +48,7 @@
       <label>Clave<input name="clave" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required></label>
       <button class="boton-rojo">Entrar</button>
       <p class="pm-error" role="alert">${esc(mensaje)}</p>
-      <p class="pm-suave">Si olvidaste tu clave, pídele una nueva al líder de estaca de Seminario.</p>
+      <p class="pm-suave">Si olvidaste tu clave, pídele una nueva a la supervisora de Seminario.</p>
       <a class="pm-suave" href="index.html">Soy alumno: ir a la página de recuperación</a></form>`);
     $("form").addEventListener("submit", async (ev) => {
       ev.preventDefault();
@@ -843,6 +843,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228g"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228h"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();
