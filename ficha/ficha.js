@@ -144,7 +144,7 @@ window.FICHA = (() => {
       const cuenta = !cuadra && !otra ? "" : otra ? (x.recuperadas ? ` (ya recuperó ${x.recuperadas})` : "") : completas ? ` (75 % de ${x.clases.length} = ${pide}, menos ${completas} hechas)` : ` (75 % de ${x.clases.length})`;
       recuadro([["Total de clases", String(x.clases.length), "Asistió", x.como === "No lo cursó" ? "0 (no cursó)" : otra ? "En otra unidad o estaca" : String(x.fue)],
         ["Días a recuperar", `**${x.dias}**${cuenta}`, "Evaluación", x.ev ? "Pendiente" : "Rendida"],
-        ["Lectura asignada", x.cap ? (x.lectura ? `${x.lectura} (${pl(x.cap, "capítulo")})` : pl(x.cap, "capítulo")) : "Cumplida"]], [3.6, 6.6, 2.4, 4.8], 5);
+        ["Lectura asignada", x.cap ? (x.lectura ? `${x.lectura} (${pl(x.cap, "capítulo")})` : pl(x.cap, "capítulo")) : x.s === "2023-1" ? "WISE no tiene lecturas de este semestre" : "Cumplida"]], [3.6, 6.6, 2.4, 4.8], 5);
       aire(8);
       parrafo(`Total de clases del semestre, ${a === "2023" ? "con la fecha de ese año y la lección de esa semana en Nuevo Testamento 2027." : "con la lección que correspondía según la guía de ritmo de avance."} ${x.dias ? `Debe recuperar ${x.dias} de las que tienen el cuadro vacío.` : "No debe días de este semestre."} Aprieta la lección para abrirla.`, { ...S, c: GRIS, despues: 5 });
       tabla(["N.º", "Fecha", "Lección según la guía", "Completada"], x.clases.map((z, i) => [C(i + 1), C(z.fecha), { t: z.leccion, ...S, ...(z.link ? { c: AZUL, u: z.link } : {}) }, { caja: true, ok: z.ok }]), [1.1, 2.8, 10.9, 2.6]);
