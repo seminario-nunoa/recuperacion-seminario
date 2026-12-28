@@ -58,3 +58,6 @@
 .t-no-marcada .t-no { display: block; }
 .t-no-marcada .bienvenida, .t-no-marcada .t-clase, .t-no-marcada .t-fin { display: none; }
 .t-buscar[hidden], .t-lista[hidden], .t-lista li[hidden] { display: none; }
+/* El nombre ya lo dio en el Portal estudiantes (Agu, 28 dic) */
+.t27 #t-form, .t27 .t-registro .t-soy { display: none; }
+.t27:not(.t-cerrado) .t-registro { display: none; }

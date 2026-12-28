@@ -1,0 +1,136 @@
+/* ============================================================
+   Portal estudiantes (Agu, 28 dic)
+   El joven entra una vez con su nombre y su clave; la planilla revisa y le da una sesión, que queda en este aparato
+   hasta que aprieta "Salir". Este archivo dibuja los botones de arriba en todas las páginas y la página portal.html.
+   Aquí no hay nombres ni claves: todo se revisa en la planilla.
+   ============================================================ */
+(() => {
+  const ENDPOINT = "https://script.google.com/macros/s/AKfycbypZ7tE8Ldmd-Umi1ZrmEOsA6CKqILwZ8QRbHNXbuuIn77Xoad4OoVaZSm_u68-OSU/exec";
+  const K = "seminario-portal", LIBROS = ["LDM", "DYC", "AT", "NT"], T27 = "seminario-tareas-2027";
+  const RAIZ = document.currentScript.src.replace(/[^/]*$/, ""), EN_PORTAL = !!document.getElementById("portal");
+  const leer = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const plano = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+  let ses = leer(K); // { sesion, nombre: "Nombres Apellidos", corto: "Nombre Apellido", barrio, estaca, portal }
+  const PT = document.body.dataset.idioma === "pt" || !!(ses && ses.portal && ses.portal.idioma === "pt");
+  const T = (es, pt) => PT ? pt : es;
+  const inicio = () => RAIZ + T("index.html", "index-pt.html");
+
+  // En la planilla los nombres van "Apellidos, Nombres"
+  function guardarSesion(sesion, p) {
+    const x = String(p.nombre).split(","), de = (s) => String(s || "").trim(), ap = de(x[0]), no = de(x[1]);
+    ses = { sesion, nombre: `${no} ${ap}`.trim(), corto: no ? `${no.split(" ")[0]} ${ap.split(" ")[0]}` : ap, barrio: p.barrio, portal: p };
+    localStorage.setItem(K, JSON.stringify(ses));
+  }
+  async function llamar(cuerpo) {
+    const r = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cuerpo) });
+    return r.json();
+  }
+  // Lo de este joven se guarda aparte en el aparato, para que el siguiente que entre no lo vea ni lo pise
+  function archivar() {
+    for (const b of LIBROS) {
+      const k = "seminario-rec-" + b, raw = localStorage.getItem(k), c = (leer(k) || {}).consejero;
+      if (c && c.nombre && plano(c.nombre) !== "estaca") localStorage.setItem(`${k}@${plano(c.nombre)}`, raw);
+      localStorage.removeItem(k);
+    }
+    const t = leer(T27);
+    if (t && t.nombre && plano(t.nombre) !== "estaca") localStorage.setItem(`${T27}@${plano(t.nombre)}`, JSON.stringify(t));
+    localStorage.removeItem(T27);
+  }
+  async function salir(b) {
+    b.textContent = T("Saliendo…", "Saindo…");
+    // La página del libro sube lo último antes de salir
+    if (window.antesDeSalir) try { await Promise.race([window.antesDeSalir(), new Promise((ok) => setTimeout(ok, 4000))]); } catch (e) { /* queda en el aparato */ }
+    archivar(); localStorage.removeItem(K);
+    location.href = inicio();
+  }
+
+  /* ---------- Botones de arriba ---------- */
+  function botones() {
+    let nav = document.querySelector(".entrada-maestros");
+    if (!nav) { nav = document.createElement("nav"); nav.className = "entrada-maestros"; (document.querySelector(".barra-sup") || document.body.firstElementChild).after(nav); }
+    nav.setAttribute("aria-label", T("Entradas", "Entradas"));
+    const esInicio = /(^|\/)(index(-pt)?\.html)?$/.test(location.pathname) && !location.pathname.includes("/tareas-2027/");
+    const ini = esInicio ? "" : `<a href="${inicio()}">${T("Inicio", "Início")}</a>`;
+    nav.innerHTML = ses
+      ? `${ini}<b>${esc(ses.corto)}</b>${ses.estaca ? "" : `<a href="${RAIZ}portal.html"${EN_PORTAL ? ' aria-current="page"' : ""}>${T("Mi portal", "Meu portal")}</a>`}<a href="#" data-salir>${T("Salir", "Sair")}</a>`
+      : EN_PORTAL ? ini : `<a href="${RAIZ}maestros.html">${T("Panel de maestros", "Painel de professores")}</a><a href="${RAIZ}portal.html">${T("Portal estudiantes", "Portal dos alunos")}</a>`;
+    const s = nav.querySelector("[data-salir]");
+    if (s) s.addEventListener("click", (ev) => { ev.preventDefault(); salir(s); }, { once: true });
+    if (esInicio && ses) {
+      const p = document.createElement("p"); p.className = "po-hola";
+      p.textContent = ses.estaca ? "Modo Estaca: puedes ver todos los libros y no se guarda nada." : T(`Hola, ${ses.corto.split(" ")[0]}. Elige más abajo el año que quieres recuperar.`, `Olá, ${ses.corto.split(" ")[0]}. Escolha abaixo o ano que você quer recuperar.`);
+      nav.after(p);
+    }
+  }
+  botones();
+  if (!EN_PORTAL) return;
+
+  /* ---------- portal.html: la entrada, y adentro "Mi portal" ---------- */
+  const caja = document.getElementById("portal"), q = new URLSearchParams(location.search);
+  // Solo páginas de este sitio: "libro-de-mormon.html" o "tareas-2027/clase-007.html"
+  const ir = /^(tareas-2027\/)?[a-z0-9-]+\.html$/.test(q.get("ir") || "") ? q.get("ir") : "";
+  const FOTO = { LDM: ["Libro de Mormón", 2024, "img-1", "libro-de-mormon.html"], DYC: [T("Doctrina y Convenios", "Doutrina e Convênios"), 2025, "img-2", T("doctrina-y-convenios.html", "doutrina-e-convenios.html")],
+    AT: [T("Antiguo Testamento", "Velho Testamento"), 2026, "img-3", T("antiguo-testamento.html", "velho-testamento.html")], NT: [T("Nuevo Testamento", "Novo Testamento"), 2023, "img-nt23", ""] };
+  const SIN_RED = "No se pudo conectar. Revisa tu internet e inténtalo de nuevo.";
+
+  function entrada(aviso = "") {
+    const libro = Object.values(FOTO).find((x) => x[3] && x[3] === ir);
+    caja.innerHTML = `<form class="po-entrar" novalidate><h1>${T("Portal estudiantes", "Portal dos alunos")}</h1>
+      ${libro ? `<p>Escribe tu nombre y tu clave para abrir ${libro[0]}.</p>` : ""}
+      <label>Nombre y apellido<input name="nombre" autocomplete="username" autocapitalize="words" spellcheck="false"></label>
+      <label for="clave">Clave</label>
+      <span class="po-clave"><input id="clave" name="clave" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"><button type="button" aria-label="Ver la clave que escribí">Ver</button></span>
+      <button class="boton-rojo">Entrar</button>
+      <p class="po-error" role="alert">${esc(aviso)}</p>
+      <p>¿No sabes tu clave? Pídesela a tu maestro.</p></form>`;
+    const f = caja.querySelector("form"), e = f.querySelector(".po-error"), ver = f.querySelector(".po-clave button"), b = f.querySelector(".boton-rojo");
+    ver.addEventListener("click", () => { const si = f.clave.type === "password"; f.clave.type = si ? "text" : "password"; ver.textContent = si ? "Ocultar" : "Ver"; ver.setAttribute("aria-label", si ? "Ocultar la clave" : "Ver la clave que escribí"); });
+    f.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const nombre = f.nombre.value.trim();
+      // Modo "Estaca" (Agu, 20 dic): para revisar los libros, sin datos de nadie y sin guardar nada
+      if (plano(nombre) === "estaca") { archivar(); ses = { nombre: "Estaca", corto: "Estaca", barrio: "", estaca: true }; localStorage.setItem(K, JSON.stringify(ses)); return seguir(); }
+      if (nombre.split(/\s+/).length < 2) { e.textContent = "Escribe tu primer nombre y tu primer apellido."; return f.nombre.focus(); }
+      if (!f.clave.value.trim()) { e.textContent = "Escribe tu clave."; return f.clave.focus(); }
+      b.disabled = true; b.textContent = "Entrando…"; e.textContent = "";
+      try {
+        const r = await llamar({ accion: "entrar", nombre, clave: f.clave.value });
+        if (r.ok) { archivar(); guardarSesion(r.sesion, r.portal); return seguir(); }
+        // El mismo mensaje si falla el nombre o la clave: así nadie averigua quién está inscrito
+        e.textContent = r.error === "bloqueado" ? "Hubo muchos intentos. Espera 15 minutos o habla con tu maestro." : r.error === "nocoincide" || r.error === "datos" ? "El nombre o la clave no están bien. Revísalos e inténtalo de nuevo." : SIN_RED;
+      } catch (x) { e.textContent = SIN_RED; }
+      b.disabled = false; b.textContent = "Entrar";
+    });
+    f.nombre.focus({ preventScroll: true });
+  }
+  // Si había elegido un libro, va directo a ese. Si no, vuelve al inicio para elegir
+  function seguir() { location.replace(RAIZ + (ir || (ses.portal && ses.portal.idioma === "pt" ? "index-pt.html" : "index.html"))); }
+
+  function pintar(p, viejo) {
+    const orden = Object.keys(p.libros || {}).filter((c) => FOTO[c]).sort((a, b) => FOTO[a][1] - FOTO[b][1]);
+    const filas = orden.map((c) => {
+      const [t, anio, img, href] = FOTO[c], { debe, clases } = p.libros[c], n = Math.min(clases, debe);
+      return `<article class="ficha po-libro"><div class="ficha__img ${img}${href ? "" : " prox"}"><span class="num">${anio}</span></div><h3>${t}</h3>` + (!debe
+        ? `<p>${T("No debes clases de este libro.", "Você não deve aulas deste livro.")}</p><a href="${href || "#"}"${href ? "" : " hidden"}>${T("Abrir el libro", "Abrir o livro")}</a><span class="po-listo">${T("Listo", "Pronto")}</span>`
+        : `<p>${n >= debe ? T(`Hiciste las ${debe} clases que debías`, `Você fez as ${debe} aulas que devia`) : n ? T(`Llevas ${n} de ${debe} clases por recuperar`, `Você fez ${n} de ${debe} aulas a recuperar`) : T(`Tienes ${debe} clases por recuperar`, `Você tem ${debe} aulas a recuperar`)}</p><div class="po-va" aria-hidden="true"><i style="width:${Math.round(n / debe * 100)}%"></i></div>${href ? `<a class="boton-rojo" href="${href}">${n >= debe ? T("Abrir", "Abrir") : n ? T("Seguir", "Continuar") : T("Empezar", "Começar")}</a>` : `<p>${T("Estará disponible más adelante.", "Estará disponível mais adiante.")}</p>`}`) + `</article>`;
+    }).join("");
+    caja.innerHTML = `<div class="po-mio"><h1>${T("Mi portal", "Meu portal")}</h1><p>${esc(ses.corto)}, ${T("barrio", "ala")} ${esc(p.barrio)}</p>` + (!p.aprobado
+      ? `<p class="po-aviso"><b>${T("Tus tareas todavía no están abiertas.", "Suas tarefas ainda não estão abertas.")}</b> ${T("Habla con tu maestro para que te las abra.", "Fale com seu professor para que ele as abra.")}</p>`
+      : `<h2>${T("Recupera un año", "Recupere um ano")}</h2>${filas ? `<div class="mosaico">${filas}</div>` : `<p class="po-aviso">${T("No debes clases de ningún libro.", "Você não deve aulas de nenhum livro.")}</p>`}`)
+      + `<h2>${T("Tareas de 2027", "Tarefas de 2027")}</h2><article class="ficha ficha--ancha"><div class="ficha__img img-nt prox"><span class="num">2027</span></div><div><h3>${T("Nuevo Testamento", "Novo Testamento")}</h3><p>${T("Si faltas a una clase durante 2027, aquí la harás.", "Se você faltar a uma aula em 2027, vai fazê-la aqui.")}</p></div></article>`
+      + `<p class="po-pie" role="status">${viejo || ""}</p></div>`;
+  }
+  async function miPortal() {
+    pintar(ses.portal, T("Actualizando…", "Atualizando…"));
+    try {
+      const r = await llamar({ accion: "portal", sesion: ses.sesion });
+      if (r.ok) { guardarSesion(ses.sesion, r.portal); return pintar(r.portal); }
+      if (r.error === "sesion") { localStorage.removeItem(K); ses = null; botones(); return entrada("Tu entrada se cerró. Escribe tu nombre y tu clave de nuevo."); }
+      throw 0;
+    } catch (e) { pintar(ses.portal, T("No se pudo actualizar. Revisa tu internet.", "Não foi possível atualizar. Verifique sua internet.")); }
+  }
+  if (ses && !ses.estaca && !q.has("salio")) miPortal();
+  else if (ses && ses.estaca) seguir();
+  else entrada(q.has("salio") ? "Tu entrada se cerró. Escribe tu nombre y tu clave de nuevo." : "");
+})();
