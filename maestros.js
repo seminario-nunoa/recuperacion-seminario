@@ -23,7 +23,13 @@
   let datos = null, barrio = "", actual = null, libro = "", solo = true, vista = "", parte = "respuestas", abre = "", urls = [], pedido = 0;
 
   // Los supervisores de Seminario ven lo mismo que los maestros y arriba cambian de barrio (Agu, 28 dic)
-  let verBarrio = EJEMPLO ? "" : sessionStorage.getItem(KSES + "-barrio") || "";
+  // Parten en una pantalla con todos los barrios, para que se entienda que no es el panel de uno solo
+  let verBarrio = EJEMPLO ? "" : sessionStorage.getItem(KSES + "-ver") || "", enBarrios = false;
+  const guardaBarrio = (b) => { verBarrio = b; if (!EJEMPLO) sessionStorage.setItem(KSES + "-ver", b); };
+  // Si hay una versión más nueva de la página, se vuelve a abrir sola: el navegador guarda la anterior unos minutos
+  const VERSION = document.currentScript.src.split("v=")[1] || "";
+  const hayNueva = () => EJEMPLO ? "" : Promise.race([new Promise((si) => setTimeout(si, 4000, "")),
+    fetch(location.pathname, { cache: "no-store" }).then((r) => r.text()).then((t) => { const v = (t.match(/maestros\.js\?v=(\w+)/) || [])[1]; return v && v !== VERSION && sessionStorage.getItem(KSES + "-version") !== v ? v : ""; }).catch(() => "")]);
   async function api(accion, cuerpo = {}) {
     if (verBarrio) cuerpo = { verBarrio, ...cuerpo };
     if (EJEMPLO) return window.EJEMPLO_MAESTROS(accion, cuerpo, lecturasDe);
@@ -49,13 +55,14 @@
     pantalla = p;
   }
   let pantalla = "";
-  function cerrar(mensaje) { sesion = vista = barrio = verBarrio = ""; sessionStorage.removeItem(KSES + "-barrio"); filtro = { ...SIN_FILTRO }; datos = actual = null; sessionStorage.removeItem(KSES); entrada(mensaje); }
+  function cerrar(mensaje) { sesion = vista = barrio = ""; enBarrios = false; guardaBarrio(""); filtro = { ...SIN_FILTRO }; datos = actual = null; sessionStorage.removeItem(KSES); entrada(mensaje); }
 
   /* ---------- Ayuda (?): a los maestros les dice qué hacer, paso a paso; a la estaca, de qué se trata (Agu, 27 dic) ----------
      Cada una: título, pasos para el maestro, nota al final y explicación para la estaca. */
   const AYUDA = {
     panel: ["Qué tienes que hacer", ["<b>Elige a tus jóvenes.</b> Entra a “Elegir jóvenes para trabajar”, márcalos y guarda. Recién ahí se les abren las tareas.", "<b>Pídeles que entren a la página</b> de recuperación y hagan sus tareas.", "<b>Revisa lo que respondan.</b> Te aparece aquí, en “Tareas pendientes de revisar”.", "<b>Anota su proyecto</b> cuando terminen una semana y te lo muestren."], "En cada parte hay un signo <b>?</b> que te dice qué hacer ahí.",
       "Es el resumen de toda la estaca: cuántos jóvenes están en edad de graduación, cuántos ya cumplen, con cuántos se está trabajando y cuántos no tienen maestro asignado. Aprieta cualquier número para ver quiénes son y cómo van."],
+    supervisor: ["Panel de supervisores", ["Elige un barrio para entrar.", "Verás lo mismo que sus maestros: a quiénes eligieron, qué tareas hay por revisar y cómo va cada joven.", "Para ver otro barrio, aprieta su nombre arriba. Con <b>Todos</b> vuelves a esta lista."], "Lo que elijas o quites le cambia también a los maestros de ese barrio. Lo que revises queda con tu nombre."],
     tareas: ["Tareas pendientes de revisar", ["Aprieta <b>Revisar</b> al lado del joven.", "Lee sus respuestas. Si subió una foto o un audio, ábrelo ahí mismo.", "Si está bien, aprieta <b>Marcar como revisado</b>.", "Si le falta algo, aprieta <b>Le falta completar</b> y avísale tú qué le falta."], "Cuando ya revisaste todo lo de un joven, desaparece de esta lista."],
     proyectos: ["Proyectos", ["Pídele al joven que te muestre el proyecto de la semana. Él no lo sube a la página.", "Busca esa semana y escribe en <b>¿Qué proyecto hizo?</b> lo que te mostró.", "Aprieta <b>Marcar proyecto como revisado</b>."], "Puede ser el que propone la página u otro parecido. Lo que escribas lo ve también la estaca.",
       "Cada semana de tareas termina con un proyecto, por ejemplo dar una noche de hogar. El joven se lo muestra a su maestro y el maestro anota aquí qué hizo. “Todavía no” quiere decir que su maestro no ha anotado ninguno."],
@@ -116,9 +123,11 @@
   async function cargar() {
     pintar(espera("Estamos buscando a tus jóvenes…", false));
     try {
-      const r = await api("maestroJovenes");
+      const [r, version] = await Promise.all([api("maestroJovenes"), hayNueva()]);
+      if (version) { sessionStorage.setItem(KSES + "-version", version); return location.reload(); }
       if (!r.ok) { if (r.error === "sesion") return cerrar(MENSAJES.sesion); throw new Error(r.error); }
-      if (r.supervisor) { verBarrio = r.supervisor.barrio; if (!EJEMPLO) sessionStorage.setItem(KSES + "-barrio", verBarrio); }
+      enBarrios = !!r.supervisor && !verBarrio && !location.hash;
+      if (r.supervisor && !enBarrios) guardaBarrio(r.supervisor.barrio);
       datos = r; datos.hora = new Date().toLocaleString("es-CL", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", ""); mostrar(); avisarPrimero();
     } catch (e) { reintentar(cargar); }
   }
@@ -358,11 +367,17 @@
      y "Jóvenes" con filtro, conteos, buscador y una sola tabla que se ordena por columna. El diseño es el de esta página. ---------- */
   // Los maestros hacen el seguimiento; los líderes de estaca ven estadísticas, quién cumple y las fichas (Agu, 27 dic)
   const hoja = () => datos.elige ? "Seguimiento" : "Jóvenes y requisitos";
+  function todosLosBarrios() {
+    const s = datos.supervisor;
+    pintar(`${menu("")}<section class="pm-tarjeta pm-todos"><h1>¿Qué barrio quieres ver?${ayuda("supervisor")}</h1><p><b>${esc(s.nombre)}</b></p><p class="pm-suave">Este panel es de los ${s.barrios.length} barrios de la estaca. Entra a uno y verás lo mismo que ven sus maestros. Después puedes pasar a otro con los nombres de arriba.</p>
+      <ul>${s.barrios.map((b) => `<li><button data-ver="${esc(b)}"><b>Barrio ${esc(b)}</b><span>Entrar</span></button></li>`).join("")}</ul></section>`);
+    escucharMenu();
+  }
   function menu(activa) {
-    const tabs = [["resumen", datos.elige ? "Mi panel" : "Resumen"], ...(datos.elige ? [["elegir", `1. Elegir jóvenes<span class="pm-largo"> para trabajar</span>`]] : []), ["jovenes", (datos.elige ? "2. " : "") + hoja()]];
+    const tabs = enBarrios ? [] : [["resumen", datos.elige ? "Mi panel" : "Resumen"], ...(datos.elige ? [["elegir", `1. Elegir jóvenes<span class="pm-largo"> para trabajar</span>`]] : []), ["jovenes", (datos.elige ? "2. " : "") + hoja()]];
     // El barrio va siempre junto al título, para no perderse al moverse por el panel (Agu, 28 dic)
-    const s = datos.supervisor, suBarrio = s ? s.barrio : datos.elige ? [...new Set(datos.jovenes.map((j) => j.barrio))].join(", ") : "";
-    return `${s ? `<nav class="pm-super" aria-label="Barrio que estás viendo"><b>Barrio</b>${s.barrios.map((b) => `<button data-ver="${esc(b)}"${b === s.barrio ? ` aria-current="true"` : ""}>${esc(b)}</button>`).join("")}</nav>` : ""}<nav class="pm-menu" aria-label="Panel de graduación"><b>${s ? "Panel de supervisores de Seminario" : datos.elige ? "Panel de graduación para maestros" : "Panel de graduación · Estaca Ñuñoa"}${suBarrio ? `<span>Barrio ${esc(suBarrio)}</span>` : ""}</b><div>${tabs.map(([v, t]) => `<button data-vista="${v}"${v === activa ? ` aria-current="page"` : ""}>${t}</button>`).join("")}<button data-salir>Salir</button></div></nav>`;
+    const s = datos.supervisor, suBarrio = s && !enBarrios ? s.barrio : s ? "" : datos.elige ? [...new Set(datos.jovenes.map((j) => j.barrio))].join(", ") : "";
+    return `${s && !enBarrios ? `<nav class="pm-super" aria-label="Cambiar de barrio"><b>Cambiar de barrio</b><button data-ver="">Todos</button>${s.barrios.map((b) => `<button data-ver="${esc(b)}"${b === s.barrio ? ` aria-current="true"` : ""}>${esc(b)}</button>`).join("")}</nav>` : ""}<nav class="pm-menu" aria-label="Panel de graduación"><b>${s ? "Panel de supervisores de Seminario" : datos.elige ? "Panel de graduación para maestros" : "Panel de graduación · Estaca Ñuñoa"}${enBarrios ? `<span>Estaca Ñuñoa · ${s.barrios.length} barrios</span>` : suBarrio ? `<span>Barrio ${esc(suBarrio)}</span>` : ""}</b><div>${tabs.map(([v, t]) => `<button data-vista="${v}"${v === activa ? ` aria-current="page"` : ""}>${t}</button>`).join("")}<button data-salir>Salir</button></div></nav>`;
   }
   function irA(v, cambios = {}) {
     regreso = null; vista = v; barrio = ""; filtro = { ...SIN_FILTRO, ...cambios };
@@ -373,13 +388,14 @@
     $$("[data-vista]").forEach((b) => b.addEventListener("click", () => irA(b.dataset.vista)));
     // Queda en la misma parte (inicio, elegir o seguimiento), pero del otro barrio
     $$("[data-ver]").forEach((b) => b.addEventListener("click", async () => {
-      if (b.dataset.ver === verBarrio) return;
-      verBarrio = b.dataset.ver; regreso = null; barrio = ""; filtro = { ...SIN_FILTRO };
+      if (b.dataset.ver === verBarrio && !enBarrios) return;
+      guardaBarrio(b.dataset.ver); regreso = null; barrio = ""; filtro = { ...SIN_FILTRO };
       history.replaceState(null, "", location.pathname + location.search);
-      await cargar(); window.scrollTo({ top: 0, behavior: "instant" });
+      if (verBarrio) await cargar(); else { enBarrios = true; mostrar(); }
+      window.scrollTo({ top: 0, behavior: "instant" });
     }));
     $("[data-salir]").addEventListener("click", () => {
-      if (EJEMPLO) { vista = barrio = ""; history.replaceState(null, "", location.pathname + location.search); return entrada(); }
+      if (EJEMPLO) { vista = barrio = verBarrio = ""; history.replaceState(null, "", location.pathname + location.search); return entrada(); }
       api("maestroSalir").catch(() => {}); cerrar();
     });
   }
@@ -542,7 +558,7 @@
     if (foco) { const x = $(`[data-avance="${foco}"]`, caja); x.closest("li").scrollIntoView({ block: "start", behavior: "instant" }); x.focus({ preventScroll: true }); }
   }
   function conFicha() {
-    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zb"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
+    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zc"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
   }
   async function ladoFicha(j, volver = null) {
     const nombre = alDerecho(j.nombre), aqui = location.hash === `#joven-${datos.jovenes.indexOf(j)}`;
@@ -655,6 +671,7 @@
     pedido++;
     const f = location.hash.match(/^#ficha-([0-9a-f]{12})$/);
     if (f) return abrirEnlace(f[1]);
+    if (enBarrios) return todosLosBarrios();
     const m = location.hash.match(/^#joven-(\d+)$/), j = m && datos.jovenes[+m[1]];
     if (!j) return lista();
     actual = j;
@@ -1050,6 +1067,6 @@
     if (r && datos) ladoJovenes(r.g, r.b, r.foco);
   });
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zb"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zc"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();
