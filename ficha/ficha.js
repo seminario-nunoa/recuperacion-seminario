@@ -76,11 +76,11 @@ window.FICHA = (() => {
       P[fondo] = { o: "r", x: x0, y: y0, w: an.reduce((a, b) => a + b), h: y - y0, f: CELESTE, c: AZUL, g: 0.6 };
     }
     // Tabla con encabezado azul, que se repite si pasa a otra página
-    function tabla(cab, filas, cols, { cebra = true, total = false, altoFila = 0 } = {}) {
+    function tabla(cab, filas, cols, { total = false } = {}) {
       baja();
       const an = cols.map((c) => c * CM), tot = an.reduce((a, b) => a + b), x0 = (W - tot) / 2;
       const fila = (cs, fondo) => {
-        const h = Math.max(altoFila && fondo !== AZUL ? altoFila : 0, ...cs.map((c, i) => c.caja ? 19 : alto(c.t, an[i] - 12, c) + 8));
+        const h = Math.max(...cs.map((c, i) => c.caja ? 19 : alto(c.t, an[i] - 12, c) + 8));
         if (y + h > ABAJO) { nueva(); if (fondo !== AZUL) fila(cab.map((t) => ({ t, ...TIT })), AZUL); }
         if (fondo) P.push({ o: "r", x: x0, y, w: tot, h, f: fondo });
         let x = x0;
@@ -98,7 +98,7 @@ window.FICHA = (() => {
       fila(cab.map((t) => ({ t, ...TIT })), AZUL);
       filas.forEach((f, i) => {
         const ultima = total && i === filas.length - 1;
-        fila(f, ultima ? CELESTE : cebra && i % 2 ? CEBRA : "");
+        fila(f, ultima ? CELESTE : i % 2 ? CEBRA : "");
         if (ultima) { const h = alto("0", 50, S) + 8; P.push({ o: "l", x: x0, y: y - h, x2: x0 + tot, y2: y - h, g: 1, c: AZUL }); }
       });
     }
@@ -135,11 +135,6 @@ window.FICHA = (() => {
       [C("2027"), C(LIBRO[2027]), C("Por cursar"), C("75 % del año"), C("Asignada en 2027"), C("2")],
       [C("Total", { b: true }), C(""), C(""), C(dias, { b: true }), C(caps ? pl(caps, "capítulo") : "—", { b: true }), C(evs, { b: true })]
     ], [1.6, 3.6, 2.8, 3, 3.2, 3.2], { total: true });
-    if (!listo) {
-      titulo("Plan sugerido");
-      const filas = [...sems.filter((x) => x.dias).map((x) => `${x.s.slice(0, 4)} · ${SEMC[x.s.slice(-1)]}`), ...(evs ? ["Evaluaciones"] : []), ...(caps ? ["Lecturas"] : [])];
-      tabla(["Semestre", "Qué hará", "Quién acompaña", "Plazo", "Listo"], filas.map((t) => [C(t), C(""), C(""), C(""), C("")]), [3, 6.4, 3.6, 2.6, 1.8], { cebra: false, altoFila: 1.05 * CM });
-    }
 
     /* Una página por semestre */
     sems.forEach((x) => {
