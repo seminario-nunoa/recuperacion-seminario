@@ -12,7 +12,9 @@
 .po-demo p{margin:0 0 4px}
 .po-demo button,.po-link{background:none;border:0;padding:8px 0;margin-right:18px;min-height:40px;font:600 14px "Open Sans",sans-serif;color:var(--enlace);cursor:pointer;text-align:left}
 .po-demo button:hover,.po-link:hover{text-decoration:underline}
-.entrada-maestros{gap:12px}
+.entrada-maestros{gap:12px;align-items:center}
+.entrada-maestros b{margin-right:auto;font-size:16px}
+.po-hola{text-align:center;font-weight:400;margin:28px 20px -30px}
 .po-entrar{max-width:440px;margin:5vh auto 0;padding:0 20px;min-height:62vh}
 .po-entrar h1{font:700 32px/1.2 "Roboto Slab",serif;margin:0 0 22px}
 .po-entrar label{display:block;font-weight:600;font-size:15px;line-height:24px;margin-top:18px}
@@ -25,13 +27,15 @@
 .po-entrar .po-error{color:#a80028;font-weight:600}
 .po-error:empty{display:none}
 .po-mio{max-width:1100px;margin:0 auto;padding:36px 20px 60px}
-.po-mio header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
 .po-mio h1{font:700 32px/1.2 "Roboto Slab",serif;margin:0}
-.po-mio header p{margin:4px 0 0;font-size:15px;font-weight:400;color:#4c5457}
+.po-mio h1+p{margin:4px 0 0;font-size:15px;font-weight:400;color:#4c5457}
 .po-mio h2{font-size:20px;font-weight:700;margin:38px 0 4px}
 .po-mio .mosaico{margin-top:18px}
 .po-libro{display:flex;flex-direction:column}
-.po-libro .boton-rojo{margin-top:auto;height:48px;font-size:16px;font-weight:600}
+.po-uno{max-width:640px}
+.po-uno h1{margin-top:20px}
+.po-mio h1:focus{outline:none}
+.po-libro .boton-rojo{margin-top:auto;padding:12px;text-align:center;font-size:16px;font-weight:600}
 .po-libro .po-listo{font-weight:700;color:#0b6f36}
 .po-va{height:8px;margin:8px 0 16px;border-radius:4px;background:#e1e6e7;overflow:hidden}
 .po-va i{display:block;height:100%;background:var(--pfj-verde)}
@@ -40,6 +44,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 @media (max-width:760px){
   .entrada-maestros{gap:8px;padding:12px 14px 0}
   .entrada-maestros a{padding:9px 12px}
+  .po-hola{margin-bottom:-12px}
   .po-demo button{display:block}
 }
 </style>
@@ -47,13 +52,14 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 <body>
 <div class="barra-sup"></div>
 <aside class="po-demo"><div>
-  <p><b>Demo.</b> Todo es inventado y no se guarda nada. Para probar el portal, elige un estudiante y aprieta Entrar:</p>
+  <p><b>Demo.</b> Todo es inventado y no se guarda nada. Para probar el portal, elige un estudiante y aprieta Entrar. También puedes partir tocando un año.</p>
   <div id="probar"></div>
 </div></aside>
-<nav class="entrada-maestros" id="botones" aria-label="Entradas"><a href="maestros.html?ejemplo">Panel de maestros</a><a href="#entrar">Portal estudiantes</a></nav>
+<nav class="entrada-maestros" id="botones" aria-label="Entradas"></nav>
 <main class="po-entrar" id="portal" hidden>
   <form novalidate>
     <h1>Portal estudiantes</h1>
+    <p id="para"></p>
     <label>Nombre y apellido<input name="nombre" autocomplete="name" autocapitalize="words" spellcheck="false"></label>
     <label for="clave">Clave</label>
     <span class="po-clave"><input id="clave" name="clave" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"><button type="button" aria-label="Ver la clave que escribí">Ver</button></span>
@@ -64,6 +70,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
   </form>
 </main>
 <div id="mio" hidden></div>
+<p class="po-hola" id="hola" hidden></p>
 <div id="inicio"></div>
 <footer class="pie">Recuperación de Seminario · Estaca Santiago Chile Ñuñoa</footer>
 <script>
@@ -76,13 +83,18 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
   ];
   const limpio = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
   const form = $("#portal form"), error = $("#portal .po-error"), ver = $(".po-clave button");
-  let fallos = 0, dentro = null;
+  const LIBROS = { 2024: ["Libro de Mormón", "img-1", "libro-de-mormon.html"], 2025: ["Doctrina y Convenios", "img-2", "doctrina-y-convenios.html"], 2026: ["Antiguo Testamento", "img-3", "antiguo-testamento.html"] };
+  const K = "demo-portal", primero = (g) => g.nombre.split(" ")[0];
+  let fallos = 0, destino = "", dentro = GENTE.find((g) => g.nombre === sessionStorage.getItem(K)) || null; // sigue dentro hasta que apriete Salir
+  const ir = (h) => { history.pushState(null, "", h ? "#" + h : location.pathname); pintar(); scrollTo(0, 0); };
+  const salir = () => { dentro = null; destino = ""; sessionStorage.removeItem(K); };
 
   $("#probar").innerHTML = GENTE.map((g, i) => `<button type="button" data-i="${i}">${g.nombre}, ${g.quien}</button>`).join("");
   $("#probar").addEventListener("click", (ev) => {
     const g = GENTE[ev.target.dataset.i];
     if (!g) return;
-    dentro = null; history.pushState(null, "", "#entrar"); pintar(); form.nombre.value = g.nombre; form.clave.value = g.clave; form.querySelector(".boton-rojo").focus();
+    const d = destino; salir(); destino = d; ir("entrar");
+    form.nombre.value = g.nombre; form.clave.value = g.clave; form.querySelector(".boton-rojo").focus();
   });
   ver.addEventListener("click", () => {
     const si = form.clave.type === "password";
@@ -98,43 +110,64 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
     // El mismo mensaje si falla el nombre o la clave: así nadie averigua quién está inscrito
     const g = GENTE.find((x) => limpio(x.nombre) === nombre && x.clave === clave);
     if (!g) { fallos++; error.textContent = "El nombre o la clave no están bien. Revísalos e inténtalo de nuevo."; return; }
-    fallos = 0; dentro = g; pintar();
+    fallos = 0; dentro = g; sessionStorage.setItem(K, g.nombre);
+    // Si había elegido un año, va directo a ese libro. Si no, vuelve al inicio para elegir
+    const d = destino; destino = ""; ir(d);
   });
 
-  // Tres pantallas: el inicio de siempre, la entrada (#entrar) y lo del estudiante
+  // Pantallas: inicio, #entrar, #mi-portal y #libro-AAAA. Sin haber entrado, las dos últimas piden nombre y clave
   function pintar() {
-    const entrada = location.hash === "#entrar";
-    if (!entrada) dentro = null;
-    $("#portal").hidden = !entrada || !!dentro; $("#mio").hidden = !dentro; $("#botones").hidden = $("#inicio").hidden = entrada;
-    form.reset(); error.textContent = ""; if (form.clave.type === "text") ver.click();
-    if (dentro) mostrar(dentro);
-    if (entrada) scrollTo(0, 0);
-    if (entrada && !dentro) form.nombre.focus({ preventScroll: true });
+    let h = location.hash.slice(1);
+    const anio = (h.match(/^libro-(\d{4})$/) || [])[1];
+    if (!dentro && (h === "mi-portal" || LIBROS[anio])) { destino = h; h = "entrar"; }
+    else if (h !== "entrar") destino = "";
+    if (dentro && h === "entrar") h = "";
+    const pantalla = h === "entrar" ? "portal" : h === "mi-portal" || LIBROS[anio] ? "mio" : "inicio";
+    ["portal", "mio", "inicio"].forEach((x) => { $("#" + x).hidden = x !== pantalla; });
+    $("#botones").hidden = pantalla === "portal";
+    $("#botones").innerHTML = dentro
+      ? `<b>${primero(dentro)}</b>${h ? `<a href="#">Inicio</a>` : ""}${h === "mi-portal" ? "" : `<a href="#mi-portal">Mi portal</a>`}<a href="#" data-salir>Salir</a>`
+      : `<a href="maestros.html?ejemplo">Panel de maestros</a><a href="#entrar">Portal estudiantes</a>`;
+    $("#hola").hidden = !dentro || pantalla !== "inicio";
+    if (dentro) $("#hola").textContent = `Hola, ${primero(dentro)}. Elige más abajo el año que quieres recuperar.`;
+    if (pantalla === "portal") {
+      const a = destino.slice(6);
+      form.reset(); error.textContent = ""; if (form.clave.type === "text") ver.click();
+      $("#para").textContent = LIBROS[a] ? `Escribe tu nombre y tu clave para abrir ${LIBROS[a][0]}.` : "";
+      form.nombre.focus({ preventScroll: true });
+    }
+    if (pantalla === "mio") { $("#mio").innerHTML = anio ? unLibro(anio) : miPortal(dentro); $("#mio h1").focus({ preventScroll: true }); }
   }
-  addEventListener("hashchange", () => { if (location.hash === "#entrar" || !$("#portal").hidden || dentro) pintar(); });
-  function mostrar(g) {
-    const FOTO = { 2024: "img-1", 2025: "img-2", 2026: "img-3" }; // las mismas fotos de las fichas del inicio
-    const filas = (g.libros || []).map(([t, anio, va, debe]) => `<article class="ficha po-libro"><div class="ficha__img ${FOTO[anio]}"><span class="num">${anio}</span></div><h3>${t}</h3>` + (debe
-      ? `<p>${va ? `Llevas ${va} de ${debe} clases por recuperar` : `Tienes ${debe} clases por recuperar`}</p><div class="po-va" aria-hidden="true"><i style="width:${Math.round(va / debe * 100)}%"></i></div><button type="button" class="boton-rojo" data-libro="${t}">${va ? "Seguir" : "Empezar"}</button>`
+  addEventListener("popstate", pintar);
+  document.addEventListener("click", (ev) => {
+    const a = ev.target.closest("a");
+    if (!a) return;
+    const h = a.getAttribute("href"), libro = Object.keys(LIBROS).find((k) => LIBROS[k][2] === h);
+    if (a.hasAttribute("data-salir")) salir();
+    if (libro || h === "#" && !a.hasAttribute("onclick") || /^#(entrar|mi-portal|libro-\d+)$/.test(h)) { ev.preventDefault(); if (h === "#entrar") destino = ""; ir(libro ? "libro-" + libro : h.slice(1)); }
+  });
+
+  const cerradas = `<p class="po-aviso"><b>Tus tareas todavía no están abiertas.</b> Habla con tu maestro para que te las abra.</p>`;
+  function miPortal(g) {
+    const filas = (g.libros || []).map(([t, anio, va, debe]) => `<article class="ficha po-libro"><div class="ficha__img ${LIBROS[anio][1]}"><span class="num">${anio}</span></div><h3>${t}</h3>` + (debe
+      ? `<p>${va ? `Llevas ${va} de ${debe} clases por recuperar` : `Tienes ${debe} clases por recuperar`}</p><div class="po-va" aria-hidden="true"><i style="width:${Math.round(va / debe * 100)}%"></i></div><a class="boton-rojo" href="#libro-${anio}">${va ? "Seguir" : "Empezar"}</a>`
       : `<p>No debes clases de este libro.</p><span class="po-listo">Listo</span>`) + `</article>`).join("");
-    $("#mio").innerHTML = `<main class="po-mio"><header><div><h1 tabindex="-1">Hola, ${g.nombre.split(" ")[0]}</h1><p>Barrio ${g.barrio}</p></div><button type="button" class="boton-borde" id="salir">Salir</button></header>` +
-      (g.cerrado ? `<p class="po-aviso"><b>Tus tareas todavía no están abiertas.</b> Habla con tu maestro o maestra para que te las abra. Después entra de nuevo aquí.</p>`
-        : `<h2>Recupera un año</h2><div class="mosaico">${filas}</div><p class="po-error" role="status" style="color:inherit"></p><h2>Tareas de 2027</h2><article class="ficha ficha--ancha" style="margin-top:18px"><div class="ficha__img img-nt prox"><span class="num">2027</span></div><div><h3>Nuevo Testamento</h3><p>Si faltas a una clase durante 2027, aquí la harás.</p></div></article>`) + `</main>`;
-    $("#salir").addEventListener("click", () => { location.hash = ""; });
-    $("#mio").onclick = (ev) => { const l = ev.target.dataset.libro; const t = $("#mio .po-error"); if (l) t.textContent = `Aquí se abre ${l}, sin pedir el nombre otra vez. En la demo los libros no se abren.`, t.scrollIntoView({ block: "center" }); };
-    $("#mio h1").focus({ preventScroll: true });
+    return `<main class="po-mio"><h1 tabindex="-1">Mi portal</h1><p>${g.nombre}, barrio ${g.barrio}</p>` + (g.cerrado ? cerradas
+      : `<h2>Recupera un año</h2><div class="mosaico">${filas}</div><h2>Tareas de 2027</h2><article class="ficha ficha--ancha" style="margin-top:18px"><div class="ficha__img img-nt prox"><span class="num">2027</span></div><div><h3>Nuevo Testamento</h3><p>Si faltas a una clase durante 2027, aquí la harás.</p></div></article>`) + `</main>`;
   }
+  function unLibro(anio) {
+    const l = (dentro.libros || []).find((x) => x[1] === +anio);
+    return `<main class="po-mio po-uno"><div class="ficha__img ${LIBROS[anio][1]}"><span class="num">${anio}</span></div><h1 tabindex="-1">${LIBROS[anio][0]}</h1>` + (dentro.cerrado ? cerradas
+      : !l[3] ? `<p class="po-aviso">No debes clases de este libro.</p>`
+      : `<p class="po-aviso"><b>En la demo se llega hasta aquí.</b> En la página real se abre el libro con las tareas de ${primero(dentro)}, sin volver a pedir el nombre ni la clave.</p>`) + `</main>`;
+  }
+
   // El inicio es el mismo de siempre
   fetch("index.html").then((r) => r.text()).then((t) => {
     const m = new DOMParser().parseFromString(t, "text/html").querySelector("main");
-    m.querySelector(".intro-texto p").textContent = "Aquí recuperas las clases de Seminario que te faltan. Entra en “Portal estudiantes” con tu nombre y tu clave, y verás solo lo que te toca.";
+    m.querySelector(".intro-texto p").textContent = "Aquí recuperas las clases de Seminario que te faltan. Elige el año y entra con tu nombre y tu clave: la página te mostrará solo lo que te toca.";
     m.querySelector("#antes li:nth-child(2)").textContent = "Tu nombre y tu clave: con ellos entras y guardas tu avance, aunque cambies de celular o computador.";
     $("#inicio").append(m); pintar();
-    m.addEventListener("click", (ev) => {
-      const a = ev.target.closest('a[href$=".html"]');
-      if (!a) return;
-      ev.preventDefault(); location.hash = "entrar";
-    });
   });
 })();
 </script>
