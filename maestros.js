@@ -310,9 +310,12 @@
   }
   function ladoJovenes(g, b) {
     const [t, dice, es] = GRUPOS[g], js = datos.jovenes.filter((j) => (!b || j.barrio === b) && es(j)).sort((x, y) => x.barrio.localeCompare(y.barrio, "es") || porNombre(x, y));
-    const falta = (j) => { const f = susFaltas(j); return f.length ? `Le falta: ${f.map((c) => LIBROS[c]).join(", ")}` : "Al día hasta 2026"; };
+    // De cada uno se ve cómo va: el total y cada libro. La ficha queda como última opción (Agu, 27 dic)
+    const linea = (t, n, clase = "") => `<div class="pm-va${clase}"><span>${t}</span><span class="pm-barra"><i style="width:${n}%"></i></span><b>${n === 100 ? "✓" : n + " %"}</b></div>`;
+    const va = (j) => susFaltas(j).length ? linea("<b>Avance total</b>", progreso(j), " pm-va--total") + librosDe(js).map((c) => linea(LIBROS[c], progreso(j, c))).join("") : `<p class="pm-aldia">✓ Al día hasta 2026</p>`;
     const caja = alLado({ titulo: `${t} (${js.length})`, dice: `<b>${b ? `Barrio ${esc(b)}` : "Estaca Ñuñoa"}.</b> ${dice}`,
-      cuerpo: `<ul class="pm-porver">${js.map((j) => `<li><span><b>${esc(alDerecho(j.nombre))}</b><small>${[b ? "" : esc(j.barrio), /^(todos|nopuede|libro|tramo)/.test(g) ? situacion(j) : ""].filter(Boolean).map((x) => x + " · ").join("").replace(/ · $/, "<br>")}${falta(j)}</small></span><button class="boton-borde" data-ficha="${datos.jovenes.indexOf(j)}" aria-label="Ver ficha de ${esc(alDerecho(j.nombre))}">Ver ficha</button></li>`).join("")}</ul>` });
+      cuerpo: `<ul class="pm-porver pm-avances">${js.map((j) => { const n = datos.jovenes.indexOf(j), quien = esc(alDerecho(j.nombre)); return `<li><b>${quien}</b><small>${[b ? "" : esc(j.barrio), situacion(j)].filter(Boolean).join(" · ")}</small>${va(j)}<div class="pm-avances__pie"><button class="pm-link" data-avance="${n}" aria-label="Ver el detalle de ${quien}">Ver detalle</button><button class="pm-link pm-link--ficha" data-ficha="${n}" aria-label="Ver ficha de ${quien}">Ficha</button></div></li>`; }).join("")}</ul>` });
+    $$("[data-avance]", caja).forEach((x) => x.addEventListener("click", () => { vista = "jovenes"; abre = ""; location.hash = "joven-" + x.dataset.avance; }));
     $$("[data-ficha]", caja).forEach((x) => x.addEventListener("click", () => ladoFicha(datos.jovenes[+x.dataset.ficha], () => ladoJovenes(g, b))));
   }
   function conFicha() {
@@ -341,9 +344,9 @@
     });
   }
   // Lo hecho y lo que debe entre todos sus libros, o en uno
-  function sumas(j) {
+  function sumas(j, libro) {
     const t = { clases: [0, 0], lectura: [0, 0], evs: [0, 0] };
-    codigos(j).filter((c) => debe(j, c)).forEach((c) => requisitos(j.libros[c]).forEach((r) => {
+    codigos(j).filter((c) => debe(j, c) && (!libro || c === libro)).forEach((c) => requisitos(j.libros[c]).forEach((r) => {
       if (r.no) return;
       if (r.t.startsWith("Eval")) { const s = j.libros[c].sem.find((x) => x.sem.endsWith("-" + r.t.slice(-1))); if (s.ev) { t.evs[1]++; if (r.ok) t.evs[0]++; } return; }
       const [h, d] = r.d.split("/").map(Number), k = r.t === "Clases" ? "clases" : "lectura"; t[k][0] += Math.min(h, d); t[k][1] += d;
@@ -352,9 +355,9 @@
   }
 
   // Parte de lo que debía que ya hizo: el promedio de clases, lecturas y evaluaciones
-  function progreso(j) {
-    if (situacion(j) === "Cumple") return 100;
-    const p = Object.values(sumas(j)).filter(([, d]) => d).map(([h, d]) => h / d);
+  function progreso(j, libro) {
+    if (libro ? !leFalta(j, libro) : situacion(j) === "Cumple") return 100;
+    const p = Object.values(sumas(j, libro)).filter(([, d]) => d).map(([h, d]) => h / d);
     return p.length ? Math.min(99, Math.floor(p.reduce((a, b) => a + b) / p.length * 100)) : 0;
   }
 
@@ -804,6 +807,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228b"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228c"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();
