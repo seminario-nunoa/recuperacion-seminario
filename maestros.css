@@ -340,7 +340,16 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 .pm-partes { padding: 4px 16px; } .pm-partes button { font-size: 16px; font-weight: 600; }
 .pm-p27 { list-style: none; margin: 0; padding: 0; } .pm-p27 li { border-top: 1px solid #e3e7e8; }
 .pm-p27 button { display: block; width: 100%; padding: 12px 4px; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; } .pm-p27 button b { color: var(--enlace); } .pm-p27 button:hover b { text-decoration: underline; }
-.pm-p27 .pm-barra, .pm-p27__va .pm-barra { width: 100%; margin: 7px 0; } .pm-p27 small { display: block; font-size: 14px; color: #5a6366; } .pm-p27__va { max-width: 560px; } .pm-p27__va p { margin: 0; }
+.pm-p27 small { display: block; font-size: 14px; color: #5a6366; } .pm-p27__va .pm-barra { width: 100%; margin: 7px 0; } .pm-p27__va { max-width: 560px; } .pm-p27__va p { margin: 0; }
+/* De cada joven, en una fila: clases, lectura y evaluación. En el celular, una bajo la otra */
+.pm-p27 button { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 4px 22px; align-items: start; }
+.pm-p27__dato i { display: block; font-style: normal; font-size: 14px; font-weight: 600; } .pm-p27__dato .pm-barra { display: block; width: 100%; max-width: 190px; margin: 5px 0 4px; }
+.pm-parte { border-top: 3px solid var(--pfj-azul); margin: 34px 0 14px; padding-top: 12px; } .pm-parte h2 { margin: 0 0 4px; } .pm-parte p { margin: 0; }
+.pm-cifras--27 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 640px) {
+  .pm-p27 button { grid-template-columns: 1fr; gap: 7px; padding: 14px 4px; } .pm-cifras--27 { grid-template-columns: 1fr 1fr; }
+  .pm-p27__dato { display: grid; grid-template-columns: 92px 1fr; align-items: baseline; } .pm-p27__dato .pm-barra { max-width: none; }
+}
 .pm-elegir .pm-p27__clase { font-size: 15px; font-weight: 600; color: var(--texto); }
 .pm-elegir .pm-p27__est { font-weight: 600; } .pm-elegir .pm-p27__est--falta { color: #6b4700; } .pm-elegir .pm-p27__est--lista { color: #0a6130; } .pm-elegir .pm-p27__est--mal { color: #97002a; }
 .pm-elegir a.pm-link { text-decoration: none; }

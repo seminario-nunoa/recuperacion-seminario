@@ -6,7 +6,7 @@
    ============================================================ */
 window.PANEL27 = (() => {
   let u, clases = null, guia = {}; // u: lo que presta maestros.js
-  let datos = null, abierto = null, sub = "", pedido = 0, cola = Promise.resolve(), guardando = 0;
+  let datos = null, abierto = null, sub = "", viene = null, cola = Promise.resolve(), guardando = 0;
   const MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(" "), SEMANA = "domingo lunes martes miércoles jueves viernes sábado".split(" ");
   const enFecha = (f) => new Date(f + "T12:00:00");
   const dia = (f) => { const d = enFecha(f); return `${SEMANA[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`; };
@@ -39,19 +39,26 @@ window.PANEL27 = (() => {
     const l = lunes(f), k = datos.dias[b].filter((x) => lunes(x) === l).indexOf(f);
     return (guia[l] || [])[k] || "";
   }
-  async function traer() {
-    const yo = ++pedido;
-    abierto = null; sub = "espera"; u.pintar(`${u.partes()}${u.espera("Estamos buscando a los jóvenes de 2027…", false)}`);
-    try {
+  // Se piden una sola vez, para el resumen del inicio y para esta parte. Dice false si ya no sirven: salió o cambió de barrio mientras llegaban
+  async function pedir() {
+    const yo = viene = viene || (async () => {
       await cola;
       const json = async (x) => { const r = await fetch("tareas-2027/" + x); if (!r.ok) throw new Error(x); return r.json(); };
       if (!clases) [clases, guia] = await Promise.all([json("clases.json"), json("guia.json")]);
-      const r = await u.api("maestro27");
-      if (yo !== pedido || !u.activa()) return;
-      if (r.error === "sesion") return u.cerrada();
+      return u.api("maestro27");
+    })();
+    try {
+      const r = await yo;
+      if (yo !== viene) return false;
+      if (r.error === "sesion") { u.cerrada(); return false; }
       if (!r.ok) throw new Error(r.error);
-      datos = preparar(r); dibujar();
-    } catch (e) { if (yo === pedido && u.activa()) u.reintentar(traer); }
+      if (!datos) datos = preparar(r);
+      return true;
+    } catch (e) { if (yo !== viene) return false; viene = null; throw e; }
+  }
+  async function traer() {
+    abierto = null; sub = "espera"; u.pintar(`${u.partes()}${u.espera("Estamos buscando a los jóvenes de 2027…", false)}`);
+    try { if (await pedir() && u.activa()) dibujar(); } catch (e) { if (u.activa()) u.reintentar(traer); }
   }
   // La tarea que ya se le pidió por ese día, aunque después se haya cambiado la clase. Si una clase duró dos días, la misma tarea vale para los dos
   const pedidaDe = (j, f) => Object.keys(j.pedidas).find((n) => j.pedidas[n].dia === f) || (j.pedidas[dado(j.barrio, f)] ? dado(j.barrio, f) : undefined);
@@ -69,30 +76,66 @@ window.PANEL27 = (() => {
   const barra = (j) => { const { va } = cuenta(j); return `<span class="pm-barra${va >= 75 ? "" : " pm-barra--azul"}"><i style="width:${va}%"></i></span>`; };
   const como = (j) => { const c = cuenta(j); return !c.total ? "Todavía no tiene asistencia en WISE" : `Va en ${c.va} %.${c.va >= 75 && c.faltan ? " Ya pasó el 75 %." : ""} ${c.faltan ? `${c.faltan === 1 ? "Le falta" : "Le faltan"} ${u.cuantos(c.faltan, "clase", "clases")} para el 100 %` : "No le falta ninguna clase"}`; };
 
+  // Cuántas tareas debe: las clases que faltó y todavía no envía, más las que su maestro le agregó
+  function debe(j) {
+    const falta = (n) => !j.pedidas[n] || ["pedida", "completar"].includes(j.pedidas[n].estado);
+    return new Set([...j.falto.map((f) => pedidaDe(j, f) || dado(j.barrio, f) || f), ...Object.keys(j.pedidas)].filter(falta)).size;
+  }
+  // La lectura y la evaluación del semestre, tal como las muestra WISE
+  const lectura = (j) => j.lectura === undefined || j.lectura === "" ? "Sin datos" : +j.lectura >= 1 ? "Completa" : `Lleva el ${Math.round(j.lectura * 100)} %`;
+  const evaluacion = (j) => +j.evaluacion > 0 ? `Nota: ${Math.round(j.evaluacion)} %` : "Sin nota todavía";
+  const porBarrio = (js) => [...new Set(js.map((j) => j.barrio))].sort((a, b) => a.localeCompare(b, "es")).map((b) => [b, js.filter((j) => j.barrio === b)]);
+
+  /* ---------- Resumen para el inicio: solo cuántos hay y cuántos deben tareas (Agu, 28 dic) ---------- */
+  const PARTE = "Las clases empiezan el lunes 8 de marzo. Cuando WISE tenga la lista de 2027, aquí van a aparecer solos los inscritos y los que deben tareas.";
+  async function resumen(caja) {
+    if (!datos) {
+      caja.innerHTML = `<p class="pm-suave" role="status">Buscando a los inscritos de 2027…</p>`;
+      try { if (!await pedir()) return; } catch (e) {
+        if (!caja.isConnected) return;
+        caja.innerHTML = `<p class="pm-error" role="alert">${u.SIN_RED}</p><button class="boton-borde">Intentar de nuevo</button>`;
+        caja.querySelector("button").addEventListener("click", () => resumen(caja)); return;
+      }
+    }
+    if (!caja.isConnected) return;
+    const js = datos.jovenes, deben = js.filter(debe), porVer = js.reduce((n, j) => n + con(j, "revisar").length, 0);
+    if (!js.length) { caja.innerHTML = `<p><b>Parte en marzo.</b> ${PARTE}</p>`; return; }
+    const cuadro = (que, n, t, dice) => `<li><button ${que}><b>${n}</b><span>${t}</span><small>${dice}</small></button></li>`;
+    caja.innerHTML = `<ul class="pm-cifras pm-cifras--27">${cuadro(`data-p27="1"`, js.length, "Inscritos en 2027", "Todos los que están en Seminario este año.")}${cuadro("data-deben", deben.length, "Deben tareas", "Faltaron a clases este año y todavía no las recuperan.")}${datos.elige ? cuadro(`data-p27="1"`, porVer, "Tareas por revisar", "Las enviaron y falta que las revises.") : ""}</ul>`;
+    caja.querySelector("[data-deben]").addEventListener("click", () => ladoDeben(deben));
+  }
+  function ladoDeben(js) {
+    const bs = porBarrio(js), filas = (xs) => `<ul class="pm-porver">${xs.map((j) => `<li><span><b>${u.esc(j.nombre)}</b><small>Debe ${u.cuantos(debe(j), "tarea", "tareas")}</small></span><button class="boton-borde" data-i="${datos.jovenes.indexOf(j)}" aria-label="Ver las tareas de ${u.esc(j.nombre)}">Ver</button></li>`).join("")}</ul>`;
+    const caja = u.alLado({ titulo: `Deben tareas de 2027 (${js.length})`, dice: "Faltaron a clases este año y todavía no las recuperan.", cuerpo: !js.length ? "<p>Nadie debe tareas.</p>" : bs.length === 1 ? filas(js) : bs.map(([b, xs]) => `<h3>Barrio ${u.esc(b)}</h3>${filas(xs)}`).join("") });
+    caja.querySelectorAll("[data-i]").forEach((b) => b.addEventListener("click", () => { abierto = datos.jovenes[+b.dataset.i]; u.entrar(); }));
+  }
+
   /* ---------- Ayuda ---------- */
   const AYUDA = {
     inicio: ["Tareas de 2027", ["<b>Elige las clases.</b> Aquí te avisa quién faltó. Entra al joven y marca qué clases tiene que recuperar.", "<b>Avísale al joven.</b> Entra a la página de recuperación con su nombre y su clave, y le salen solo las que marcaste.", "<b>Revisa su tarea</b> cuando la envíe. Te aparece aquí, en “Tareas por revisar”."], "La asistencia llega sola una vez por semana desde WISE. Pasa la lista en WISE como siempre."],
     faltas: ["Clases a las que faltó", ["Mira el día que faltó y la clase que se sugiere.", "¿Ese día hiciste otra clase? Aprieta <b>Cambiar clase</b> y elige la correcta. Se corrige para todos los que faltaron ese día.", "Marca las que quieres que recupere. Se guarda solo.", "Si te equivocaste, desmárcala. Lo que ya envió no se pierde."], "Al joven le salen solo las clases que marcaste."],
     otra: ["Agregar otra clase", ["Escribe el número de la clase o el pasaje, por ejemplo “12” o “Mateo 5”.", "Aprieta <b>Agregar</b>. Le aparece al joven en su página."], "Sirve si WISE no tiene la falta, o si quieres que haga otra clase."],
-    estaca: ["Tareas de 2027", null, "Cuando un joven falta a una clase de este año, su maestro le marca esa clase para que la haga en la página. Aquí se ve cuánto lleva cada uno de las clases del semestre, contando lo que asistió y lo que ha recuperado. La meta es el 100 %, y la barra se pone verde cuando llega al 75 %."]
+    estaca: ["Tareas de 2027", null, "Cuando un joven falta a una clase de este año, su maestro le marca esa clase para que la haga en la página. Aquí se ve cuánto lleva cada uno de las clases del semestre, contando lo que asistió y lo que ha recuperado. La meta es el 100 %, y la barra se pone verde cuando llega al 75 %. La lectura y la evaluación son las que tiene WISE."]
   };
   const que = (k) => `&nbsp;<button type="button" class="pm-que" data-que="${k}" aria-label="${AYUDA[k][1] ? "Qué hacer en" : "De qué se trata"}: ${AYUDA[k][0]}">?</button>`;
 
   /* ---------- Pantallas ---------- */
   function menu() {
     const s = datos.supervisor, b = s ? s.barrio : datos.elige ? u.barrio() : "";
-    return `${s ? `<nav class="pm-super" aria-label="Cambiar de barrio"><b>Cambiar de barrio</b>${s.barrios.map((x) => `<button data-ver27="${u.esc(x)}"${x === s.barrio ? ` aria-current="true"` : ""}>${u.esc(x)}</button>`).join("")}<button data-ver27="estaca"${s.barrio ? "" : ` aria-current="true"`}>Estaca Ñuñoa</button></nav>` : ""}<nav class="pm-menu" aria-label="Tareas de 2027"><b>${s ? "Panel de supervisores de Seminario" : datos.elige ? "Panel para maestros" : "Panel de estaca"}<span>${b ? `Barrio ${u.esc(b)}` : "Estaca Ñuñoa"}</span></b><div><button data-inicio${abierto ? "" : ` aria-current="page"`}>${datos.elige ? "Mi panel" : "Resumen"}</button><button data-salir>Salir</button></div></nav>`;
+    return `${s ? `<nav class="pm-super" aria-label="Cambiar de barrio"><b>Cambiar de barrio</b>${s.barrios.map((x) => `<button data-ver27="${u.esc(x)}"${x === s.barrio ? ` aria-current="true"` : ""}>${u.esc(x)}</button>`).join("")}<button data-ver27="estaca"${s.barrio ? "" : ` aria-current="true"`}>Estaca Ñuñoa</button></nav>` : ""}<nav class="pm-menu" aria-label="Tareas de 2027"><b>${s ? "Panel de Seminario" : datos.elige ? "Panel para maestros" : "Panel de estaca"}<span>${b ? `Barrio ${u.esc(b)}` : "Estaca Ñuñoa"}</span></b><div><button data-inicio${abierto ? "" : ` aria-current="page"`}>${datos.elige ? "Mi panel" : "Resumen"}</button><button data-salir>Salir</button></div></nav>`;
   }
-  const lista = (js) => `<ul class="pm-p27">${js.map((j) => { const t = Object.keys(j.pedidas).length, h = con(j, "revisar", "completar", "recuperada").length; return `<li><button data-abre="${datos.jovenes.indexOf(j)}"><b>${u.esc(j.nombre)}</b>${barra(j)}<small>${como(j)}.${t ? ` Envió ${h} de ${u.cuantos(t, "tarea", "tareas")} por recuperar.` : ""}</small></button></li>`; }).join("")}</ul>`;
+  const lista = (js) => `<ul class="pm-p27">${js.map((j) => { const h = con(j, "revisar", "completar", "recuperada").length; const c = cuenta(j), d = debe(j);
+    return `<li><button data-abre="${datos.jovenes.indexOf(j)}"><span class="pm-p27__quien"><b>${u.esc(j.nombre)}</b><small>${d ? `Debe ${u.cuantos(d, "tarea", "tareas")}` : "No debe tareas"}${h ? `. Ya envió ${h}` : ""}</small></span>
+      <span class="pm-p27__dato"><i>Clases</i><span>${c.total ? `${barra(j)}<small>${c.va} %${c.faltan ? `. ${c.faltan === 1 ? "Le falta" : "Le faltan"} ${u.cuantos(c.faltan, "clase", "clases")}` : ""}</small>` : "<small>Sin asistencia todavía</small>"}</span></span><span class="pm-p27__dato"><i>Lectura</i><small>${lectura(j)}</small></span><span class="pm-p27__dato"><i>Evaluación</i><small>${evaluacion(j)}</small></span></button></li>`; }).join("")}</ul>`;
   function inicio() {
     const js = datos.jovenes, i = (j) => js.indexOf(j), titulo = `<h1>Tareas de 2027${que(datos.elige ? "inicio" : "estaca")}</h1>`;
     // Antes de marzo WISE no tiene a nadie de 2027: se dice eso, sin inventar nada
     if (!js.length) return u.pintar(`${u.partes()}${menu()}${titulo}
-      <section class="pm-tarjeta"><h2>Parte en marzo</h2><p>Las clases empiezan el lunes 8 de marzo. Cuando WISE tenga la lista de 2027 y la primera asistencia, aquí van a aparecer solos los jóvenes ${datos.elige ? "de tu barrio" : "de cada barrio"}.</p>
+      <section class="pm-tarjeta"><h2>Parte en marzo</h2><p>Las clases empiezan el lunes 8 de marzo. Cuando WISE tenga la lista de 2027 y la primera asistencia, aquí van a aparecer solos los jóvenes ${datos.elige ? "de tu barrio" : datos.supervisor?.barrio ? "de este barrio" : "de cada barrio"}.</p>
       ${datos.elige ? `<p>Cada semana vas a poder:</p><ol class="pm-pasos">${AYUDA.inicio[1].map((x) => `<li>${x}</li>`).join("")}</ol>` : ""}<p><a class="pm-link" href="?ejemplo=2027${datos.elige ? "" : "e"}" target="_blank" rel="noopener">Ver cómo va a ser, con jóvenes inventados ↗</a></p></section>`);
     const hasta = `${datos.hasta ? ` Asistencia de WISE hasta el ${dia(datos.hasta)}.` : ""} <button class="pm-link" data-actualiza27>Actualizar</button>`;
-    const meta = "La meta es el 100 % de las clases del semestre. La barra muestra cuánto lleva cada uno, contando lo que asistió y lo que ha recuperado, y se pone verde cuando llega al 75 %.";
-    if (!datos.elige) return u.pintar(`${u.partes()}${menu()}${titulo}<p class="pm-suave">Los inscritos de este año, por barrio. ${meta}${hasta}</p>${[...new Set(js.map((j) => j.barrio))].sort((a, b) => a.localeCompare(b, "es")).map((b) => `<h2>Barrio ${u.esc(b)}</h2>${lista(js.filter((j) => j.barrio === b))}`).join("")}`);
+    const meta = "La meta es el 100 % de las clases del semestre. La barra muestra cuánto lleva cada uno, contando lo que asistió y lo que ha recuperado, y se pone verde cuando llega al 75 %. La lectura y la evaluación son las de WISE.";
+    if (!datos.elige) return u.pintar(`${u.partes()}${menu()}${titulo}<p class="pm-suave">Los inscritos de este año, por barrio. ${meta}${hasta}</p>${porBarrio(js).map(([b, xs]) => `<h2>Barrio ${u.esc(b)}</h2>${lista(xs)}`).join("")}`);
     const faltaron = js.filter((j) => sinElegir(j).length), porVer = js.flatMap((j) => con(j, "revisar").map((n) => [j, n]));
     const hace = datos.hasta ? enFecha(datos.hasta) : new Date(); hace.setDate(hace.getDate() - 6);
     u.pintar(`${u.partes()}${menu()}${titulo}
@@ -122,7 +165,7 @@ window.PANEL27 = (() => {
     u.pintar(`${u.partes()}${menu()}<button class="pm-link pm-volver" data-inicio>‹ Volver</button>
       <div class="pm-fijo"><h1>${u.esc(j.nombre)}</h1><span>Tareas de 2027</span></div>
       ${j.entra ? "" : `<p class="pm-recupera">Todavía no puede entrar a la página, porque es nuevo este año. Avísale a la supervisora de Seminario para que lo agregue.</p>`}
-      <div class="pm-p27__va">${barra(j)}<p><b>${como(j)}.</b>${c.total ? ` Este semestre fue a ${c.fue} de ${u.cuantos(c.total, "clase", "clases")}${c.rec ? ` y ha recuperado ${c.rec}` : ""}.` : ""}</p></div>
+      <div class="pm-p27__va">${barra(j)}<p><b>${como(j)}.</b>${c.total ? ` Este semestre fue a ${c.fue} de ${u.cuantos(c.total, "clase", "clases")}${c.rec ? ` y ha recuperado ${c.rec}` : ""}.` : ""}</p><p>Lectura: ${lectura(j).toLowerCase()}. Evaluación: ${evaluacion(j).toLowerCase()}.</p></div>
       ${datos.elige ? `<p><button class="pm-link" data-suya>Ver lo que le sale a ${u.esc(pila(j))} en su página</button></p>` : ""}
       <h2>Clases a las que faltó${datos.elige ? que("faltas") : ""}</h2>
       ${dias.length ? `${datos.elige ? `<p class="pm-suave">La clase de cada día es una sugerencia, según la guía. Marca las que quieres que recupere: se guarda solo.</p>
@@ -222,8 +265,8 @@ window.PANEL27 = (() => {
       const d = b.dataset, arriba = () => { dibujar(); window.scrollTo({ top: 0, behavior: "instant" }); };
       if ("inicio" in d) { abierto = null; arriba(); }
       else if ("salir" in d) cola.then(() => u.salir());
-      else if ("actualiza27" in d) traer();
-      else if (d.ver27) { u.cambiarBarrio(d.ver27); traer(); }
+      else if ("actualiza27" in d) { olvidar(); traer(); }
+      else if (d.ver27) { u.cambiarBarrio(d.ver27); olvidar(); traer(); }
       else if (d.abre) { abierto = datos.jovenes[+d.abre]; arriba(); }
       else if (d.rev) { const [i, n] = d.rev.split("|"); revisar(datos.jovenes[+i], n); }
       else if (d.cambia) cambiar(d.cambia);
@@ -239,6 +282,6 @@ window.PANEL27 = (() => {
     });
     addEventListener("beforeunload", (ev) => { if (guardando) ev.preventDefault(); });
   }
-  return { iniciar(x) { u = x; escuchar(); }, dibujar, clave: () => sub + (abierto ? abierto.nombre : ""),
-    olvidar() { datos = abierto = null; pedido++; } }; // al salir, al actualizar o al cambiar de barrio
+  function olvidar() { datos = abierto = viene = null; } // al salir, al actualizar o al cambiar de barrio
+  return { iniciar(x) { u = x; escuchar(); }, dibujar, resumen, olvidar, afuera() { abierto = null; }, clave: () => sub + (abierto ? abierto.nombre : "") };
 })();

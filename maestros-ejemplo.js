@@ -27,6 +27,7 @@
   });
   let vio = false;
   const NUEVO = new URLSearchParams(location.search).get("ejemplo") === "nuevo"; // ?ejemplo=nuevo: maestras que todavía no eligen a nadie
+  const MIRA = /^(estaca|2027e)$/.test(new URLSearchParams(location.search).get("ejemplo")); // los líderes de estaca: el mismo panel que los supervisores, solo para mirar
   let ESTACA = new URLSearchParams(location.search).get("ejemplo").match(/^(estaca|2027e)$/) !== null; // ?ejemplo=estaca: lo que ven los líderes de estaca
   const OTRAS = { "Ñuñoa 1": "Elena Ejemplo", "Ñuñoa 2": "Marta Ejemplo", "Macul 2": "Pedro Ejemplo" }; // Los Plátanos todavía no elige
   jovenes.forEach((j, i) => { j.con = i < 3 ? (NUEVO ? [] : [YO]) : OTRAS[j.barrio] && !j.nombre.includes("Mora") ? [OTRAS[j.barrio]] : []; });
@@ -104,9 +105,12 @@
     a27("Ejemplo Rojas, Martina", "Grecia", [0, 2, 3, 5, 11, 12, 15, 16, 17], { 32: ["revisar", 0], 36: ["recuperada", 5], 38: ["pedida", 11] }), a27("Ejemplo Díaz, Tomás", "Grecia", [13]),
     a27("Ejemplo Pino, Camila", "Ñuñoa 1", [4, 9], { 35: ["recuperada", 4] }), a27("Ejemplo Reyes, Valentina", "Ñuñoa 2", [1, 2, 6]), a27("Ejemplo Silva, Antonia", "Macul 2", [5]), a27("Ejemplo Bravo, Diego", "Los Plátanos", [0, 1, 2, 3, 4, 8, 9, 15])
   ];
+  // Lectura (0 a 1) y evaluación (0 a 100), como las entrega WISE
+  [[1, 97], [1, 100], [0.4, ""], [0.2, ""], [0, ""], [0.8, 94], [1, 88], [0.5, ""], [1, 100], [0, ""]].forEach(([l, e], i) => { js27[i].lectura = String(l); js27[i].evaluacion = String(e); });
   const dado27 = {}, resp27 = {};
   js27.forEach((j, i) => Object.entries(j.pedidas).forEach(([n, p]) => { if (p.estado !== "pedida") resp27[i] = (resp27[i] || []).concat([["¿Qué aprendiste del Salvador en esta clase?", "Que se preocupa de cada persona, también cuando está cansada o sola."], ["¿Qué quieres hacer esta semana con lo que aprendiste?", "Orar en la mañana y no solo en la noche."]].map(([pregunta, respuesta], k) => ({ id: `27|${i}|${n}|${k}`, semana: "Clase " + n, pregunta, respuesta, archivo: "" })), n === "32" ? [{ id: `27|${i}|${n}|foto`, semana: "Clase " + n, pregunta: "Foto subida", respuesta: "", archivo: "foto" }] : []); }));
-  const ver27 = () => structuredClone({ ok: true, elige: !ESTACA, supervisor: SUPERVISOR ? { nombre: "Sara Ejemplo", barrio: ESTACA ? "" : B, barrios: Object.keys(MAESTROS).sort((a, b) => a.localeCompare(b, "es")) } : null, dado: dado27, jovenes: js27.filter((j) => ESTACA || j.barrio === B) });
+  const quienVe = () => SUPERVISOR || MIRA ? { nombre: MIRA ? "" : "Sara Ejemplo", mira: MIRA, barrio: ESTACA ? "" : B, barrios: Object.keys(MAESTROS).sort((a, b) => a.localeCompare(b, "es")) } : null;
+  const ver27 = () => structuredClone({ ok: true, elige: !ESTACA && !MIRA, supervisor: quienVe(), dado: dado27, jovenes: js27.filter((j) => ESTACA || j.barrio === B) });
   function demo27(accion, d) {
     const j = js27.find((x) => x.nombre === d.joven && x.barrio === d.barrio);
     if (accion === "maestro27") return ver27();
@@ -120,13 +124,13 @@
     const [, i, n] = d.ids[0].split("|"); js27[i].pedidas[n].estado = d.nota === "Revisada" ? "recuperada" : "completar"; return { ok: true };
   }
   window.EJEMPLO_MAESTROS = async (accion, d, lecturasDe) => {
-    if (SUPERVISOR) { ESTACA = !d.verBarrio || d.verBarrio === "estaca"; B = ESTACA ? "" : d.verBarrio; YO = MAESTROS[B]; }
+    if (SUPERVISOR || MIRA) { ESTACA = !d.verBarrio || d.verBarrio === "estaca"; B = ESTACA ? "" : d.verBarrio; YO = MAESTROS[B]; }
     if (/^maestro27/.test(accion) || d.libro === "T27" || (d.ids && /^27/.test(d.ids[0]))) return demo27(accion, d);
     if (accion === "maestroArchivo" && /^27/.test(d.id)) return { ok: true, tipo: "image/jpeg", datos: foto() };
     if (accion === "maestroClave") return d.clave === "00000000" ? { ok: false, error: "clave" } : { ok: true };
     if (accion === "maestroEntrar") return { ok: true, sesion: "ejemplo" };
     if (accion === "maestroJovenes") { if (!vio) { vio = true; await new Promise((si) => setTimeout(si, 1600)); } contar(); // la primera vez demora un poco, como la de verdad
-      await leer(lecturasDe); return { ok: true, nombre: ESTACA ? "Líderes de estaca" : YO, supervisor: SUPERVISOR ? { nombre: "Sara Ejemplo", barrio: B, barrios: Object.keys(MAESTROS).sort((a, b) => a.localeCompare(b, "es")) } : null, elige: !ESTACA, ingreso: true, jovenes: jovenes.filter((j) => (ESTACA || j.barrio === B) && (!j.otro || j.s5 || j.con.length) && (ESTACA || !j.quitado)).map((j) => ({ ...j, mio: j.con.includes(YO) })), quitados: ESTACA ? [] : jovenes.filter((j) => j.quitado && j.barrio === B).map((j) => ({ nombre: j.nombre, barrio: j.barrio, motivo: j.quitado.motivo })) }; }
+      await leer(lecturasDe); return { ok: true, nombre: ESTACA ? "Líderes de estaca" : YO, supervisor: quienVe(), elige: !ESTACA && !MIRA, ingreso: true, jovenes: jovenes.filter((j) => (ESTACA || j.barrio === B) && (!j.otro || j.s5 || j.con.length) && (ESTACA || MIRA || !j.quitado)).map((j) => ({ ...j, mio: j.con.includes(YO) })), quitados: ESTACA || MIRA ? [] : jovenes.filter((j) => j.quitado && j.barrio === B).map((j) => ({ nombre: j.nombre, barrio: j.barrio, motivo: j.quitado.motivo })) }; }
     if (accion === "maestroBuscar") { const llano = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), xs = otros.filter((j) => j.barrio === B && llano(d.texto).split(/\s+/).every((t) => llano(j.nombre).split(/[ ,]+/).some((p) => p.startsWith(t)))); return { ok: true, total: xs.length, alumnos: xs.map((j) => ({ nombre: j.nombre, barrio: j.barrio, situacion: j.situacion, libros: Object.keys(j.libros), debe: Object.fromEntries(Object.entries(j.libros).map(([c, x]) => [c, [x.debe > 0, x.sem.some((s) => s.cap > 0), x.sem.some((s) => s.ev)]])), ya: j.con.includes(YO) })) }; }
     if (accion === "maestroAgregar") { const j = [...otros, ...jovenes].find((x) => x.nombre === d.nombre); delete j.quitado; if (!j.con.includes(YO)) j.con.push(YO); if (!jovenes.includes(j)) jovenes.push(j); contar(); return { ok: true, joven: { ...j, mio: true } }; }
     if (accion === "maestroQuitar") { const j = jovenes.find((x) => x.nombre === d.nombre); j.con = j.con.filter((n) => n !== YO); if (j.otro && !j.s5) return { ok: true }; j.quitado = { motivo: d.motivo }; return { ok: true, quitado: { nombre: j.nombre, barrio: j.barrio, motivo: d.motivo } }; }
