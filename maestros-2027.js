@@ -88,23 +88,15 @@ window.PANEL27 = (() => {
   const evaluacion = (j) => +j.evaluacion > 0 ? `Nota: ${Math.round(j.evaluacion)} %` : "Sin nota todavía";
   const porBarrio = (js) => [...new Set(js.map((j) => j.barrio))].sort((a, b) => a.localeCompare(b, "es")).map((b) => [b, js.filter((j) => j.barrio === b)]);
 
-  /* ---------- Resumen para el inicio: solo cuántos hay y cuántos deben tareas (Agu, 28 dic) ---------- */
-  const PARTE = "Las clases empiezan el lunes 8 de marzo. Cuando WISE tenga la lista de 2027, aquí van a aparecer solos los inscritos y los que deben tareas.";
-  async function resumen(caja) {
-    if (!datos) {
-      caja.innerHTML = `<p class="pm-suave" role="status">Buscando a los inscritos de 2027…</p>`;
-      try { if (!await pedir()) return; } catch (e) {
-        if (!caja.isConnected) return;
-        caja.innerHTML = `<p class="pm-error" role="alert">${u.SIN_RED}</p><button class="boton-borde">Intentar de nuevo</button>`;
-        caja.querySelector("button").addEventListener("click", () => resumen(caja)); return;
-      }
-    }
-    if (!caja.isConnected) return;
-    const js = datos.jovenes, deben = js.filter(debe), porVer = js.reduce((n, j) => n + con(j, "revisar").length, 0);
-    if (!js.length) { caja.innerHTML = `<p><b>Parte en marzo.</b> ${PARTE}</p>`; return; }
-    const cuadro = (que, n, t, dice) => `<li><button ${que}><b>${n}</b><span>${t}</span><small>${dice}</small></button></li>`;
-    caja.innerHTML = `<ul class="pm-cifras pm-cifras--27">${cuadro(`data-p27="1"`, js.length, "Inscritos en 2027", "Todos los que están en Seminario este año.")}${cuadro("data-deben", deben.length, "Deben tareas", "Faltaron a clases este año y todavía no las recuperan.")}${datos.elige ? cuadro(`data-p27="1"`, porVer, "Tareas por revisar", "Las enviaron y falta que las revises.") : ""}</ul>`;
-    caja.querySelector("[data-deben]").addEventListener("click", () => ladoDeben(deben));
+  /* ---------- Una línea para el inicio común: cuántos hay y cuántos deben tareas (Agu, 28 dic) ---------- */
+  let ultima = ""; // un supervisor que vuelve desde un barrio sigue viendo la de todos
+  async function linea(caja) {
+    if (!datos) caja.textContent = "Buscando a los inscritos de 2027…";
+    try { if (!await pedir()) return; } catch (e) { if (caja.isConnected) caja.textContent = "No se pudo cargar cómo van hoy. Al entrar se intenta de nuevo."; return; }
+    const js = datos.jovenes, deben = js.filter(debe).length, porVer = js.reduce((n, j) => n + con(j, "revisar").length, 0);
+    if (!datos.supervisor?.barrio || !ultima) ultima = !js.length ? "Parte en marzo. Las clases empiezan el lunes 8 y los inscritos van a aparecer solos, desde WISE."
+      : `${u.cuantos(js.length, "inscrito", "inscritos")}, y ${deben} ${deben === 1 ? "debe" : "deben"} tareas.${datos.elige && porVer ? ` Hay ${u.cuantos(porVer, "tarea", "tareas")} por revisar.` : ""}`;
+    if (caja.isConnected) caja.innerHTML = `<b>Hoy:</b> ${ultima}`;
   }
   function ladoDeben(js) {
     const bs = porBarrio(js), filas = (xs) => `<ul class="pm-porver">${xs.map((j) => `<li><span><b>${u.esc(j.nombre)}</b><small>Debe ${u.cuantos(debe(j), "tarea", "tareas")}</small></span><button class="boton-borde" data-i="${datos.jovenes.indexOf(j)}" aria-label="Ver las tareas de ${u.esc(j.nombre)}">Ver</button></li>`).join("")}</ul>`;
@@ -137,7 +129,7 @@ window.PANEL27 = (() => {
       ${datos.elige ? `<p>Cada semana vas a poder:</p><ol class="pm-pasos">${AYUDA.inicio[1].map((x) => `<li>${x}</li>`).join("")}</ol>` : ""}<p><a class="pm-link" href="?ejemplo=2027${datos.elige ? "" : "e"}" target="_blank" rel="noopener">Ver cómo va a ser, con jóvenes inventados ↗</a></p></section>`);
     const hasta = `${datos.hasta ? ` Asistencia de WISE hasta el ${dia(datos.hasta)}.` : ""} <button class="pm-link" data-actualiza27>Actualizar</button>`;
     const meta = "La meta es el 100 % de las clases del semestre. La barra muestra cuánto lleva cada uno, contando lo que asistió y lo que ha recuperado, y se pone verde cuando llega al 75 %. Debajo dice cuántas clases le faltan: primero para el 75 % y, cuando ya lo tiene, para el 100 %. La lectura y la evaluación son las de WISE.";
-    if (!datos.elige) return u.pintar(`${u.partes()}${menu()}${titulo}<p class="pm-suave">Los inscritos de este año, por barrio. ${meta}${hasta}</p>${porBarrio(js).map(([b, xs]) => `<h2>Barrio ${u.esc(b)}</h2>${lista(xs)}`).join("")}`);
+    if (!datos.elige) return u.pintar(`${u.partes()}${menu()}${titulo}<p class="pm-suave">Los inscritos de este año, por barrio. ${meta}${hasta}</p>${js.some(debe) ? `<p><button class="pm-link" data-deben>Ver quiénes deben tareas (${js.filter(debe).length})</button></p>` : ""}${porBarrio(js).map(([b, xs]) => `<h2>Barrio ${u.esc(b)}</h2>${lista(xs)}`).join("")}`);
     const faltaron = js.filter((j) => sinElegir(j).length), porVer = js.flatMap((j) => con(j, "revisar").map((n) => [j, n]));
     const hace = datos.hasta ? enFecha(datos.hasta) : new Date(); hace.setDate(hace.getDate() - 6);
     u.pintar(`${u.partes()}${menu()}${titulo}
@@ -264,6 +256,7 @@ window.PANEL27 = (() => {
     u.raiz.addEventListener("click", (ev) => {
       if (!u.activa()) return;
       const b = ev.target.closest("button"); if (!b) return;
+      if (b.matches("[data-deben]") && u.activa()) return ladoDeben(datos.jovenes.filter(debe));
       const d = b.dataset, arriba = () => { dibujar(); window.scrollTo({ top: 0, behavior: "instant" }); };
       if ("inicio" in d) { abierto = null; arriba(); }
       else if ("salir" in d) cola.then(() => u.salir());
@@ -284,6 +277,6 @@ window.PANEL27 = (() => {
     });
     addEventListener("beforeunload", (ev) => { if (guardando) ev.preventDefault(); });
   }
-  function olvidar() { datos = abierto = viene = null; } // al salir, al actualizar o al cambiar de barrio
-  return { iniciar(x) { u = x; escuchar(); }, dibujar, resumen, olvidar, afuera() { abierto = null; }, clave: () => sub + (abierto ? abierto.nombre : "") };
+  function olvidar(todo) { datos = abierto = viene = null; if (todo) ultima = ""; } // al salir, al actualizar o al cambiar de barrio
+  return { iniciar(x) { u = x; escuchar(); }, dibujar, linea, olvidar, afuera() { abierto = null; }, clave: () => sub + (abierto ? abierto.nombre : "") };
 })();
