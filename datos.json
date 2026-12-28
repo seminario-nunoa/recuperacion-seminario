@@ -543,6 +543,30 @@
    "mp4": "https://binary-lookup.churchofjesuschrist.org/52dca89bffde379e56f1e66b410309bba1a922b6/1080/default.mp4",
    "miniatura": "https://www.churchofjesuschrist.org/imgs/52dca89bffde379e56f1e66b410309bba1a922b6/full/!1920,/0/default",
    "calidad": "1080p"
+  },
+  {
+   "clave": "dd-juan-3-16",
+   "titulo": "De tal manera amó Dios al mundo",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/final-events/2011-10-042-for-god-so-loved-the-world?lang=spa",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/c5e38117104893b3f1ad3086e109269a07ff4e10/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/c5e38117104893b3f1ad3086e109269a07ff4e10/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-mateo-16-15-19",
+   "titulo": "Llaves restauradas",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/presentations/2012-06-1320-keys-restored?lang=spa",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/ba08ccdb81f1a6e025d46f516b8e66ce1df75bc4/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/ba08ccdb81f1a6e025d46f516b8e66ce1df75bc4/full/!1280,/0/default",
+   "calidad": "720p"
+  },
+  {
+   "clave": "dd-1-corintios-6-19-20",
+   "titulo": "Yo escojo ser limpio",
+   "enlace": "https://www.churchofjesuschrist.org/study/video/mormon-messages-for-youth/2011-07-004-i-choose-to-be-pure?lang=spa",
+   "mp4": "https://binary-lookup.churchofjesuschrist.org/v1/assets/54c1b45ee3d0933d08ae11544ccba555a168e886/720/default.mp4",
+   "miniatura": "https://www.churchofjesuschrist.org/imgs/54c1b45ee3d0933d08ae11544ccba555a168e886/full/!1280,/0/default",
+   "calidad": "720p"
   }
  ],
  "preguntas": []

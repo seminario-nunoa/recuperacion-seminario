@@ -71,7 +71,7 @@
   // Solo páginas de este sitio: "libro-de-mormon.html" o "tareas-2027/clase-007.html"
   const ir = /^(tareas-2027\/)?[a-z0-9-]+\.html$/.test(q.get("ir") || "") ? q.get("ir") : "";
   const FOTO = { LDM: ["Libro de Mormón", 2024, "img-1", "libro-de-mormon.html"], DYC: [T("Doctrina y Convenios", "Doutrina e Convênios"), 2025, "img-2", T("doctrina-y-convenios.html", "doutrina-e-convenios.html")],
-    AT: [T("Antiguo Testamento", "Velho Testamento"), 2026, "img-3", T("antiguo-testamento.html", "velho-testamento.html")], NT: [T("Nuevo Testamento", "Novo Testamento"), 2023, "img-nt23", ""] };
+    AT: [T("Antiguo Testamento", "Velho Testamento"), 2026, "img-3", T("antiguo-testamento.html", "velho-testamento.html")], NT: [T("Nuevo Testamento", "Novo Testamento"), 2023, "img-nt23", "nuevo-testamento.html"] };
   const SIN_RED = "No se pudo conectar. Revisa tu internet e inténtalo de nuevo.";
 
   function entrada(aviso = "") {

@@ -440,8 +440,8 @@ function respuestasDesarrollo() {
    Meta = 75 % exacto de las clases del libro (LdM 2024: 59 + 65 clases → 44 + 49 = 93).
    Cada pasaje vale lo mismo: 93 / 24 ≈ 4 clases.
    En cada lección solo las 2 primeras preguntas son obligatorias; el resto es opcional. */
-// Meta por libro = 75 % de las clases de Ñuñoa 1 según la S4: LdM 44+49, DyC 53+60, AT 46+49 (11 dic)
-const META_CLASES = ({ LDM: 93, DYC: 113, AT: 95 })[document.body.dataset.capacitacion || "LDM"] || 93, TOTAL_PASAJES = 24, CLASES_POR_PASAJE = META_CLASES / TOTAL_PASAJES;
+// Meta por libro = 75 % de las clases de Ñuñoa 1 según la S4: LdM 44+49, DyC 53+60, AT 46+49 (11 dic); NT 2023 49+45, según WISE (28 dic)
+const META_CLASES = ({ LDM: 93, DYC: 113, AT: 95, NT: 94 })[document.body.dataset.capacitacion || "LDM"] || 93, TOTAL_PASAJES = 24, CLASES_POR_PASAJE = META_CLASES / TOTAL_PASAJES;
 const clasesTxt = (n) => Math.round(n);
 function marcarOpcionales() {
   $$(".m-leccion").forEach((b) => {
