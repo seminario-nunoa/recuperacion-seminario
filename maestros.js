@@ -36,6 +36,7 @@
   const aviso = EJEMPLO ? `<p class="pm-ejemplo"><b>Demo.</b> Los jóvenes, los maestros y las respuestas son inventados. Lo que marques aquí no se guarda. Ver como: <a href="?ejemplo">maestros de Grecia</a> · <a href="?ejemplo=estaca">líderes de estaca</a></p>` : "";
   function pintar(html) {
     urls.forEach((u) => URL.revokeObjectURL(u)); urls = [];
+    document.querySelector(".pm-lado")?.close();
     raiz.innerHTML = aviso + html;
   }
   function cerrar(mensaje) { sesion = vista = barrio = ""; filtro = { ...SIN_FILTRO }; datos = actual = null; sessionStorage.removeItem(KSES); entrada(mensaje); }
@@ -167,7 +168,7 @@
   const hoja = () => datos.elige ? "Seguimiento" : "Jóvenes y requisitos";
   function menu(activa) {
     const tabs = [["resumen", datos.elige ? "Mi panel" : "Resumen"], ...(datos.elige ? [["elegir", `Elegir jóvenes<span class="pm-largo"> para trabajar</span>`]] : []), ["jovenes", hoja()]];
-    return `<nav class="pm-menu" aria-label="Panel de graduación"><b>${datos.elige ? "Panel de graduación para maestros" : "Panel de graduación de la estaca"}</b><div>${tabs.map(([v, t]) => `<button data-vista="${v}"${v === activa ? ` aria-current="page"` : ""}>${t}</button>`).join("")}<button data-salir>Salir</button></div></nav>`;
+    return `<nav class="pm-menu" aria-label="Panel de graduación"><b>${datos.elige ? "Panel de graduación para maestros" : "Panel de graduación · Estaca Ñuñoa"}</b><div>${tabs.map(([v, t]) => `<button data-vista="${v}"${v === activa ? ` aria-current="page"` : ""}>${t}</button>`).join("")}<button data-salir>Salir</button></div></nav>`;
   }
   function irA(v, cambios = {}) {
     vista = v; barrio = ""; filtro = { ...SIN_FILTRO, ...cambios };
@@ -186,11 +187,9 @@
     const barrios = [...new Set(datos.jovenes.map((j) => j.barrio))];
     if (!barrios.includes(barrio)) barrio = "";
     if (!vista) vista = "resumen";
-    // Una maestra ve en su inicio solo a los que eligió; los líderes de estaca, a los elegidos de cada barrio (Agu, 27 dic)
-    const suyos = datos.jovenes.filter((j) => datos.elige ? j.mio : (j.con || []).length);
-    const vacio = datos.elige ? `<div class="pm-invita"><p><b>Primero, elige con qué jóvenes vas a trabajar.</b> Son los que están en edad de graduación en tu barrio. Al elegirlos se les abren las tareas.</p><button class="boton-rojo" data-elegir>Elegir jóvenes para trabajar</button></div>`
-      : `<div class="pm-invita"><p><b>Todavía no hay jóvenes trabajando.</b> Aparecerán aquí cuando sus maestros los elijan.</p></div>`;
-    if (!datos.elige) return listaEstaca(suyos, barrios);
+    if (!datos.elige) return listaEstaca(barrios);
+    const suyos = datos.jovenes.filter((j) => j.mio); // una maestra ve en su inicio solo a los que eligió (Agu, 27 dic)
+    const vacio = `<div class="pm-invita"><p><b>Primero, elige con qué jóvenes vas a trabajar.</b> Son los que están en edad de graduación en tu barrio. Al elegirlos se les abren las tareas.</p><button class="boton-rojo" data-elegir>Elegir jóvenes para trabajar</button></div>`;
     pintar(menu(vista) + (vista === "elegir" ? elegir(barrios) : vista === "jovenes" ? `<h1>${hoja()}</h1><p class="pm-suave">Jóvenes en edad de graduación. Aprieta un nombre para ver todo lo que lleva.</p>${suyos.length ? hojaJovenes(suyos, barrios) : vacio}` : miPanel(suyos, barrios, vacio)));
     escucharMenu();
     $("[data-actualizar]")?.addEventListener("click", cargar);
@@ -222,19 +221,19 @@
   // Qué quiere decir cada estado (Agu, 27 dic)
   const SIGNIFICA = {
     "Terminó": "completó las clases, las lecturas y las evaluaciones que debía.",
-    "Cumple": "tiene completas las clases, las lecturas y las evaluaciones de 2024 a 2026.",
     "En recuperación": "ya empezó sus tareas en la página, pero todavía le faltan.",
     "Aún no empieza": "ya tiene maestro para trabajar, pero no ha hecho ninguna tarea.",
-    "Sin asignar": "ningún maestro lo ha elegido todavía para trabajar. Sus tareas siguen cerradas.",
     "No debe": "no tiene nada que recuperar."
   };
   const definiciones = (es) => `<dl class="pm-define">${es.map((e) => `<div><dt>${e}:</dt> <dd>${SIGNIFICA[e]}</dd></div>`).join("")}</dl>`;
-  // Para la estaca: cumple quien no debe nada de 2024 a 2026 o ya lo recuperó todo
-  const EN_ESTACA = ["Cumple", "En recuperación", "Aún no empieza", "Sin asignar"];
-  function situacion(j, c = "") {
-    const e = estadoJoven(j, c);
-    return e === "Terminó" || e === "No debe" ? "Cumple" : (j.con || []).length ? e : "Sin asignar";
+  // Para la estaca: cumple quien no debe nada de 2024 a 2026 o ya lo recuperó todo; en recuperación, los que sus maestros eligieron (Agu, 27 dic)
+  const EN_ESTACA = ["Cumple", "En recuperación", "Sin asignar"];
+  function situacion(j) {
+    const e = estadoJoven(j);
+    return e === "Terminó" || e === "No debe" ? "Cumple" : (j.con || []).length ? "En recuperación" : "Sin asignar";
   }
+  const leFalta = (j, c) => debe(j, c) && estadoJoven(j, c) !== "Terminó";
+  const susFaltas = (j) => Object.keys(LIBROS).filter((c) => leFalta(j, c));
   // Evaluaciones respondidas que esperan a la maestra
   const evsPorVer = (l) => [1, 2].filter((n) => l.evs[n] === "revisar");
   const revisar = (js) => js.reduce((n, j) => n + pendientes(j), 0);
@@ -253,29 +252,89 @@
   }
 
   /* ---------- Líderes de estaca: estadísticas, quién cumple y ficha de cada joven, como en el Excel S4 2027 (Agu, 27 dic) ---------- */
-  function listaEstaca(suyos, barrios) {
-    pintar(menu(vista) + (vista === "jovenes" ? `<h1>${hoja()}</h1><p class="pm-suave">Aprieta un nombre para abrir su ficha.</p>${hojaJovenes(datos.jovenes, barrios)}` : resumenEstaca(suyos, barrios)));
+  function listaEstaca(barrios) {
+    pintar(menu(vista) + (vista === "jovenes" ? `<h1>${hoja()}</h1><p class="pm-suave">Qué libros tiene cada joven y cuáles le faltan para graduarse.</p>${hojaJovenes(datos.jovenes, barrios)}` : resumenEstaca(barrios)));
     escucharMenu();
     $("[data-actualizar]")?.addEventListener("click", cargar);
-    $$("[data-ir]").forEach((b) => b.addEventListener("click", () => { irA("jovenes", { estado: b.dataset.estado || "" }); barrio = b.dataset.ir; lista(); }));
+    $$("[data-grupo]").forEach((b) => b.addEventListener("click", () => ladoJovenes(b.dataset.grupo, b.dataset.barrio || "")));
     if (vista === "jovenes") escucharJovenes(datos.jovenes, barrios);
   }
-  const creditos = (j) => parseFloat(String(j.s4?.tiene ?? "").replace(",", "."));
-  function resumenEstaca(suyos, barrios) {
-    const js = datos.jovenes, de = (xs, e) => xs.filter((j) => situacion(j) === e).length;
-    const tramos = [["3 o más", (n) => n >= 3], ["2 a 2,5", (n) => n >= 2 && n < 3], ["1 a 1,5", (n) => n >= 1 && n < 2], ["Menos de 1", (n) => n < 1]].map(([t, f]) => [t, js.filter((j) => f(creditos(j))).length]);
-    const orden = [...barrios].sort((a, b) => a.localeCompare(b, "es")), num = (n, b, e) => `<td>${n ? (e ? `<button class="pm-link" data-ir="${esc(b)}" data-estado="${e}" aria-label="${n} en ${esc(b || "toda la estaca")}: ${e}">${n}</button>` : n) : `<span class="pm-cero">0</span>`}</td>`;
-    const filaB = (t, xs, b) => `<tr><th scope="row"><button class="pm-link" data-ir="${esc(b)}">${esc(t)}</button></th>${num(xs.length, b, "")}${EN_ESTACA.map((e) => num(de(xs, e), b, e)).join("")}</tr>`;
-    return `${quien("Toda la estaca")}
-      <ul class="pm-cifras">${EN_ESTACA.map((e) => `<li><button data-ir="" data-estado="${e}"><b>${de(js, e)}</b><span>${e}</span></button></li>`).join("")}</ul>${definiciones(EN_ESTACA)}
-      <p class="pm-suave">Son ${js.length} jóvenes en total. Los que cumplen están al día hasta 2026; para graduarse les falta aprobar 2027.</p>
-      <h2>Por barrio</h2><table class="pm-req pm-hoja pm-estaca"><thead><tr><th scope="col">Barrio</th><th scope="col">Total</th>${EN_ESTACA.map((t) => `<th scope="col">${t}</th>`).join("")}</tr></thead>
-      <tbody>${orden.map((b) => filaB(b, js.filter((j) => j.barrio === b), b)).join("")}</tbody></table>
-      <div class="pm-mitad"><section class="pm-tarjeta"><h2>Créditos que ya tienen</h2>${tramos.map(([t, n]) => `<div class="pm-libro"><p><b>${t}</b><b>${cuantos(n, "joven", "jóvenes")}</b></p><span class="pm-barra"><i style="width:${js.length ? n / js.length * 100 : 0}%"></i></span></div>`).join("")}<p class="pm-suave pm-pie">Para graduarse se necesitan 4.</p></section>
-      <section class="pm-tarjeta"><h2>Avance por libro</h2>${librosDe(suyos).map((c) => {
-        const con = suyos.filter((j) => debe(j, c)), a = avance(suyos, c), n = con.filter((j) => estadoJoven(j, c) === "Terminó").length;
-        return `<div class="pm-libro"><p><b>${LIBROS[c]}</b><b>${pct(a)} %</b></p>${barra(a)}<small>${a.clases} de ${a.debe} clases. ${n ? `${n} de ${con.length} ya ${n === 1 ? "terminó" : "terminaron"}` : `${cuantos(con.length, "joven lo debe", "jóvenes lo deben")}`}.</small></div>`;
-      }).join("") || `<p>Aparecerá cuando los maestros elijan jóvenes.</p>`}<p class="pm-suave pm-pie">Solo cuenta a los que sus maestros eligieron para trabajar.</p></section></div>`;
+  const numero = (x) => parseFloat(String(x ?? 0).replace(",", ".")) || 0, creditos = (j) => numero(j.s4?.tiene);
+  const puede = (j) => creditos(j) + numero(j.s4?.recuperar) + 1 >= 4; // el último crédito es el de 2027
+  const TRAMOS = [["3 o más", (n) => n >= 3], ["2 a 2,5", (n) => n >= 2 && n < 3], ["1 a 1,5", (n) => n >= 1 && n < 2], ["Menos de 1", (n) => n < 1]];
+  // Cada número del resumen es un grupo de jóvenes: título, qué significa y quiénes son
+  const GRUPOS = {
+    todos: ["Jóvenes en edad de graduación", "", () => true],
+    puede: ["Pueden graduarse", "Si recuperan lo que deben y aprueban 2027.", puede],
+    cumple: ["Cumplen", "Tienen completas las clases, lecturas y evaluaciones hasta 2026. Les falta solo aprobar 2027.", (j) => situacion(j) === "Cumple"],
+    recupera: ["En recuperación", "Sus maestros están trabajando con ellos.", (j) => situacion(j) === "En recuperación"],
+    sin: ["Sin asignar", "Todavía deben, y ningún maestro los ha elegido para trabajar.", (j) => situacion(j) === "Sin asignar"],
+    ...Object.fromEntries(Object.keys(LIBROS).map((c) => ["libro" + c, [`Les falta ${LIBROS[c]}`, "Todavía no completan las clases, lecturas y evaluaciones de este libro.", (j) => leFalta(j, c)]])),
+    ...Object.fromEntries(TRAMOS.map(([t, f], i) => ["tramo" + i, [`${t} ${i === 3 ? "crédito" : "créditos"}`, "Para graduarse se necesitan 4.", (j) => f(creditos(j))]]))
+  };
+  function resumenEstaca(barrios) {
+    const js = datos.jovenes, de = (g, xs = js) => xs.filter(GRUPOS[g][2]), empezaron = de("recupera").filter((j) => estadoJoven(j) !== "Aún no empieza").length;
+    const orden = [...barrios].sort((a, b) => a.localeCompare(b, "es"));
+    const num = (g, b) => { const n = de(g, js.filter((j) => j.barrio === b)).length; return `<td>${n ? `<button class="pm-link" data-grupo="${g}" data-barrio="${esc(b)}" aria-label="${GRUPOS[g][0]} en ${esc(b)}: ${n}. Ver quiénes son">${n}</button>` : `<span class="pm-cero">0</span>`}</td>`; };
+    const cuadro = (g, mas = "") => `<li><button data-grupo="${g}"><b>${de(g).length}</b><span>${GRUPOS[g][0]}</span><small>${GRUPOS[g][1]}${mas}</small></button></li>`;
+    const linea = (t, g, n, dice) => `<li><button data-grupo="${g}"${n ? "" : " disabled"}><span>${t}</span><b>${dice}</b><span class="pm-barra"><i style="width:${js.length ? n / js.length * 100 : 0}%"></i></span></button></li>`;
+    return `${quien("Estaca Ñuñoa")}
+      <ul class="pm-cifras">${cuadro("puede")}${cuadro("cumple")}${cuadro("recupera", de("recupera").length ? ` ${empezaron ? `${empezaron} ya ${empezaron === 1 ? "empezó" : "empezaron"} sus tareas.` : "Ninguno ha empezado sus tareas."}` : "")}${cuadro("sin")}</ul>
+      <p class="pm-suave">Aprieta un número para ver quiénes son.</p>
+      <h2>Por barrio</h2><table class="pm-req pm-hoja pm-estaca"><thead><tr><th scope="col">Barrio</th><th scope="col">Jóvenes</th><th scope="col">Cumplen</th><th scope="col">En recupe­ración</th><th scope="col">Sin asignar</th></tr></thead>
+      <tbody>${orden.map((b) => `<tr><th scope="row">${esc(b)}</th>${["todos", "cumple", "recupera", "sin"].map((g) => num(g, b)).join("")}</tr>`).join("")}</tbody></table>
+      <div class="pm-mitad"><section class="pm-tarjeta"><h2>Libros que faltan por recuperar</h2><ul class="pm-lineas">${librosDe(js).map((c) => { const n = de("libro" + c).length; return linea(LIBROS[c], "libro" + c, n, n ? `Les falta a ${n} de ${js.length}` : "Todos lo tienen"); }).join("")}</ul></section>
+      <section class="pm-tarjeta"><h2>Créditos que ya tienen</h2><ul class="pm-lineas">${TRAMOS.map(([t], i) => { const n = de("tramo" + i).length; return linea(t, "tramo" + i, n, cuantos(n, "joven", "jóvenes")); }).join("")}</ul><p class="pm-suave pm-pie">Para graduarse se necesitan 4. El último es el de 2027.</p></section></div>`;
+  }
+
+  /* ---------- Ventanita al lado: se abre sobre la página y se cierra sin salir de ella (Agu, 27 dic) ---------- */
+  function alLado({ titulo, dice = "", cuerpo, ancha = false, volver = null }) {
+    let d = document.querySelector(".pm-lado");
+    if (!d) {
+      document.body.insertAdjacentHTML("beforeend", `<dialog class="pm-lado" aria-labelledby="pm-lado-t"></dialog>`);
+      d = document.querySelector(".pm-lado");
+      d.addEventListener("click", (ev) => { if (ev.target === d) d.close(); }); // apretar afuera la cierra
+      d.addEventListener("close", () => { d.innerHTML = ""; });
+    }
+    d.classList.toggle("pm-lado--ancha", ancha);
+    d.innerHTML = `<div class="pm-lado__caja"><header>${volver ? `<button class="pm-link" data-atras>‹ Volver a la lista</button>` : ""}<button class="pm-lado__x" data-cerrar aria-label="Cerrar">×</button><h2 id="pm-lado-t" tabindex="-1">${titulo}</h2>${dice ? `<p class="pm-suave">${dice}</p>` : ""}</header><div class="pm-lado__cuerpo">${cuerpo}</div></div>`;
+    $("[data-cerrar]", d).addEventListener("click", () => d.close());
+    $("[data-atras]", d)?.addEventListener("click", volver);
+    if (!d.open) d.showModal();
+    $("h2", d).focus();
+    return $(".pm-lado__cuerpo", d);
+  }
+  function ladoJovenes(g, b) {
+    const [t, dice, es] = GRUPOS[g], js = datos.jovenes.filter((j) => (!b || j.barrio === b) && es(j)).sort((x, y) => x.barrio.localeCompare(y.barrio, "es") || porNombre(x, y));
+    const falta = (j) => { const f = susFaltas(j); return f.length ? `Le falta: ${f.map((c) => LIBROS[c]).join(", ")}` : "Al día hasta 2026"; };
+    const caja = alLado({ titulo: `${t} (${js.length})`, dice: `<b>${b ? `Barrio ${esc(b)}` : "Estaca Ñuñoa"}.</b> ${dice}`,
+      cuerpo: `<ul class="pm-porver">${js.map((j) => `<li><span><b>${esc(alDerecho(j.nombre))}</b><small>${[b ? "" : esc(j.barrio), /^(todos|puede|libro|tramo)/.test(g) ? situacion(j) : ""].filter(Boolean).map((x) => x + " · ").join("").replace(/ · $/, "<br>")}${falta(j)}</small></span><button class="boton-borde" data-ficha="${datos.jovenes.indexOf(j)}" aria-label="Ver ficha de ${esc(alDerecho(j.nombre))}">Ver ficha</button></li>`).join("")}</ul>` });
+    $$("[data-ficha]", caja).forEach((x) => x.addEventListener("click", () => ladoFicha(datos.jovenes[+x.dataset.ficha], () => ladoJovenes(g, b))));
+  }
+  function conFicha() {
+    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261227t2"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
+  }
+  async function ladoFicha(j, volver = null) {
+    const nombre = alDerecho(j.nombre), aqui = location.hash === `#joven-${datos.jovenes.indexOf(j)}`;
+    const caja = alLado({ titulo: esc(nombre), dice: `Barrio ${esc(j.barrio)} · ${situacion(j)} · Ficha al día: ${datos.hora}`, ancha: true, volver, cuerpo: `<p class="pm-suave">Preparando la ficha…</p>` });
+    let f;
+    try { const [d] = await Promise.all([datosFicha(j), conFicha()]); f = await window.FICHA.hacer(d); } catch (e) {
+      if (!caja.isConnected) return;
+      if (e.message === "sesion") return cerrar(MENSAJES.sesion);
+      caja.innerHTML = `<p class="pm-error" role="alert">${SIN_RED}</p><button class="boton-borde">Intentar de nuevo</button>`;
+      return $("button", caja).addEventListener("click", () => ladoFicha(j, volver));
+    }
+    if (!caja.isConnected) return;
+    caja.innerHTML = `<div class="pm-botones"><button class="boton-rojo" data-pdf>Descargar en PDF</button>${aqui ? "" : `<button class="boton-borde" data-detalle>Ver sus clases y lecturas</button>`}</div><p class="pm-error" role="alert"></p><div class="pm-hojas" tabindex="0" aria-label="Ficha de ${esc(nombre)}">${f.svg}</div>`;
+    $("[data-detalle]", caja)?.addEventListener("click", () => { vista = "jovenes"; abre = ""; location.hash = "joven-" + datos.jovenes.indexOf(j); });
+    $("[data-pdf]", caja).addEventListener("click", async (ev) => {
+      const b = ev.target, e = $(".pm-error", caja); b.disabled = true; b.textContent = "Preparando…"; e.textContent = "";
+      try {
+        const a = document.createElement("a"), u = URL.createObjectURL(await f.pdf());
+        a.href = u; a.download = `Ficha recuperación - ${nombre}.pdf`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+      } catch (x) { e.textContent = SIN_RED; }
+      b.disabled = false; b.textContent = "Descargar en PDF";
+    });
   }
   // Lo hecho y lo que debe entre todos sus libros, o en uno
   function sumas(j) {
@@ -288,29 +347,38 @@
     return t;
   }
 
+  // Parte de lo que debía que ya hizo: el promedio de clases, lecturas y evaluaciones
+  function progreso(j) {
+    if (situacion(j) === "Cumple") return 100;
+    const p = Object.values(sumas(j)).filter(([, d]) => d).map(([h, d]) => h / d);
+    return p.length ? Math.min(99, Math.floor(p.reduce((a, b) => a + b) / p.length * 100)) : 0;
+  }
+
   function hojaJovenes(js, barrios) {
     const lib = librosDe(js);
     const sel = (n, t, ops) => `<label>${t}<select name="${n}">${ops.map(([v, x]) => `<option value="${esc(v)}"${v === (n === "barrio" ? barrio : filtro[n]) ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label>`;
-    return `<div class="pm-filtros">${barrios.length > 1 ? sel("barrio", "Barrio", [["", "Todos"], ...barrios.map((b) => [b, b])]) : ""}${sel("libro", "Libro", [["", "Todos"], ...lib.map((c) => [c, LIBROS[c]])])}${datos.elige ? "" : sel("estado", "Estado", [["", "Todos"], ...EN_ESTACA.map((e) => [e, e])])}<div id="pm-conteo" class="pm-conteo"></div></div>
+    return `<div class="pm-filtros">${barrios.length > 1 ? sel("barrio", "Barrio", [["", "Todos"], ...barrios.map((b) => [b, b])]) : ""}${sel("libro", datos.elige ? "Libro" : "Les falta", [["", datos.elige ? "Todos" : "Cualquier libro"], ...lib.map((c) => [c, LIBROS[c]])])}${datos.elige ? "" : sel("estado", "Estado", [["", "Todos"], ...EN_ESTACA.map((e) => [e, e])])}<div id="pm-conteo" class="pm-conteo"></div></div>
       <input class="pm-buscar"${js.length < 10 ? " hidden" : ""} type="search" placeholder="Buscar nombres" aria-label="Buscar nombres" value="${esc(filtro.texto)}">
       ${datos.elige ? `<label class="pm-solo"><input type="checkbox"${filtro.revisar ? " checked" : ""}>Solo los que tienen tareas por revisar</label>` : ""}
       <div id="pm-tabla"></div>`;
   }
   function escucharJovenes(js, barrios) {
     const dibujar = () => { tablaJovenes(js, barrios); };
-    $$(".pm-filtros select").forEach((s) => s.addEventListener("change", () => { if (s.name === "barrio") barrio = s.value; else if (s.name === "estado") filtro.estado = s.value; else { filtro.libro = s.value; filtro.orden = "revisar"; filtro.baja = true; } dibujar(); }));
+    $$(".pm-filtros select").forEach((s) => s.addEventListener("change", () => { if (s.name === "barrio") barrio = s.value; else if (s.name === "estado") filtro.estado = s.value; else { filtro.libro = s.value; if (datos.elige) { filtro.orden = "revisar"; filtro.baja = true; } } dibujar(); }));
     $(".pm-buscar").addEventListener("input", (ev) => { filtro.texto = ev.target.value; dibujar(); });
     $(".pm-solo input")?.addEventListener("change", (ev) => { filtro.revisar = ev.target.checked; dibujar(); });
     dibujar();
   }
   function tablaJovenes(todosJs, barrios) {
-    const c = filtro.libro, conBarrio = barrios.length > 1 && !barrio, lib = librosDe(todosJs);
-    const base = todosJs.filter((j) => (!barrio || j.barrio === barrio) && (!c || debe(j, c))), porVer = (j) => c ? j.libros[c].pendientes : pendientes(j);
-    const est = (j) => datos.elige ? estadoJoven(j, c) : situacion(j, c), ESTS = datos.elige ? ESTADOS : EN_ESTACA;
+    const c = datos.elige ? filtro.libro : "", conBarrio = barrios.length > 1 && !barrio, lib = librosDe(todosJs);
+    const base = todosJs.filter((j) => (!barrio || j.barrio === barrio) && (datos.elige ? !c || debe(j, c) : !filtro.libro || leFalta(j, filtro.libro))), porVer = (j) => c ? j.libros[c].pendientes : pendientes(j);
+    const est = (j) => datos.elige ? estadoJoven(j, c) : situacion(j), ESTS = datos.elige ? ESTADOS : EN_ESTACA;
     $("#pm-conteo").innerHTML = ESTS.map((e) => [e, base.filter((j) => est(j) === e).length]).filter(([e, n]) => n || e !== "No debe").map(([e, n]) => `<span>${e} <b>${n}</b></span>`).join("");
     const js = base.filter((j) => (!filtro.texto.trim() || llano(alDerecho(j.nombre)).includes(llano(filtro.texto.trim()))) && (!filtro.revisar || porVer(j)) && (!filtro.estado || est(j) === filtro.estado));
-    const deTodo = (k, n) => [k, n, (j) => { const [h, d] = sumas(j)[k]; return d ? h / d : 1; }, (j) => { const [h, d] = sumas(j)[k]; return h >= d ? `<td class="pm-req--ok"><span aria-label="Completo">✓</span></td>` : `<td>${h}/${d}</td>`; }];
-    const columnasEstaca = [["tiene", "Créditos", creditos, (j) => `<td>${esc(j.s4?.tiene ?? "–")}</td>`], ["recuperar", "Por recuperar", (j) => parseFloat(String(j.s4?.recuperar ?? 0).replace(",", ".")), (j) => `<td class="pm-ancha">${esc(j.s4?.recuperar ?? "–")}</td>`, "pm-ancha"], deTodo("clases", "Clases"), deTodo("lectura", "Lectura"), deTodo("evs", "Evalua­ciones")];
+    const columnasEstaca = [["tiene", "Créditos", creditos, (j) => `<td class="pm-ancha">${esc(j.s4?.tiene ?? "–")} de 4</td>`, "pm-ancha"],
+      ...lib.map((x) => [x, `<abbr title="${LIBROS[x]}">${CORTO[x]}</abbr>`, (j) => leFalta(j, x) ? empezo(j.libros[x]) ? 1 : 0 : 2, (j) => !leFalta(j, x) ? `<td class="pm-req--ok"><span aria-label="Completo">✓</span></td>` : empezo(j.libros[x]) ? `<td class="pm-req--va">En curso</td>` : `<td class="pm-req--falta">Falta</td>`]),
+      ["avance", "Progreso", progreso, (j) => { const n = progreso(j); return `<td class="pm-ancha">${n} %<span class="pm-barra"><i style="width:${n}%"></i></span></td>`; }, "pm-ancha"],
+      ["ficha", "Ficha", null, (j) => `<td><button class="pm-verficha" data-ficha="${datos.jovenes.indexOf(j)}" aria-label="Ver ficha de ${esc(alDerecho(j.nombre))}">Ver ficha</button></td>`]];
     const parte = (l) => l.debe ? l.clases / l.debe : 1;
     // Cada columna: clave, título, valor para ordenar, celda y clase
     const cols = [["estado", "Estado", (j) => ESTS.indexOf(est(j)), (j) => `<td class="pm-ancha">${est(j)}</td>`, "pm-ancha"],
@@ -327,16 +395,17 @@
     const fila = (j) => {
       const chico = [est(j), conBarrio ? j.barrio : ""].filter(Boolean).map(esc).join(" · ");
       const medio = cols.map(([k, , , celda]) => celda ? celda(j) : k === "clases" ? celdas(j.libros[c]) : "").join(""); // celdas() trae clases, lectura y las dos evaluaciones
-      return `<tr><th scope="row"><button class="pm-link" data-joven="${datos.jovenes.indexOf(j)}" data-abre="${c}">${esc(alDerecho(j.nombre))}</button><small class="pm-angosta">${chico}</small></th>${medio}</tr>`;
+      return `<tr><th scope="row">${datos.elige ? `<button class="pm-link" data-joven="${datos.jovenes.indexOf(j)}" data-abre="${c}">${esc(alDerecho(j.nombre))}</button>` : `<b>${esc(alDerecho(j.nombre))}</b>`}<small class="pm-angosta">${chico}</small></th>${medio}</tr>`;
     };
     $("#pm-tabla").innerHTML = `<p class="pm-total"><span>${js.length === base.length ? cuantos(js.length, "joven", "jóvenes") : `${js.length} de ${cuantos(base.length, "joven", "jóvenes")}`}</span></p>
       ${js.length ? `<table class="pm-req pm-hoja"><thead><tr>${cab("nombre", "Nombre", true)}${cols.map(([k, t, v, , cl]) => cab(k, t, v, cl)).join("")}</tr></thead><tbody>${js.map(fila).join("")}</tbody></table>` : `<p>No hay jóvenes con ese filtro.</p>`}
-      ${c ? claveReq() : !datos.elige ? `<p class="pm-suave">Créditos: los que ya tiene de los 4 que necesita. Por recuperar: los que debe de 2024 a 2026, según la S4 2027; baja cuando Seminario registra el crédito. Clases, lectura y evaluaciones: lo hecho de lo que debe; ✓ es completo.</p>` : `<p class="pm-suave">El porcentaje es lo recuperado de las clases que debe de cada libro. Elige un libro arriba para ver clases, lectura y evaluaciones.</p>`}`;
-    $("#pm-tabla").insertAdjacentHTML("beforeend", `<h2>Qué significa cada estado</h2>${definiciones(ESTS)}`);
+      ${c ? claveReq() : !datos.elige ? `<p class="pm-suave">✓ ya lo tiene · <b>En curso</b>: lo está recuperando · <b>Falta</b>: lo debe y no ha empezado. El progreso junta las clases, lecturas y evaluaciones que debía de 2024 a 2026.</p>` : `<p class="pm-suave">El porcentaje es lo recuperado de las clases que debe de cada libro. Elige un libro arriba para ver clases, lectura y evaluaciones.</p>`}`;
+    if (datos.elige) $("#pm-tabla").insertAdjacentHTML("beforeend", `<h2>Qué significa cada estado</h2>${definiciones(ESTS)}`);
     $$("[data-orden]").forEach((b) => b.addEventListener("click", () => {
       const k = b.dataset.orden; filtro.baja = filtro.orden === k ? !filtro.baja : k === "revisar"; filtro.orden = k;
       tablaJovenes(todosJs, barrios); $(`[data-orden="${k}"]`).focus();
     }));
+    $$("#pm-tabla [data-ficha]").forEach((b) => b.addEventListener("click", () => ladoFicha(datos.jovenes[+b.dataset.ficha])));
     $$("#pm-tabla [data-joven]").forEach((b) => b.addEventListener("click", () => { abre = b.dataset.abre; aTareas = "tareas" in b.dataset; location.hash = "joven-" + b.dataset.joven; }));
   }
   const CORTO = { LDM: "L. de Mormón", DYC: "D. y Conv.", AT: "A. Testam.", NT: "N. Testam." };
@@ -376,11 +445,11 @@
     $("[data-volver]").addEventListener("click", () => { if (vista !== "elegir") vista = "jovenes"; location.hash = ""; });
     $$("[data-libro]").forEach((b) => b.addEventListener("click", () => { libro = b.dataset.libro; joven(); }));
     $$("[data-parte]").forEach((b) => b.addEventListener("click", () => { parte = b.dataset.parte; $$("[data-parte]").forEach((x) => x.setAttribute("aria-pressed", x === b)); ver(); }));
-    $("[data-imprimir]")?.addEventListener("click", (ev) => imprimir(ev.target));
+    $("[data-verficha]")?.addEventListener("click", () => ladoFicha(j));
     if (cs.length) ver();
   }
   const ESTADO = { fue: ["✓", "Fue"], recuperada: ["✓", "Recuperada"], falto: ["✗", "Faltó"], nose: ["?", "No se sabe"], enEso: ["", "Recuperando"] };
-  const nombreClase = (t) => esc(t.replace(/^(?![1-4] (?:Nefi|Samuel|Reyes|Cr[oó]nicas|Corintios|Tesalonicenses|Timoteo|Pedro|Juan)\b)(Lecc(i[oó]n)?\.? ?)?\d+:? \*?(?=[A-Za-zÁÉÍÓÚÑ1-4“])/, "").replace(/ \d{3}$/, ""));
+  const nombreClase = (t, crudo) => (crudo ? String : esc)(t.replace(/^(?![1-4] (?:Nefi|Samuel|Reyes|Cr[oó]nicas|Corintios|Tesalonicenses|Timoteo|Pedro|Juan)\b)(Lecc(i[oó]n)?\.? ?)?\d+:? \*?(?=[A-Za-zÁÉÍÓÚÑ1-4“])/, "").replace(/ \d{3}$/, ""));
   const filaClase = (x) => {
     const [s, t] = ESTADO[x.estado], [d, m, a] = x.fecha.split("-"), nombre = nombreClase(x.leccion);
     return `<li class="pm-clase pm-clase--${x.estado}"><b>${s ? s + " " : ""}${t}</b><span>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${nombre}</a>` : nombre}</span><small>${esc(a ? `${d}/${m}/${a.slice(2)}` : x.fecha)}</small></li>`;
@@ -440,14 +509,14 @@
     const dato = (t, v) => `<div><dt>${t}</dt><dd>${esc(v || "–")}</dd></div>`;
     return `<section class="pm-ficha"><dl>${s ? dato("Créditos que tiene", `${s.tiene} de 4`) + dato("Créditos por recuperar", s.recuperar) + dato("Años inscrito", s.anios) + dato("Miembro", s.miembro) : ""}${dato("Trabaja con", (j.con || []).join(", ") || "Nadie todavía")}</dl>
       ${s ? `<table class="pm-req"><thead><tr><th scope="col">Año</th><th scope="col">Asistencia</th><th scope="col">Lectura</th><th scope="col">Créditos</th></tr></thead><tbody>${Object.keys(s.por).map((a) => `<tr><th scope="row">${a}</th>${s.por[a].map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="pm-suave">Lo que hizo en clases cada año. Una raya (—) es que ese año no estuvo inscrito.</p>` : ""}
-      <button class="boton-borde" data-imprimir>Imprimir la ficha o guardarla en PDF</button> <span class="pm-error" role="alert"></span></section>`;
+      <button class="boton-borde" data-verficha>Ver ficha y descargarla en PDF</button></section>`;
   }
-  function semestres(j, c, clases, plegar) {
+  function semestres(j, c, clases) {
     return j.libros[c].sem.map((s) => {
       const xs = clases.filter((x) => x.sem === s.sem.replace(/[–—]/g, "-")), f = xs.filter((x) => x.estado === "falto" || x.estado === "nose"), si = xs.filter((x) => !f.includes(x)), otra = xs.some((x) => x.estado === "nose");
       const t = semestre(s.sem), dato = (a, b) => b ? `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>` : "";
       return `<h2>${t[0].toUpperCase() + t.slice(1)}</h2><dl class="pm-dl">${dato("Cómo lo cursó", s.como)}${dato("Asistió", s.asis)}${dato("Clases que debe para el 75 %", String(s.dias ?? ""))}${dato("Evaluación", s.ev ? "La debe" : "Rendida")}${dato("Lectura", s.cap ? `Debe ${cuantos(s.cap, "capítulo", "capítulos")}` : "Completa")}</dl>
-        ${plegar ? (f.length ? plegado(otra ? "Clases que hubo ese semestre" : "Clases a las que faltó", String(f.length), lineas(f), !otra) : "") + (si.length ? plegado("Clases a las que fue o que recuperó", String(si.length), lineas(si)) : "") : lineas(xs)}`;
+        ${(f.length ? plegado(otra ? "Clases que hubo ese semestre" : "Clases a las que faltó", String(f.length), lineas(f), !otra) : "") + (si.length ? plegado("Clases a las que fue o que recuperó", String(si.length), lineas(si)) : "")}`;
     }).join("");
   }
   async function traerSemestres() {
@@ -458,20 +527,46 @@
     if (yo !== pedido) return;
     if (r.error === "sesion") return cerrar(MENSAJES.sesion);
     if (!r.ok) { caja.innerHTML = `<p class="pm-error" role="alert">${SIN_RED}</p><button class="boton-borde">Intentar de nuevo</button>`; $("button", caja).addEventListener("click", traerSemestres); return; }
-    caja.innerHTML = semestres(actual, libro, r.clases, true);
+    caja.innerHTML = semestres(actual, libro, r.clases);
   }
   // La ficha completa, con todos sus libros, en una hoja que solo existe al imprimir
-  async function imprimir(b) {
-    const j = actual, cs = codigos(j).filter((c) => debe(j, c)), antes = b.textContent, e = $(".pm-ficha .pm-error");
-    b.disabled = true; b.textContent = "Preparando…"; e.textContent = "";
-    let rs;
-    try { rs = await Promise.all(cs.map((c) => api("maestroClases", { joven: j.nombre, barrio: j.barrio, libro: c }))); } catch (x) { rs = [{}]; }
-    if (actual !== j || !b.isConnected) return;
-    b.disabled = false; b.textContent = antes;
-    if (rs.some((r) => !r.ok)) { e.textContent = rs.some((r) => r.error === "sesion") ? MENSAJES.sesion : SIN_RED; return; }
-    document.querySelector(".pm-papel")?.remove();
-    document.body.insertAdjacentHTML("beforeend", `<div class="pm-papel"><h1>Ficha de recuperación de Seminario</h1><p>Estaca Santiago Chile Ñuñoa · al ${esc(datos.hora)}</p><h2>${esc(alDerecho(j.nombre))} · Barrio ${esc(j.barrio)} · ${situacion(j)}</h2>${ficha(j)}${tabla(j) ? `<h2>Requisitos</h2>${tabla(j)}${claveReq()}` : `<p>No debe nada de 2024 a 2026.</p>`}${cs.map((c, i) => `<section class="pm-papel__libro"><h1>${LIBROS[c]}</h1>${semestres(j, c, rs[i].clases, false)}</section>`).join("")}</div>`);
-    window.print();
+  // Lo que lleva la ficha: lo de la S4 menos lo que el joven ya recuperó en la página
+  const sinGuion = (x) => x.replace(/[–—]/g, "-"), leidos = (l) => new Set(l.lectura.split(": ").slice(1).join(": ").split(", ").filter(Boolean));
+  async function datosFicha(j) {
+    const libros = await Promise.all(codigos(j).filter((c) => debe(j, c)).map(async (c) => {
+      const l = j.libros[c], de = { joven: j.nombre, barrio: j.barrio, libro: c };
+      const [lib, r, p] = await Promise.all([libroDe(c), api("maestroClases", de), l.pasajes ? api("maestroRespuestas", de) : { ok: true, filas: [] }]);
+      if (!r.ok || !p.ok) throw new Error(r.ok ? p.error : r.error);
+      return semestresAlDia(l, c, lib, r.clases, p.filas);
+    }));
+    return { nombre: alDerecho(j.nombre), barrio: j.barrio, tiene: creditos(j), recuperar: numero(j.s4?.recuperar), sems: libros.flat().sort((a, b) => a.s.localeCompare(b.s)) };
+  }
+  function semestresAlDia(l, c, lib, clases, filas) {
+    const ya = leidos(l), DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+    const sems = l.sem.map((x) => {
+      const s = sinGuion(x.sem), suyas = clases.filter((y) => sinGuion(y.sem) === s), caps = lib.lecturas.find((y) => y.sem === s)?.caps || [];
+      const debeLeer = x.cap ? caps.slice(-x.cap).filter((y) => !ya.has(y.t)) : [];
+      return { s, como: x.como || "", dias: x.dias || 0, recuperadas: 0, fue: suyas.filter((y) => y.estado === "fue").length, ev: !!x.ev && l.evs[s.slice(-1)] !== "revisada", cap: debeLeer.length, lectura: juntar(debeLeer.map((y) => y.t)),
+        clases: suyas.map((y) => { const [d, m, a] = y.fecha.split("-"), n = nombreClase(y.leccion, true); return { y, ok: y.estado === "fue" || y.estado === "recuperada", link: y.link, fecha: a ? `${DIAS[new Date(+a, m - 1, +d).getDay()]} ${y.fecha}` : y.fecha, leccion: /^(recuperar|flexible|d[ií]a flexible|\(la guía.*)?$/i.test(n.trim()) ? "Día flexible" : n }; }) };
+    });
+    // Cada pasaje terminado vale varias clases: primero se marcan las de ese pasaje, después las de su misma parte del libro y al final las demás
+    const total = sems.reduce((n, x) => n + x.dias, 0), hechos = new Set(agrupar(filas).filter((x) => !x.ev && !x.completar).map((x) => x.pasaje)), bloques = new Set(lib.pasajes.filter((x) => hechos.has(x.ref)).flatMap((x) => x.bloques));
+    let quedan = l.clases >= l.debe ? total : Math.min(total, Math.round(l.clases / l.debe * total));
+    const orden = (y) => dominiosDe(y.leccion, c).some((d) => hechos.has(d)) ? 0 : bloques.has(bloqueDe(y)) ? 1 : 2;
+    sems.flatMap((x) => x.clases.filter((z) => z.y.estado === "falto").map((z) => ({ x, z, o: orden(z.y) }))).sort((a, b) => a.o - b.o).forEach(({ x, z }) => { if (quedan && x.dias) { z.ok = true; x.dias--; x.recuperadas++; quedan--; } });
+    sems.forEach((x) => { const n = Math.min(quedan, x.dias); x.dias -= n; x.recuperadas += n; quedan -= n; }); // si cursó en otra unidad no se sabe qué clases fueron
+    return sems;
+  }
+  // "Alma 5", "Alma 7", "Mosíah 2", "Mosíah 3" → "Alma 5 y 7 · Mosíah 2–3"
+  function juntar(caps) {
+    const g = [];
+    caps.forEach((t) => { const [, libro, n] = t.match(/^(.*?) (\d\S*)$/) || [0, t, ""], u = g.at(-1); if (u && n && u[0] === libro) u[1].push(n); else g.push([libro, n ? [n] : []]); });
+    return g.map(([libro, ns]) => {
+      const t = [];
+      ns.forEach((n) => { const u = t.at(-1); if (u && /^\d+$/.test(n) && +n === u[1] + 1) u[1] = +n; else t.push([n, /^\d+$/.test(n) ? +n : NaN]); });
+      const x = t.map(([a, b]) => b > +a ? `${a}–${b}` : a);
+      return `${libro} ${x.length > 1 ? x.slice(0, -1).join(", ") + " y " + x.at(-1) : x[0] || ""}`.trim();
+    }).join(" · ");
   }
   /* ---------- Lecturas: qué capítulos leyó y cuáles le faltan (Agu, 27 dic) ----------
      La lista de capítulos está en la página de cada libro y lo que marcó el joven llega con sus títulos.
@@ -525,9 +620,9 @@
     try { sems = await lecturasDe(libro); } catch (e) { /* se avisa abajo */ }
     if (yo !== pedido) return;
     if (!sems) { caja.innerHTML = `<p class="pm-error" role="alert">${SIN_RED}</p><button class="boton-borde">Intentar de nuevo</button>`; $("button", caja).addEventListener("click", traerLecturas); return; }
-    const marcados = new Set((l.lectura.split(": ").slice(1).join(": ")).split(", ").filter(Boolean)), faltan = [], leyo = [], antes = [];
+    const marcados = leidos(l), faltan = [], leyo = [], antes = [];
     sems.forEach((s) => {
-      const suyo = l.sem.find((x) => x.sem.replace(/[–—]/g, "-") === s.sem), ya = s.caps.length - Math.min(s.caps.length, suyo ? suyo.cap : 0);
+      const suyo = l.sem.find((x) => sinGuion(x.sem) === s.sem), ya = s.caps.length - Math.min(s.caps.length, suyo ? suyo.cap : 0);
       s.caps.forEach((x, i) => (i < ya ? antes : marcados.has(x.t) ? leyo : faltan).push({ ...x, sem: s.sem }));
     });
     const lista = (xs, marca) => { const ss = [...new Set(xs.map((x) => x.sem))]; return ss.map((s) => `<h3>${semestre(s)[0].toUpperCase() + semestre(s).slice(1)}</h3><ul class="pm-lect">${xs.filter((x) => x.sem === s).map((x) => `<li class="pm-lect--${marca}"><span aria-hidden="true">${marca === "si" ? "✓" : "○"}</span> <a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a></li>`).join("")}</ul>`).join(""); };
@@ -652,6 +747,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261227s"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261227t"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();

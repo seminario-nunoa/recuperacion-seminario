@@ -1,8 +1,10 @@
 /* Jóvenes y respuestas INVENTADOS para maestros.html?ejemplo. Nada de esto es real ni se guarda. */
 (() => {
   const dia = 864e5, hoy = Date.now();
+  // De 60 clases hay que tener 45 (75 %): fue a las que no debe
+  const asistencia = (dias) => ({ dias, como: dias >= 45 ? "No lo cursó" : "En nuestras clases", asis: `${Math.max(0, 45 - dias)} de 60` });
   // sem: [semestre, capítulos que debe, debe la evaluación]
-  const l = (debe, clases, lectura, ultima, ...sem) => ({ debe, clases, lectura, ultima: ultima ? hoy - ultima * dia : 0, final: false, pasajes: 0, pendientes: 0, sem: sem.map(([s, cap, ev]) => ({ sem: s, cap, ev, como: cap > 9 ? "No lo cursó" : "En nuestras clases", asis: cap > 9 ? "0 de 60" : "20 de 60", dias: Math.round(debe / sem.length) })), evs: {} });
+  const l = (debe, clases, lectura, ultima, ...sem) => ({ debe, clases, lectura, ultima: ultima ? hoy - ultima * dia : 0, final: false, pasajes: 0, pendientes: 0, sem: sem.map(([s, cap, ev]) => ({ sem: s, cap, ev, ...asistencia(Math.round(debe / sem.length)) })), evs: {} });
   const YO = "Ana Ejemplo y Rosa Ejemplo"; // maestras inventadas
   const jovenes = [
     { nombre: "Ejemplo Rojas, Martina", barrio: "Grecia", libros: { LDM: l(57, 14, "Leyó 6 de 18", 1, ["2024-1", 6, false], ["2024-2", 12, true]), DYC: l(90, 4, "Leyó 0 de 15", 6, ["2025-1", 8, true], ["2025-2", 7, true]) } },
@@ -79,7 +81,16 @@
     if (accion === "maestroRespuestas") return { ok: true, leido: Date.now(), filas: (filas[jovenes.findIndex((j) => j.nombre === d.joven) + d.libro] || []).map((f) => ({ ...f })) };
     if (accion === "maestroClases") {
       const c = d.libro, j = jovenes.find((x) => x.nombre === d.joven), L = { LDM: ["Helamán 5:1–13", "Dominio de la doctrina: Helamán 5:12", "2 Nefi 28:27–32", "Alma 7:1–13", "Mosíah 28", "Repaso del Dominio de la doctrina 1"], DYC: ["Doctrina y Convenios 21", "Doctrina y Convenios 64:1–17", "Fijar metas"], AT: ["Génesis 39", "Éxodo 20:12–17", "Rut"] }[c];
-      return { ok: true, clases: L.map((x, i) => ({ sem: j.libros[c].sem[0].sem, fecha: `${10 + i}-04-${j.libros[c].sem[0].sem.slice(0, 4)}`, leccion: x, link: "", estado: i % 3 === 1 ? "fue" : "falto" })) };
+      // Las primeras clases del primer semestre son de verdad del libro; el resto completa las 60
+      return { ok: true, clases: j.libros[c].sem.flatMap((s, k) => {
+        const [a, m] = s.sem.split("-"), va = Math.max(0, 45 - s.dias), xs = [], d = new Date(+a, m === "1" ? 2 : 6, 5);
+        for (let fue = 0; xs.length < 60; d.setDate(d.getDate() + 1)) {
+          const i = xs.length; if (d.getDay() % 6 === 0) continue;
+          const si = fue < va && (!k && i < L.length ? i % 3 === 1 : true); if (si) fue++;
+          xs.push({ sem: s.sem, fecha: [d.getDate(), d.getMonth() + 1, a].map((x) => String(x).padStart(2, "0")).join("-"), leccion: (!k && L[i]) || `Clase de ejemplo ${i + 1}`, link: "", estado: si ? "fue" : "falto" });
+        }
+        return xs;
+      }) };
     }
     if (accion === "maestroRevisar") { Object.values(filas).flat().forEach((f) => { if (d.ids.includes(f.id)) Object.assign(f, { nota: d.nota, pendiente: false, comentario: f.id === d.ids[0] ? d.comentario : "" }); }); return { ok: true }; }
     if (accion === "maestroArchivo") { const f = Object.values(filas).flat().find((x) => x.id === d.id); return f.archivo === "foto" ? { ok: true, tipo: "image/jpeg", datos: foto() } : { ok: true, tipo: "audio/wav", datos: audio() }; }
