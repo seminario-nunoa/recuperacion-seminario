@@ -21,7 +21,7 @@
     location.replace(RAIZ + "portal.html?ir=tareas-2027/" + (location.pathname.split("/").pop() || "index.html") + (salio ? "&salio=1" : ""));
   }
   if (!SES) return pedirEntrada();
-  const barra = document.createElement("script"); barra.src = RAIZ + "portal.js?v=20261228id"; document.body.append(barra); // botones de arriba
+  const barra = document.createElement("script"); barra.src = RAIZ + "portal.js?v=20261228ie"; document.body.append(barra); // botones de arriba
   let est = leer(CLAVE) || {};
   if (est.nombre && plano(est.nombre) !== plano(SES.nombre)) { // lo de otro joven se guarda aparte
     if (plano(est.nombre) !== "estaca") localStorage.setItem(CLAVE + "@" + plano(est.nombre), JSON.stringify(est));

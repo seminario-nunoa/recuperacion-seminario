@@ -14,7 +14,7 @@
   let ses = leer(K); // { sesion, nombre: "Nombres Apellidos", corto: "Nombre Apellido", barrio, estaca, portal }
   // (Agu, 28 dic) La misma página en dos idiomas: el selector "Español | Português" va arriba a la izquierda.
   // Aquí se anota qué páginas ya tienen su versión en portugués; en las demás el selector dice "em breve".
-  const PARES = { "index.html": "index-pt.html", "antiguo-testamento.html": "velho-testamento.html", "doctrina-y-convenios.html": "doutrina-e-convenios.html" };
+  const PARES = { "index.html": "index-pt.html", "nuevo-testamento.html": "novo-testamento.html", "libro-de-mormon.html": "livro-de-mormon.html", "antiguo-testamento.html": "velho-testamento.html", "doctrina-y-convenios.html": "doutrina-e-convenios.html" };
   const K_ID = "seminario-idioma", K_SITIO = "seminario-idioma-sitio", PAGINA = location.href.split(/[?#]/)[0].slice(RAIZ.length) || "index.html";
   const enEs = (p) => Object.keys(PARES).find((k) => PARES[k] === p) || p, enPt = (p) => PARES[enEs(p)] || "";
   const PAG_PT = document.body.dataset.idioma === "pt";
@@ -122,8 +122,8 @@
   const caja = document.getElementById("portal"), q = new URLSearchParams(location.search);
   // Solo páginas de este sitio: "libro-de-mormon.html" o "tareas-2027/clase-007.html"
   const ir = /^(tareas-2027\/)?[a-z0-9-]+\.html$/.test(q.get("ir") || "") ? q.get("ir") : "";
-  const FOTO = { LDM: ["Libro de Mormón", 2024, "img-1", "libro-de-mormon.html"], DYC: [T("Doctrina y Convenios", "Doutrina e Convênios"), 2025, "img-2", T("doctrina-y-convenios.html", "doutrina-e-convenios.html")],
-    AT: [T("Antiguo Testamento", "Velho Testamento"), 2026, "img-3", T("antiguo-testamento.html", "velho-testamento.html")], NT: [T("Nuevo Testamento", "Novo Testamento"), 2023, "img-nt23", "nuevo-testamento.html"] };
+  const FOTO = { LDM: [T("Libro de Mormón", "O Livro de Mórmon"), 2024, "img-1", T("libro-de-mormon.html", "livro-de-mormon.html")], DYC: [T("Doctrina y Convenios", "Doutrina e Convênios"), 2025, "img-2", T("doctrina-y-convenios.html", "doutrina-e-convenios.html")],
+    AT: [T("Antiguo Testamento", "Velho Testamento"), 2026, "img-3", T("antiguo-testamento.html", "velho-testamento.html")], NT: [T("Nuevo Testamento", "Novo Testamento"), 2023, "img-nt23", T("nuevo-testamento.html", "novo-testamento.html")] };
   const SIN_RED = T("No se pudo conectar. Revisa tu internet e inténtalo de nuevo.", "Não foi possível conectar. Verifique sua internet e tente de novo.");
   const SE_CERRO = T("Tu entrada se cerró. Escribe tu nombre y tu clave de nuevo.", "Seu acesso foi encerrado. Escreva seu nome e sua senha de novo.");
 
