@@ -35,9 +35,10 @@
     { nombre: "Ejemplo Carrasco, Emilia", barrio: "Grecia", situacion: "S3 en 2027", cursos: ["2025-1", "2025-2", "2026-1", "2026-2"], libros: { DYC: l(57, 0, "", 0, ["2025-1", 8, true], ["2025-2", 0, false]) } },
     { nombre: "Ejemplo Burgos, Gaspar", barrio: "Grecia", situacion: "Ya salió de Seminario", cursos: ["2023-1", "2023-2", "2024-1", "2024-2"], libros: { NT: l(60, 0, "", 0, ["2023-1", 0, true], ["2023-2", 16, true]), LDM: l(30, 0, "", 0, ["2024-2", 12, false]) } },
     { nombre: "Ejemplo Carvajal, Isidora", barrio: "Grecia", situacion: "S2 en 2027", cursos: ["2026-1", "2026-2"], libros: {} },
+    { nombre: "Ejemplo Leiva, Bruno", barrio: "Grecia", s5: true, situacion: "Ya salió de Seminario", cursos: ["2022-1", "2022-2", "2023-1", "2023-2", "2024-1", "2024-2", "2025-1", "2025-2"], libros: { DYC: l(52, 0, "", 0, ["2025-1", 8, true], ["2025-2", 7, false]) } },
     { nombre: "Ejemplo Tapia, Renata", barrio: "Ñuñoa 1", situacion: "S3 en 2027", cursos: ["2025-1", "2025-2", "2026-1", "2026-2"], libros: { AT: l(40, 0, "", 0, ["2026-2", 18, true]) } }
   ].map((j) => { const n = Object.values(j.libros).reduce((x, y) => x + y.sem.length, 0) / 2; return { ...j, otro: true, con: [], s4: { tiene: j.cursos.length / 2 - n, recuperar: n } }; });
-  jovenes.push(Object.assign(otros[3], { con: ["Elena Ejemplo"] }));
+  jovenes.push(Object.assign(otros[4], { con: ["Elena Ejemplo"] }));
   // Un "S5": ya pasó su 4.º año y todavía se puede graduar. Sale en la lista sin que lo agreguen
   jovenes.push({ nombre: "Ejemplo Rivas, Damián", barrio: "Grecia", otro: true, s5: true, situacion: "Ya salió de Seminario", cursos: ["2025-1", "2025-2", "2026-1", "2026-2"], con: [], s4: { tiene: 2.5, recuperar: 1.5 }, libros: { DYC: l(48, 0, "", 0, ["2025-2", 7, true]), AT: l(70, 0, "", 0, ["2026-1", 11, true], ["2026-2", 18, false]) } });
   jovenes.find((j) => j.nombre.includes("Mora")).quitado = { motivo: "No hemos podido hablar con el joven" };

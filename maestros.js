@@ -56,7 +56,7 @@
     tareas: ["Tareas pendientes de revisar", ["Aprieta <b>Revisar</b> al lado del joven.", "Lee sus respuestas. Si subió una foto o un audio, ábrelo ahí mismo.", "Si está bien, aprieta <b>Marcar como revisado</b>.", "Si le falta algo, aprieta <b>Le falta completar</b> y avísale tú qué le falta."], "Cuando ya revisaste todo lo de un joven, desaparece de esta lista."],
     proyectos: ["Proyectos", ["Pídele al joven que te muestre el proyecto de la semana. Él no lo sube a la página.", "Busca esa semana y escribe en <b>¿Qué proyecto hizo?</b> lo que te mostró.", "Aprieta <b>Marcar proyecto como revisado</b>."], "Puede ser el que propone la página u otro parecido. Lo que escribas lo ve también la estaca.",
       "Cada semana de tareas termina con un proyecto, por ejemplo dar una noche de hogar. El joven se lo muestra a su maestro y el maestro anota aquí qué hizo. “Todavía no” quiere decir que su maestro no ha anotado ninguno."],
-    elegir: ["Elegir jóvenes para trabajar", ["Marca a los jóvenes con quienes vas a trabajar.", "Aprieta <b>Guardar</b>, abajo.", "¿Quieres trabajar con otro alumno? Escribe su nombre en <b>Agregar a otro alumno</b> y aprieta <b>Agregar</b>.", "¿No quieres ver a alguien en la lista? Aprieta <b>Quitar</b>. Si se puede graduar, te pide confirmar y decir por qué.", "Avísales que ya pueden entrar a la página y hacer sus tareas."], "Solo los que marques tendrán las tareas abiertas. Si desmarcas a uno, se le cierran, pero no pierde lo que hizo. Un alumno que agregaste sale de la lista si lo desmarcas, y lo puedes volver a agregar abajo, igual que a los que quitaste. Los maestros del barrio comparten esta lista."],
+    elegir: ["Elegir jóvenes para trabajar", ["Marca a los jóvenes con quienes vas a trabajar.", "Aprieta <b>Guardar</b>, abajo.", "¿Quieres trabajar con otro alumno? Escribe su nombre en <b>Agregar a otro alumno</b> y aprieta <b>Agregar</b>. Si se puede graduar, queda arriba y una ventana te avisa.", "¿No quieres ver a alguien en la lista? Aprieta <b>Quitar</b>. Si se puede graduar, te pide confirmar y decir por qué.", "Avísales que ya pueden entrar a la página y hacer sus tareas."], "Solo los que marques tendrán las tareas abiertas. Si desmarcas a uno, se le cierran, pero no pierde lo que hizo. Un alumno que agregaste sale de la lista si lo desmarcas, y lo puedes volver a agregar abajo, igual que a los que quitaste. Los maestros del barrio comparten esta lista."],
     seguimiento: ["Seguimiento", ["Mira los cuadros de arriba. Aprieta un número para ver quiénes son y cuánto avanza cada uno.", "Más abajo está la lista. Primero salen los que tienen tareas por revisar.", "Si dice <b>Revisar</b>, apriétalo para ver lo que respondió.", "Aprieta el <b>nombre</b> para ver todo lo que lleva y lo que le falta.", "Si alguien aún no empieza, habla con él y ayúdale a partir."], "",
       "Es la lista de todos los jóvenes en edad de graduación. Muestra sus créditos, qué libros ya tiene cada uno, cuáles le faltan y su progreso. Aprieta un nombre para ver el detalle, o “Ver ficha” para descargarla en PDF."],
     requisitos: ["Requisitos", ["Mira qué le falta de cada libro: clases, lectura y evaluaciones.", "Conversa con el joven y pónganse de acuerdo en qué hacer primero."], "Aquí no tienes que marcar nada: se actualiza solo.",
@@ -264,10 +264,24 @@
         if (antes) antes.checked = true; else { grupo.insertAdjacentHTML("beforeend", filaElegir(x.joven, i, true)); abrir(grupo.lastElementChild); }
         f.dispatchEvent(new Event("change"));
         b.outerHTML = `<span class="pm-listo" tabindex="-1">Agregado. Ya tiene sus tareas abiertas</span>`; $(".pm-listo", caja)?.focus();
+        if (tipoDe(x.joven) !== "otros") avisarArriba(x.joven);
       }));
     };
     campo.addEventListener("input", () => { clearTimeout(reloj); reloj = setTimeout(buscar, 350); });
     campo.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); clearTimeout(reloj); buscar(); } }); // no guarda la lista sin querer
+  }
+  // Al agregar a alguien que se puede graduar, pasa arriba: una ventana lo explica y al cerrarla queda a la vista (Agu, 28 dic)
+  function avisarArriba(j) {
+    const quien = esc(alDerecho(j.nombre)), debe = loQueDebe(j);
+    const caja = alLado({ titulo: `${quien} se puede graduar`, centro: true, dice: "Por eso quedó arriba, con los jóvenes que se pueden graduar.",
+      cuerpo: `<div class="pm-quitar"><p>${j.s5 ? "Ya pasó su 4.º año de Seminario, pero completa los 4 créditos si recupera lo que debe. Lo encuentras en “Ya pasaron su 4.º año y todavía se pueden graduar”." : `Está en edad de graduación: podría graduarse en 2027. Lo encuentras en la lista del barrio ${esc(j.barrio)}.`}</p>
+      <ul><li>Quedó marcado en tu lista y ya tiene sus tareas abiertas.</li>${debe.length ? `<li>Le falta recuperar: ${debe.map(([c]) => LIBROS[c]).join(", ").replace(/, ([^,]*)$/, " y $1")}.</li>` : ""}<li>Los líderes de estaca también lo ven entre los que se pueden graduar.</li></ul>
+      <div class="pm-quitar__pie"><button type="button" class="boton-rojo" data-entiendo>Entiendo, ver dónde quedó</button></div></div>` });
+    $("[data-entiendo]", caja).addEventListener("click", () => {
+      document.querySelector(".pm-lado").close();
+      const x = $(`.pm-elegir label input[value="${datos.jovenes.findIndex((y) => y.nombre === j.nombre && y.barrio === j.barrio)}"]`);
+      if (x) { x.closest(".pm-elegir__fila").scrollIntoView({ block: "center" }); x.focus({ preventScroll: true }); }
+    });
   }
   // Quitar a uno que se puede graduar en 2027 pide confirmarlo y decir por qué; la estaca lee el motivo (Agu, 28 dic)
   function avisarQuitar(j, quitar) {
@@ -321,7 +335,9 @@
       try { r = await api("maestroAgregar", { nombre: x.nombre, barrio: x.barrio }); } catch (e) { r = {}; }
       if (r.error === "sesion") return cerrar(MENSAJES.sesion);
       if (!r.ok) { v.disabled = false; v.textContent = "Volver a agregar"; $(".pm-error", f).textContent = "No se agregó. Revisa tu internet e inténtalo de nuevo."; return; }
-      if (f.isConnected) redibujar(`${alDerecho(x.nombre)} volvió a tu lista y tiene sus tareas abiertas.`, r.joven)(() => { datos.quitados.splice(datos.quitados.indexOf(x), 1); datos.jovenes.push(r.joven); });
+      if (!f.isConnected) return;
+      redibujar(`${alDerecho(x.nombre)} volvió a tu lista y tiene sus tareas abiertas.`, r.joven)(() => { datos.quitados.splice(datos.quitados.indexOf(x), 1); datos.jovenes.push(r.joven); });
+      avisarArriba(r.joven);
     });
     f.addEventListener("change", cuenta); cuenta();
     f.addEventListener("submit", async (ev) => {
@@ -513,7 +529,7 @@
     if (foco) { const x = $(`[data-avance="${foco}"]`, caja); x.closest("li").scrollIntoView({ block: "start", behavior: "instant" }); x.focus({ preventScroll: true }); }
   }
   function conFicha() {
-    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228z"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
+    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228za"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
   }
   async function ladoFicha(j, volver = null) {
     const nombre = alDerecho(j.nombre), aqui = location.hash === `#joven-${datos.jovenes.indexOf(j)}`;
@@ -1021,6 +1037,6 @@
     if (r && datos) ladoJovenes(r.g, r.b, r.foco);
   });
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228z"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228za"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();
