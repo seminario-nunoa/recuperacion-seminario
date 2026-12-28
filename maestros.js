@@ -485,11 +485,9 @@
     if (yo !== pedido) return;
     if (r.error === "sesion" || p.error === "sesion") return cerrar(MENSAJES.sesion);
     if (!lib || !r.ok || !p.ok) { caja.innerHTML = `<p class="pm-error" role="alert">${SIN_RED}</p><button class="boton-borde">Intentar de nuevo</button>`; $("button", caja).addEventListener("click", traerClases); return; }
-    const pag = new Map(agrupar(p.filas).map((x) => [x.pasaje, x])), por = {}, repasos = [], otras = [];
+    const pag = new Map(agrupar(p.filas).map((x) => [x.pasaje, x])), por = {};
     r.clases.forEach((x) => {
-      const ds = dominiosDe(x.leccion, libro);
-      ds.forEach((d) => (por[d] = por[d] || []).push(x));
-      if (!ds.length) (/repaso|pr[aá]ctica|eval/i.test(x.leccion) ? repasos : otras).push(x);
+      dominiosDe(x.leccion, libro).forEach((d) => (por[d] = por[d] || []).push(x));
     });
     const semestres = [...new Set(r.clases.map((x) => x.sem))].sort().map(semestre), doms = DOMINIOS[libro] || [];
     // Solo los pasajes donde faltó: los demás no se muestran (Agu, 27 dic)
@@ -512,18 +510,11 @@
       return `<tbody>${ys.map((y, i) => filaClase(y, i ? "" : `<th scope="rowgroup" rowspan="${ys.length}">${d}${tarea ? `<small>${tarea}</small>` : ""}</th>`)).join("")}</tbody>`;
     };
     const cuenta = orden.map((xs, e) => (xs.length ? `${xs.length} ${["por recuperar", "recuperando", xs.length === 1 ? "recuperado" : "recuperados"][e]}` : "")).filter(Boolean).join(" · ");
-    // Las clases sin pasaje se marcan igual que en la ficha
-    const contadas = new Set(semestresAlDia(actual.libros[libro], libro, lib, r.clases, p.filas).flatMap((x) => x.clases.filter((z) => z.ok).map((z) => z.y)));
     const conSemana = (xs) => `<ul class="pm-breve">${xs.map(([d]) => `<li><span><b>${d}</b><br><small>${plan.has(d) ? `Semana ${plan.get(d).semana} (${esc(plan.get(d).tema)})` : "No está entre sus tareas"}</small></span>${plan.has(d) || pag.has(d) ? etiqueta(d) : ""}</li>`).join("")}</ul>`;
-    const vale = Math.round(valePasaje(libro));
-    const resto = (t, xs) => { const falta = xs.filter((x) => x.estado === "falto" && !contadas.has(x)), ya = xs.filter((x) => x.estado === "recuperada" || (x.estado === "falto" && contadas.has(x)));
-      const ys = [...falta, ...ya.map((y) => ({ ...y, estado: "recuperada" }))];
-      return ys.length ? plegado(t, `${falta.length} por recuperar${ya.length ? ` · ${cuantos(ya.length, "recuperada", "recuperadas")}` : ""}`, lineas(ys)) : ""; };
-    const otros = resto("Repasos, prácticas y evaluaciones", repasos) + resto("Otras clases del libro", otras);
+    // Las clases que no son de ningún pasaje no se muestran (Agu, 27 dic)
     caja.innerHTML = `<h2>Faltó a clases de ${debeD.length} de los ${doms.length} pasajes</h2>
       ${debeD.length ? `<p class="pm-cuenta">${cuenta}</p><p class="pm-suave">Estas son las clases que tiene cada pasaje${semestres.length ? ` en el ${semestres.join(" y el ")}` : ""}.</p>${tablaClases(orden.map((xs, e) => xs.map((x) => unPasaje(x, e)).join("")).join(""), true)}${debeD.some(sinTarea) ? `<p class="pm-suave">Sin tarea propia: esas clases las recupera con las tareas de otros pasajes.</p>` : ""}` : `<p>No faltó a ninguna.</p>`}
-      ${noSabe.length ? plegado(`No se sabe a cuáles faltó: ${cuantos(noSabe.length, "pasaje", "pasajes")}`, "", `<p class="pm-suave">Cursó ese semestre en otra unidad: se sabe cuántas clases le faltan, pero no cuáles. Estas son las tareas con que las recupera.</p>${conSemana(noSabe)}`) : ""}
-      ${otros ? `<h2>Otras clases que faltó</h2><p class="pm-suave">Se recuperan con las mismas tareas: cada pasaje terminado cuenta como unas ${vale} clases del libro.</p>${otros}` : ""}`;
+      ${noSabe.length ? plegado(`No se sabe a cuáles faltó: ${cuantos(noSabe.length, "pasaje", "pasajes")}`, "", `<p class="pm-suave">Cursó ese semestre en otra unidad: se sabe cuántas clases le faltan, pero no cuáles. Estas son las tareas con que las recupera.</p>${conSemana(noSabe)}`) : ""}`;
   }
 
   /* ---------- Ficha: lo mismo de la ficha del Excel, con lo que va avanzando ---------- */
@@ -813,6 +804,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228a"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228b"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();
