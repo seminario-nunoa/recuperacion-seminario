@@ -495,9 +495,9 @@
   const ESTADO = { fue: "Fue", recuperada: "Recuperada", falto: "Faltó", nose: "No se sabe", enEso: "Recuperando" };
   const nombreClase = (t, crudo) => (crudo ? String : esc)(t.replace(/^(?![1-4] (?:Nefi|Samuel|Reyes|Cr[oó]nicas|Corintios|Tesalonicenses|Timoteo|Pedro|Juan)\b)(Lecc(i[oó]n)?\.? ?)?\d+:? \*?(?=[A-Za-zÁÉÍÓÚÑ1-4“])/, "").replace(/ \d{3}$/, ""));
   const SIN_LECCION = /^(feriado|recuperar|flexible|d[ií]a flexible|\(la guía.*)?$/i; // días sin lección en la guía
-  const filaClase = (x, antes = "") => {
+  const filaClase = (x, antes = "", dice = ESTADO[x.estado]) => {
     const [d, m, a] = x.fecha.split("-"), nombre = SIN_LECCION.test(nombreClase(x.leccion, true).trim()) ? "Día flexible" : nombreClase(x.leccion);
-    return `<tr>${antes}<td class="pm-tc__clase">${nombre} <small>${esc(a ? `${d}/${m}/${a.slice(2)}` : x.fecha)}</small>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener" aria-label="Ver clase en el manual: ${nombre}">Ver clase en el manual ↗</a>` : ""}</td><td class="pm-tc__estado pm-tc--${x.estado}">${ESTADO[x.estado]}</td></tr>`;
+    return `<tr>${antes}<td class="pm-tc__clase">${nombre} <small>${esc(a ? `${d}/${m}/${a.slice(2)}` : x.fecha)}</small>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener" aria-label="Ver clase en el manual: ${nombre}">Ver clase en el manual ↗</a>` : ""}</td><td class="pm-tc__estado pm-tc--${x.estado}">${dice}</td></tr>`;
   };
   const faltaron = (xs) => xs.filter((x) => x.estado === "falto"), semestre = (x) => `${x.endsWith("-1") ? "primer" : "segundo"} semestre de ${x.slice(0, 4)}`;
   const plegado = (t, etq, cuerpo, abierto = false) => `<details class="pm-pasaje"${abierto ? " open" : ""}><summary><span>${t}</span>${etq ? `<small class="pm-nota">${etq}</small>` : ""}</summary><div class="pm-pasaje__cuerpo">${cuerpo}</div></details>`;
@@ -533,7 +533,7 @@
     const unPasaje = (x, e) => {
       const [d, xs] = x, tarea = plan.has(d) ? `Tarea en la Semana ${plan.get(d).semana}` : sinTarea(x) ? "Sin tarea propia" : "";
       const ys = xs.map((y) => (y.estado === "falto" ? { ...y, estado: ["falto", "enEso", "recuperada"][e] } : y));
-      return `<tbody>${ys.map((y, i) => filaClase(y, i ? "" : `<th scope="rowgroup" rowspan="${ys.length}">${d}${tarea ? `<small>${tarea}</small>` : ""}</th>`)).join("")}</tbody>`;
+      return `<tbody>${ys.map((y, i) => filaClase(y, i ? "" : `<th scope="rowgroup" rowspan="${ys.length}">${d}${tarea ? `<small>${tarea}</small>` : ""}</th>`, y.estado === "falto" ? "Pendiente de recuperación" : undefined)).join("")}</tbody>`;
     };
     const cuenta = orden.map((xs, e) => (xs.length ? `${xs.length} ${["por recuperar", "recuperando", xs.length === 1 ? "recuperado" : "recuperados"][e]}` : "")).filter(Boolean).join(" · ");
     const conSemana = (xs) => `<ul class="pm-breve">${xs.map(([d]) => `<li><span><b>${d}</b><br><small>${plan.has(d) ? `Semana ${plan.get(d).semana} (${esc(plan.get(d).tema)})` : "No está entre sus tareas"}</small></span>${plan.has(d) || pag.has(d) ? etiqueta(d) : ""}</li>`).join("")}</ul>`;
@@ -843,6 +843,6 @@
 
   window.addEventListener("hashchange", mostrar);
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228h"; s.onload = cargar; document.body.appendChild(s);
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228i"; s.onload = cargar; document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();

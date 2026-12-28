@@ -224,14 +224,15 @@ html:has(.pm-lado[open]) { overflow: hidden; }
 .pm-tc__clase { overflow-wrap: anywhere; }
 .pm-tc__clase a { display: block; width: fit-content; padding: 4px 0; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .pm-tc td.pm-tc__estado { width: 112px; padding-right: 0; font-weight: 700; }
+.pm-tc--pasajes td.pm-tc__estado { width: 132px; }
 .pm-tc td.pm-tc--falto { color: #a80028; } .pm-tc td.pm-tc--enEso { color: #7a5200; } .pm-tc td.pm-tc--recuperada { color: #0a6130; }
 .pm-tc td.pm-tc--fue, .pm-tc td.pm-tc--nose { color: #5a6366; font-weight: 400; }
 @media (max-width: 560px) {
   .pm-tc--pasajes, .pm-tc--pasajes tbody { display: block; } .pm-tc--pasajes thead { display: none; }
   .pm-tc--pasajes tbody { padding: 12px 0 4px; }
-  .pm-tc--pasajes tr { display: grid; grid-template-columns: 1fr 100px; }
+  .pm-tc--pasajes tr { display: grid; grid-template-columns: 1fr 112px; }
   .pm-tc--pasajes tbody th { grid-column: 1 / -1; width: auto; padding: 0 0 2px; }
-  .pm-tc td { padding: 8px 10px 8px 0; } .pm-tc td.pm-tc__estado { width: 100px; }
+  .pm-tc td { padding: 8px 10px 8px 0; } .pm-tc td.pm-tc__estado { width: 100px; } .pm-tc--pasajes td.pm-tc__estado { width: 112px; }
 }
 .pm-nota { font-size: 14px; font-weight: 400; color: #5a6366; }
 @media (max-width: 560px) { .pm-pasaje summary:has(.pm-nota) { flex-wrap: wrap; } .pm-pasaje summary .pm-nota { flex-basis: 100%; } }
