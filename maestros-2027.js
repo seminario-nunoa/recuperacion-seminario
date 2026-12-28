@@ -57,24 +57,24 @@ window.PANEL27 = (() => {
   const pedidaDe = (j, f) => Object.keys(j.pedidas).find((n) => j.pedidas[n].dia === f) || (j.pedidas[dado(j.barrio, f)] ? dado(j.barrio, f) : undefined);
   const sinElegir = (j, desde = "") => j.falto.filter((f) => f >= desde && !pedidaDe(j, f));
   const con = (j, ...es) => Object.keys(j.pedidas).filter((n) => es.includes(j.pedidas[n].estado));
-  // Cuánto lleva de su 75 % en este semestre: fue + lo que recuperó aquí o en WISE
+  // Cuánto lleva en este semestre: fue + lo que recuperó aquí o en WISE. La meta del año es el 100 % (Agu, 28 dic); en verde desde el 75 %
   function cuenta(j) {
     const ahora = semestre(datos.hasta || "2027-03-08"), fs = Object.keys(j.dias).filter((f) => semestre(f) === ahora), total = fs.length;
-    const fue = fs.filter((f) => j.dias[f] === "S").length, necesita = Math.ceil(total * 0.75);
+    const fue = fs.filter((f) => j.dias[f] === "S").length;
     const rec = fs.filter((f) => j.dias[f] === "R").length + new Set(fs.filter((f) => j.dias[f] === "F").map((f) => pedidaDe(j, f)).filter((n) => j.pedidas[n]?.estado === "recuperada")).size
       + con(j, "recuperada").filter((n) => !j.pedidas[n].dia && !j.falto.some((f) => pedidaDe(j, f) === n) && semestre(j.pedidas[n].cuando || datos.hasta) === ahora).length;
     const lleva = Math.min(total, fue + rec);
-    return { total, fue, rec, necesita, faltan: Math.max(0, necesita - lleva), va: total ? Math.round(lleva / total * 100) : 0 };
+    return { total, fue, rec, faltan: total - lleva, va: total ? Math.floor(lleva / total * 100) : 0 };
   }
-  const barra = (j) => { const c = cuenta(j); return u.barra75({ necesita: c.necesita, tenia: Math.min(c.fue, c.necesita), recupero: Math.min(c.rec, Math.max(0, c.necesita - c.fue)) }); };
-  const como = (j) => { const c = cuenta(j); return !c.total ? "Todavía no tiene asistencia en WISE" : c.faltan ? `Va en ${c.va} %. Para llegar al 75 % ${c.faltan === 1 ? "le falta" : "le faltan"} ${u.cuantos(c.faltan, "clase", "clases")}` : `Va en ${c.va} %. Ya tiene su 75 %`; };
+  const barra = (j) => { const { va } = cuenta(j); return `<span class="pm-barra${va >= 75 ? "" : " pm-barra--azul"}"><i style="width:${va}%"></i></span>`; };
+  const como = (j) => { const c = cuenta(j); return !c.total ? "Todavía no tiene asistencia en WISE" : `Va en ${c.va} %.${c.va >= 75 && c.faltan ? " Ya pasó el 75 %." : ""} ${c.faltan ? `${c.faltan === 1 ? "Le falta" : "Le faltan"} ${u.cuantos(c.faltan, "clase", "clases")} para el 100 %` : "No le falta ninguna clase"}`; };
 
   /* ---------- Ayuda ---------- */
   const AYUDA = {
     inicio: ["Tareas de 2027", ["<b>Elige las clases.</b> Aquí te avisa quién faltó. Entra al joven y marca qué clases tiene que recuperar.", "<b>Avísale al joven.</b> Entra a la página de recuperación con su nombre y su clave, y le salen solo las que marcaste.", "<b>Revisa su tarea</b> cuando la envíe. Te aparece aquí, en “Tareas por revisar”."], "La asistencia llega sola una vez por semana desde WISE. Pasa la lista en WISE como siempre."],
     faltas: ["Clases a las que faltó", ["Mira el día que faltó y la clase que se sugiere.", "¿Ese día hiciste otra clase? Aprieta <b>Cambiar clase</b> y elige la correcta. Se corrige para todos los que faltaron ese día.", "Marca las que quieres que recupere. Se guarda solo.", "Si te equivocaste, desmárcala. Lo que ya envió no se pierde."], "Al joven le salen solo las clases que marcaste."],
     otra: ["Agregar otra clase", ["Escribe el número de la clase o el pasaje, por ejemplo “12” o “Mateo 5”.", "Aprieta <b>Agregar</b>. Le aparece al joven en su página."], "Sirve si WISE no tiene la falta, o si quieres que haga otra clase."],
-    estaca: ["Tareas de 2027", null, "Cuando un joven falta a una clase de este año, su maestro le marca esa clase para que la haga en la página. Aquí se ve cuánto lleva cada uno de su 75 % de asistencia y qué clases ha recuperado."]
+    estaca: ["Tareas de 2027", null, "Cuando un joven falta a una clase de este año, su maestro le marca esa clase para que la haga en la página. Aquí se ve cuánto lleva cada uno de las clases del semestre, contando lo que asistió y lo que ha recuperado. La meta es el 100 %, y la barra se pone verde cuando llega al 75 %."]
   };
   const que = (k) => `&nbsp;<button type="button" class="pm-que" data-que="${k}" aria-label="${AYUDA[k][1] ? "Qué hacer en" : "De qué se trata"}: ${AYUDA[k][0]}">?</button>`;
 
@@ -91,8 +91,8 @@ window.PANEL27 = (() => {
       <section class="pm-tarjeta"><h2>Parte en marzo</h2><p>Las clases empiezan el lunes 8 de marzo. Cuando WISE tenga la lista de 2027 y la primera asistencia, aquí van a aparecer solos los jóvenes ${datos.elige ? "de tu barrio" : "de cada barrio"}.</p>
       ${datos.elige ? `<p>Cada semana vas a poder:</p><ol class="pm-pasos">${AYUDA.inicio[1].map((x) => `<li>${x}</li>`).join("")}</ol>` : ""}<p><a class="pm-link" href="?ejemplo=2027${datos.elige ? "" : "e"}" target="_blank" rel="noopener">Ver cómo va a ser, con jóvenes inventados ↗</a></p></section>`);
     const hasta = `${datos.hasta ? ` Asistencia de WISE hasta el ${dia(datos.hasta)}.` : ""} <button class="pm-link" data-actualiza27>Actualizar</button>`;
-    const barra75 = "La barra muestra cuánto lleva cada uno de su 75 % de asistencia del semestre, contando lo que asistió y lo que ha recuperado.";
-    if (!datos.elige) return u.pintar(`${u.partes()}${menu()}${titulo}<p class="pm-suave">Los inscritos de este año, por barrio. ${barra75}${hasta}</p>${[...new Set(js.map((j) => j.barrio))].sort((a, b) => a.localeCompare(b, "es")).map((b) => `<h2>Barrio ${u.esc(b)}</h2>${lista(js.filter((j) => j.barrio === b))}`).join("")}`);
+    const meta = "La meta es el 100 % de las clases del semestre. La barra muestra cuánto lleva cada uno, contando lo que asistió y lo que ha recuperado, y se pone verde cuando llega al 75 %.";
+    if (!datos.elige) return u.pintar(`${u.partes()}${menu()}${titulo}<p class="pm-suave">Los inscritos de este año, por barrio. ${meta}${hasta}</p>${[...new Set(js.map((j) => j.barrio))].sort((a, b) => a.localeCompare(b, "es")).map((b) => `<h2>Barrio ${u.esc(b)}</h2>${lista(js.filter((j) => j.barrio === b))}`).join("")}`);
     const faltaron = js.filter((j) => sinElegir(j).length), porVer = js.flatMap((j) => con(j, "revisar").map((n) => [j, n]));
     const hace = datos.hasta ? enFecha(datos.hasta) : new Date(); hace.setDate(hace.getDate() - 6);
     u.pintar(`${u.partes()}${menu()}${titulo}
@@ -102,7 +102,7 @@ window.PANEL27 = (() => {
         return `<li><span><b>${u.esc(j.nombre)}</b><small>${u.cuantos(xs.length, "falta", "faltas")} sin elegir${n ? `, ${n === xs.length ? (n === 1 ? "de la última semana" : "todas de la última semana") : `${n} de la última semana`}` : ""}</small></span><button class="boton-borde" data-abre="${i(j)}" aria-label="Elegir clases a ${u.esc(j.nombre)}">Elegir clases</button></li>`;
       }).join("")}</ul>` : `<p class="pm-suave">No hay faltas nuevas.</p>`}</section>
       <section class="pm-tarjeta"><h2>2. Tareas por revisar${porVer.length ? ` (${porVer.length})` : ""}</h2>${porVer.length ? `<ul class="pm-porver">${porVer.map(([j, n]) => `<li><span><b>${u.esc(j.nombre)}</b><small>${u.esc(nombre(n))}</small></span><button class="boton-rojo" data-rev="${i(j)}|${n}" aria-label="Revisar ${u.esc(nombre(n))} de ${u.esc(j.nombre)}">Revisar</button></li>`).join("")}</ul>` : `<p class="pm-suave">No tienes tareas por revisar.</p>`}</section>
-      <h2>Todos los jóvenes</h2><p class="pm-suave">Son los inscritos de 2027 en ${datos.supervisor ? "este" : "tu"} barrio. ${barra75}</p>${lista(js)}`);
+      <h2>Todos los jóvenes</h2><p class="pm-suave">Son los inscritos de 2027 en ${datos.supervisor ? "este" : "tu"} barrio. ${meta}</p>${lista(js)}`);
   }
   const DICE = { pedida: ["Pendiente. Ya le sale en su página", ""], revisar: ["La envió y falta que la revises", "falta"], completar: ["Le falta completar", "mal"], recuperada: ["Recuperada", "lista"] };
   function fila(j, f, n) {
