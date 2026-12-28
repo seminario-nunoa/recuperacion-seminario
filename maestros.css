@@ -79,7 +79,8 @@
 .pm-elegir label { flex: 1; display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 10px 14px; margin: 0; border: 1px solid #cfd5d7; border-radius: 6px; font-weight: 400; cursor: pointer; }
 .pm-elegir label:has(:checked) { border-color: var(--pfj-azul); background: #eef5f9; }
 .pm-elegir label input { width: 22px; height: 22px; min-height: 0; margin: 0; flex: none; accent-color: var(--pfj-azul); }
-.pm-elegir small { display: block; font-size: 14px; color: #5a6366; }
+.pm-elegir small { display: block; font-size: 14px; color: #5a6366; } .pm-elegir small:empty { display: none; }
+.pm-elegir .pm-marca { color: #1c6b2a; font-weight: 600; } .pm-elegir .pm-marca--mal { color: #a80d29; }
 
 /* Orden del panel de administrador de PFJ, con las letras y colores de esta página */
 /* Supervisores: arriba se elige el barrio */
