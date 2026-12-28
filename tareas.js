@@ -1,4 +1,5 @@
-/* Tareas de 2027 (Agu, 28 dic): quien faltó a una clase la busca, la hace completa y se la envía a su maestra.
+/* Tareas de 2027 (Agu, 28 dic): la maestra marca las clases que cada joven tiene que recuperar;
+   él ve solo esas, las hace completas y se las envía.
    Usa la misma planilla que los otros libros, con el código T27. Los borradores se guardan solos;
    a la maestra le llegan solo las clases que el joven envía. */
 (function () {
@@ -46,8 +47,12 @@
     traido = true;
   }
   function revisarElegido(r) { // solo hace tareas quien fue elegido por su maestra (Agu, 28 dic)
-    est.cerrado = !(r.plan && r.plan.aprobado); guardar(); pintarNombre();
+    est.cerrado = !(r.plan && r.plan.aprobado);
+    est.tareas = ((r.plan && r.plan.tareas) || []).map(String); // las clases que le marcó su maestra
+    guardar(); pintarNombre();
   }
+  // Las marcadas y las que ya envió. Estaca las ve todas
+  const leToca = (n) => !enLinea() || (est.tareas || []).includes(n) || !!(est.clases[n] && est.clases[n].envio);
   function respuestasEnviadas() {
     const out = [];
     Object.entries(est.clases).forEach(([n, c]) => {
@@ -76,6 +81,7 @@
   function pintarNombre() {
     document.body.classList.toggle("t-sin-nombre", !est.nombre);
     document.body.classList.toggle("t-cerrado", !!(enLinea() && est.cerrado));
+    document.body.classList.toggle("t-no-marcada", !!(NUM && est.nombre && !est.cerrado && !leToca(NUM)));
     if ($("t-hola")) $("t-hola").textContent = esEstaca() ? "Estaca: puedes revisar todas las clases y no se guarda nada." : est.nombre || "";
   }
   if ($("t-form")) {
@@ -105,7 +111,7 @@
 
   /* ---------- Una clase ---------- */
   function iniciarClase() {
-    const cajas = $$(".t-resp"), marcas = $$(".t-chk"), extras = $$(".t-blanco, .t-escala input"), grupos = $$(".t-basta");
+    const cajas = $$(".t-resp"), marcas = $$(".t-chk"), extras = $$(".t-blanco, .t-escala input"), grupos = $$(".t-basta[data-g]");
     const c0 = est.clases[NUM] || { r: {}, a: [] };
     extras.forEach((x, i) => { x.dataset.x = "x" + i; });
     cajas.forEach((t) => { t.value = c0.r[t.dataset.resp] || ""; });
@@ -115,9 +121,15 @@
     const filas = () => cajas.filter(lleno).map((t) => ({ id: t.dataset.resp, p: t.dataset.pregunta, r: t.value.trim() }))
       .concat(marcas.filter((m) => m.checked).map((m) => ({ id: m.dataset.resp, p: m.dataset.pregunta, r: "Ya lo escribió en sus Escrituras" })));
     function faltan() {
-      const solas = cajas.filter((t) => !t.dataset.grupo && !t.dataset.opcional);
-      let n = solas.filter((t) => !lleno(t)).length + marcas.filter((m) => !m.checked).length;
-      grupos.forEach((g) => { n += Math.max(0, +g.dataset.min - cajas.filter((t) => t.dataset.grupo === g.dataset.g && lleno(t)).length); });
+      const partes = new Map(); // lo que falta en cada opción (A, B, C) y, en null, fuera de ellas
+      const sumar = (x, k) => { const o = x.closest("[data-ops]"); partes.set(o, (partes.get(o) || 0) + k); };
+      cajas.filter((t) => !t.dataset.grupo).forEach((t) => sumar(t, lleno(t) ? 0 : 1));
+      marcas.forEach((m) => sumar(m, m.checked ? 0 : 1));
+      grupos.forEach((g) => sumar(g, Math.max(0, +g.dataset.min - cajas.filter((t) => t.dataset.grupo === g.dataset.g && lleno(t)).length)));
+      const menor = {}; // de cada juego de opciones basta terminar una: cuenta la que está más cerca
+      let n = partes.get(null) || 0;
+      partes.forEach((k, o) => { if (o) menor[o.dataset.ops] = Math.min(k, menor[o.dataset.ops] ?? k); });
+      Object.values(menor).forEach((k) => { n += k; });
       return n;
     }
     function contar() {
@@ -212,19 +224,34 @@
     });
   }
   function iniciarLista() {
-    const filas = $$(".t-lista li");
+    const filas = $$(".t-lista li"), ocultar = () => $$(".t-lista").forEach((l) => { l.previousElementSibling.hidden = l.hidden = ![...l.children].some((x) => !x.hidden); });
+    function pintarTodo(listo) {
+      pintarLista();
+      if (!enLinea()) return;
+      filas.forEach((f) => { f.hidden = !leToca(f.dataset.n); }); ocultar();
+      document.querySelector(".t-buscar").hidden = true;
+      const hay = filas.some((f) => !f.hidden);
+      $("t-guia").textContent = hay ? "Estas son las clases que te marcó tu maestra. Haz cada una completa." : listo ? "Tu maestra todavía no te ha marcado clases. Habla con ella." : "Buscando tus clases…";
+    }
     $("t-busca").addEventListener("input", (e) => {
       const q = plano(e.target.value), n = /^\d+$/.test(q);
       filas.forEach((f) => { f.hidden = !!q && (n ? f.dataset.n !== q : !plano(f.textContent).includes(q)); });
-      $$(".t-lista").forEach((l) => { l.previousElementSibling.hidden = l.hidden = ![...l.children].some((x) => !x.hidden); });
+      ocultar();
       $("t-nada").hidden = filas.some((f) => !f.hidden);
     });
-    pintarLista();
-    if (enLinea()) traer().then(pintarLista).catch(() => {});
+    pintarTodo(!!est.tareas);
+    if (enLinea()) traer().then(() => pintarTodo(true)).catch((e) => { if (e.message !== "noaprobado" && !filas.some((f) => !f.hidden)) $("t-guia").textContent = "No pudimos ver tus clases. Revisa tu internet y vuelve a cargar la página."; });
   }
 
   if (est.cambio) delete est.cambio;
   pintarNombre();
-  if (NUM) { iniciarClase(); if (enLinea() && est.cerrado) traer().then(() => location.reload()).catch(() => {}); }
+  if (NUM) {
+    // Al abrir se mira qué le marcó su maestra y si hay algo más nuevo de otro aparato
+    const mod = () => (est.clases[NUM] || {}).mod || 0, antes = mod();
+    let escribio = false;
+    iniciarClase();
+    document.addEventListener("input", () => { escribio = true; }, { once: true });
+    if (enLinea()) traer().then(() => { if (!escribio && mod() > antes) location.reload(); }).catch(() => {});
+  }
   if ($("t-busca")) iniciarLista();
 })();

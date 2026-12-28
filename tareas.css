@@ -17,7 +17,6 @@
 .t-pie ul { padding-left: 18px; }
 .t-fin { margin: 30px 0; }
 .t-caja { margin: 8px 0 14px; }
-.t-op { margin: 0; font-size: 13px; color: var(--gris-medio); }
 .t-basta { margin: 12px 0 6px; font-weight: 600; font-size: 15px; }
 .t-hecho { display: flex; align-items: center; gap: 10px; margin: 8px 0 16px; min-height: 32px; font-size: 15px; font-weight: 600; cursor: pointer; }
 .t-hecho input { width: 18px; height: 18px; accent-color: #157493; flex: none; }
@@ -55,3 +54,7 @@
 .t-archivo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 #t-nube { font-size: 13px; color: var(--gris-medio); min-height: 1.4em; }
 .t-estado { float: right; font-style: normal; font-size: 13px; font-weight: 600; color: #1b7a4b; }
+.t-no, .t-sin-nombre .t-no, .t-cerrado .t-no { display: none; }
+.t-no-marcada .t-no { display: block; }
+.t-no-marcada .bienvenida, .t-no-marcada .t-clase, .t-no-marcada .t-fin { display: none; }
+.t-buscar[hidden], .t-lista[hidden], .t-lista li[hidden] { display: none; }
