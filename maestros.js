@@ -67,6 +67,7 @@
       "Es el resumen de toda la estaca: cuántos jóvenes están en edad de graduación, cuántos ya cumplen, con cuántos se está trabajando y cuántos no tienen maestro asignado. Aprieta cualquier número para ver quiénes son y cómo van."],
     supervisor: ["Panel de supervisores", ["Mira el resumen de todos los barrios. Aprieta un número para ver quiénes son.", "Entra a un barrio para ver lo mismo que sus maestros: a quiénes eligieron, qué tareas hay por revisar y cómo va cada joven.", "Para ver otro barrio, aprieta su nombre arriba. Este resumen sale cada vez que entras con tu clave.", "En <b>Estaca Ñuñoa</b> ves lo mismo que los líderes de estaca."], "Lo que elijas o quites le cambia también a los maestros de ese barrio. Lo que revises queda con tu nombre."],
     tareas: ["Tareas pendientes de revisar", ["Aprieta <b>Revisar</b> al lado del joven.", "Lee sus respuestas. Si subió una foto o un audio, ábrelo ahí mismo.", "Si está bien, aprieta <b>Marcar como revisado</b>.", "Si le falta algo, aprieta <b>Le falta completar</b> y avísale tú qué le falta."], "Cuando ya revisaste todo lo de un joven, desaparece de esta lista."],
+    claveJoven: ["Corregir su clave", ["Úsalo solo si el joven no puede entrar a la página.", "Pregúntale cuál es su clave correcta y aprieta <b>Corregir su clave</b>.", "Escribe los 8 números y aprieta <b>Guardar clave</b>."], "La clave que tenía antes deja de servir."],
     proyectos: ["Proyectos", ["Pídele al joven que te muestre el proyecto de la semana. Él no lo sube a la página.", "Busca esa semana y escribe en <b>¿Qué proyecto hizo?</b> lo que te mostró.", "Aprieta <b>Marcar proyecto como revisado</b>."], "Puede ser el que propone la página u otro parecido. Lo que escribas lo ve también la estaca.",
       "Cada semana de tareas termina con un proyecto, por ejemplo dar una noche de hogar. El joven se lo muestra a su maestro y el maestro anota aquí qué hizo. “Todavía no” quiere decir que su maestro no ha anotado ninguno."],
     elegir: ["Elegir jóvenes para trabajar", ["Marca a los jóvenes con quienes vas a trabajar.", "No tienes que apretar nada más: al marcar o desmarcar se guarda solo, y ahí mismo te dice <b>Guardado</b>.", "¿Quieres trabajar con otro alumno? Escribe su nombre en <b>Agregar a otro alumno</b> y aprieta <b>Agregar</b>. Si se puede graduar, queda arriba y una ventana te avisa.", "¿No quieres ver a alguien en la lista? Aprieta <b>Quitar</b>. Si se puede graduar, te pide confirmar y decir por qué.", "Avísales que ya pueden entrar a la página y hacer sus tareas."], "Solo los que marques tendrán las tareas abiertas. Si desmarcas a uno, se le cierran, pero no pierde lo que hizo. Un alumno que agregaste sale de la lista si lo desmarcas, y lo puedes volver a agregar abajo, igual que a los que quitaste. Los maestros del barrio comparten esta lista."],
@@ -600,7 +601,7 @@
     if (foco) { const x = $(`[data-avance="${foco}"]`, caja); x.closest("li").scrollIntoView({ block: "start", behavior: "instant" }); x.focus({ preventScroll: true }); }
   }
   function conFicha() {
-    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zg"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
+    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zh"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
   }
   async function ladoFicha(j, volver = null) {
     const nombre = alDerecho(j.nombre), aqui = location.hash === `#joven-${datos.jovenes.indexOf(j)}`;
@@ -780,7 +781,7 @@
     if (!partes.some(([v]) => v === parte)) parte = partes[0][0];
     const ver = () => ({ clases: traerClases, semestres: traerSemestres, lecturas: traerLecturas, evaluaciones: traer, respuestas: traer, proyectos: traerProyectos })[parte]();
     pintar(`${menu(vista === "elegir" ? "elegir" : "jovenes")}<button class="pm-link pm-volver" data-volver>‹ ${regreso ? "Volver" : vista === "elegir" ? "Elegir jóvenes para trabajar" : hoja()}</button>
-      <div class="pm-fijo"><h1>${esc(alDerecho(j.nombre))}</h1>${libro ? `<span>${TITULO[libro]}</span>` : ""}</div><p class="pm-suave">Barrio ${esc(j.barrio)}${j.otro ? ` · ${esc(j.situacion)}` : ""} · ${comoEsta(j)} · Tareas ${j.con?.length ? "abiertas" : "cerradas"}${datos.elige ? "" : ` · Trabaja con: ${esc((j.con || []).join(", ") || "nadie todavía")}`}</p>${datos.elige ? "" : `<p><button class="boton-borde" data-verficha>Ver ficha y descargarla en PDF</button></p>`}
+      <div class="pm-fijo"><h1>${esc(alDerecho(j.nombre))}</h1>${libro ? `<span>${TITULO[libro]}</span>` : ""}</div><p class="pm-suave">Barrio ${esc(j.barrio)}${j.otro ? ` · ${esc(j.situacion)}` : ""} · ${comoEsta(j)} · Tareas ${j.con?.length ? "abiertas" : "cerradas"}${datos.elige ? "" : ` · Trabaja con: ${esc((j.con || []).join(", ") || "nadie todavía")}`}</p>${datos.elige ? "" : `<p><button class="boton-borde" data-verficha>Ver ficha y descargarla en PDF</button></p>`}${datos.elige && datos.ingreso ? `<p class="pm-corrige"><button class="pm-link" data-corrige>Corregir su clave</button>${ayuda("claveJoven")}</p>` : ""}
       ${tabla(j) ? `<h2>Requisitos${ayuda("requisitos")}</h2><div id="pm-req">${tabla(j)}</div><h2>Por libro</h2>` : ""}
       ${cs.length ? `<div class="pm-tabs" id="pm-libros" role="tablist" aria-label="Libros">${cs.map((c) => `<button role="tab" data-libro="${c}" aria-selected="${c === libro}">${TITULO[c]}${datos.elige && j.libros[c].pendientes ? ` (${j.libros[c].pendientes})` : ""}</button>`).join("")}</div>
       ${anio ? `<p class="pm-suave">Cuando falta a una clase de 2027, hace esa misma clase en la página y la envía.${l.ultima ? ` Última vez: ${fecha(l.ultima)}.` : ""}</p>` : `<div class="pm-datos"><span><b>${l.clases} de ${l.debe}</b> clases recuperadas</span>${l.lectura ? `<span>Lectura: ${esc(l.lectura.charAt(0).toLowerCase() + l.lectura.slice(1).split(":")[0])}</span>` : ""}${l.ultima ? `<span>Última vez: ${fecha(l.ultima)}</span>` : ""}${l.final ? `<span><b>Ya envió el final</b></span>` : ""}</div>
@@ -792,7 +793,28 @@
     $$("[data-libro]").forEach((b) => b.addEventListener("click", () => { libro = b.dataset.libro; joven(); }));
     $$("[data-parte]").forEach((b) => b.addEventListener("click", () => { parte = b.dataset.parte; $$("[data-parte]").forEach((x) => x.setAttribute("aria-pressed", x === b)); $("#pm-ayuda").innerHTML = ayudaParte(parte); ver(); }));
     $("[data-verficha]")?.addEventListener("click", () => ladoFicha(j));
+    $("[data-corrige]")?.addEventListener("click", () => corregirClave(j));
     if (cs.length) ver();
+  }
+  // Si un joven no puede entrar a la página, su maestro le pone de nuevo la clave (Agu, 28 dic)
+  function corregirClave(j) {
+    const caja = alLado({ titulo: "Corregir su clave", dice: `<b>${esc(alDerecho(j.nombre))}.</b> Escribe la clave correcta. Son 8 números, sin puntos ni espacios.`,
+      cuerpo: `<form class="pm-corregir" novalidate><label for="pm-nueva">Clave correcta</label><input id="pm-nueva" inputmode="numeric" autocomplete="off" maxlength="10"><p class="pm-error" role="alert" hidden></p><button class="boton-rojo">Guardar clave</button></form>` });
+    const f = $("form", caja), campo = $("input", f), mal = $(".pm-error", f), b = $("button", f);
+    const di = (t) => { mal.textContent = t; mal.hidden = !t; if (t) campo.focus(); };
+    f.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const n = campo.value.replace(/\D/g, "");
+      if (n.length !== 8) return di("Tienen que ser 8 números.");
+      di(""); b.disabled = true; b.textContent = "Guardando…";
+      let r;
+      try { r = await api("maestroClave", { joven: j.nombre, barrio: j.barrio, clave: n }); } catch (e) { r = {}; }
+      if (r.error === "sesion") return cerrar(MENSAJES.sesion);
+      if (r.ok) { caja.innerHTML = `<p role="status"><b>Guardada.</b> Ya puede entrar con su nombre y esa clave. Si tenía la página abierta en otro aparato, va a tener que entrar de nuevo.</p>`; return; }
+      b.disabled = false; b.textContent = "Guardar clave";
+      di(r.error === "clave" ? "Esa clave no puede ser. Revisa los 8 números." : r.error === "permiso" ? "Solo sus maestros pueden corregirla." : SIN_RED);
+    });
+    campo.focus();
   }
   const ESTADO = { fue: "Fue", recuperada: "Recuperada", falto: "Faltó", nose: "No se sabe", enEso: "Recuperando" };
   const nombreClase = (t, crudo) => (crudo ? String : esc)(t.replace(/^(?![1-4] (?:Nefi|Samuel|Reyes|Cr[oó]nicas|Corintios|Tesalonicenses|Timoteo|Pedro|Juan)\b)(Lecc(i[oó]n)?\.? ?)?\d+:? \*?(?=[A-Za-zÁÉÍÓÚÑ1-4“])/, "").replace(/ \d{3}$/, ""));
@@ -1153,9 +1175,9 @@
     if (r && datos) ladoJovenes(r.g, r.b, r.foco);
   });
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zg"; s.onload = cargar;
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zh"; s.onload = cargar;
     if (DEMO27) {
-      const t = document.createElement("script"); t.src = "maestros-2027.js?v=20261228zg"; document.body.appendChild(t);
+      const t = document.createElement("script"); t.src = "maestros-2027.js?v=20261228zh"; document.body.appendChild(t);
       t.onload = async () => { await window.PANEL27.iniciar({ raiz, esc, cuantos, llano, alLado, pintar, partes, barra75, activa: () => en27 && !!datos, salir: () => { datos = null; entrada(); } }); document.body.appendChild(s); };
     } else document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
