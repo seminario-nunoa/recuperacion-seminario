@@ -598,8 +598,13 @@ body.tareas-cerradas #plan-aviso{display:block!important}
 /* (Agu, 27 dic) Al pasar de una página a otra, la nueva aparece de a poco */
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; } }
 
-/* Inicio: los cuatro libros en una fila; Nuevo Testamento 2027 "Próximamente", sin enlace (Agu, 28 dic) */
+/* Inicio: "Recupera un año" (2023 a 2026) y aparte "Tareas de 2027". 2023 y 2027 "Próximamente", sin enlace (Agu, 28 dic) */
 .ficha__img.img-nt{background-size:cover;background-position:50% 20%;background-image:linear-gradient(rgba(0,0,0,.30),rgba(0,0,0,.45)),url("https://www.churchofjesuschrist.org/imgs/0088njacqcx8y7q13h5j5hhwdbdkn3bfk63o49yl/full/!900,/0/default")}
 .mosaico--libros{grid-template-columns:repeat(4,1fr)}
 @media (max-width:1100px){.mosaico--libros{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:760px){.mosaico--libros{grid-template-columns:1fr}}
+.ficha__img.img-nt23{background-size:cover;background-position:50% 20%;background-image:linear-gradient(rgba(0,0,0,.30),rgba(0,0,0,.45)),url("https://www.churchofjesuschrist.org/imgs/hmibiq0p84ezu4uzxtnptqetfdqkw6ijkjziebvj/full/!900,/0/default")}
+.inicio-tit{margin:48px 0 0;font-size:28px;line-height:1.25}
+.inicio-tit + .mosaico,.inicio-tit + .ficha{margin-top:20px}
+.ficha--ancha{display:grid;grid-template-columns:minmax(0,2fr) 3fr;gap:26px;align-items:center}
+@media (max-width:760px){.ficha--ancha{grid-template-columns:1fr;gap:0}}
