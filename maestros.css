@@ -42,6 +42,10 @@
 .pm-pasaje[open] summary span:first-child::before { content: "▾"; }
 .pm-pasaje__cuerpo { padding: 0 18px 18px; }
 .pm-resp { margin: 0 0 16px; }
+.pm-trad { margin-top: 4px; }
+.pm-trad .pm-link { font-size: 14px; padding: 6px 0; }
+.pm-trad__de { font-size: 13px; color: #4c5558; margin: 2px 0 4px; }
+.pm-trad__texto .pm-resp__r { background: #fff; border: 1px solid #d5dcdf; }
 .pm-resp__p { font-size: 15px; color: #4c5558; margin: 0 0 4px; }
 .pm-resp__r { font-size: 17px; margin: 0; padding: 8px 14px; background: var(--gris-suave); border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .pm-doc { margin: 0 0 14px; }

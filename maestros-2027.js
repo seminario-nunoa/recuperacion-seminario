@@ -278,9 +278,10 @@ window.PANEL27 = (() => {
     if (!esta.isConnected) return; // la cerró mientras esperaba
     if (!r.ok) return void u.alLado({ ...cabeza, cuerpo: `<p class="pm-error" role="alert">${u.SIN_RED}</p>` });
     const xs = r.filas.filter((x) => x.semana === "Clase " + n), revisada = p.estado === "recuperada";
-    caja = u.alLado({ ...cabeza, cuerpo: `${xs.map((x) => x.archivo ? `<div class="pm-doc"><button class="boton-borde" data-doc="${u.esc(x.id)}">${x.archivo === "foto" ? "Ver foto" : "Escuchar audio"}</button></div>` : `<div class="pm-resp"><p class="pm-resp__p">${u.esc(x.pregunta)}</p><p class="pm-resp__r">${u.esc(x.respuesta) || "(La borró)"}</p></div>`).join("")}<p><a class="pm-link" href="${pagina(n)}" target="_blank" rel="noopener">Ver clase ↗</a></p>
+    caja = u.alLado({ ...cabeza, cuerpo: `${xs.map((x) => x.archivo ? `<div class="pm-doc"><button class="boton-borde" data-doc="${u.esc(x.id)}">${x.archivo === "foto" ? "Ver foto" : "Escuchar audio"}</button></div>` : `<div class="pm-resp"><p class="pm-resp__p">${u.esc(x.pregunta)}</p><p class="pm-resp__r">${u.esc(x.respuesta) || "(La borró)"}</p>${u.botonTraducir(x)}</div>`).join("")}<p><a class="pm-link" href="${pagina(n)}" target="_blank" rel="noopener">Ver clase ↗</a></p>
       ${revisada ? `<p class="pm-suave">Ya está revisada.</p>` : ""}${edita() ? `<div class="pm-botones">${revisada ? "" : `<button class="boton-rojo" data-pone="Revisada">Marcar como revisado</button>`}${p.estado === "completar" ? "" : `<button class="boton-borde" data-pone="Por completar">Le falta completar</button>`}</div>` : ""}` });
     caja.querySelectorAll("[data-doc]").forEach((b) => b.addEventListener("click", () => u.abrirDoc(b)));
+    u.escucharTraducir(caja, { joven: j.guardado, barrio: j.barrio, libro: "T27" });
     caja.querySelectorAll("[data-pone]").forEach((b) => b.addEventListener("click", async () => {
       const bs = [...caja.querySelectorAll("[data-pone]")]; bs.forEach((x) => { x.disabled = true; }); caja.querySelector(".pm-error")?.remove();
       let g; guardando++;

@@ -1544,6 +1544,7 @@
     escucharTarjetas(caja, gs, leido);
   }
   function escucharTarjetas(caja, gs, leido) {
+    escucharTraducir(caja, { joven: actual.nombre, barrio: actual.barrio, libro });
     $$(".pm-pasaje", caja).forEach((el) => {
       const x = gs[+el.dataset.g];
       $("textarea", el)?.addEventListener("input", (ev) => { x.comentario = ev.target.value; }); // no se pierde al cambiar el filtro
@@ -1551,12 +1552,52 @@
       $$("[data-doc]", el).forEach((b) => b.addEventListener("click", () => abrirDoc(b)));
     });
   }
+  /* ---------- Traducir al español (Agu, 29 dic) ----------
+     El botón sale solo si la respuesta está escrita en otro idioma: se decide por lo que escribió, no por el idioma de su página.
+     Traduce la misma planilla (maestroTraducir); la respuesta del joven se ve siempre y no se cambia. */
+  const PALABRAS_DE = {
+    es: "me ser el la los las y que de en es con por para no se lo le mi su del al como más pero porque yo él ella nos cuando muy también está soy tengo puedo siempre nunca hacer así aunque nosotros dios señor jesucristo".split(" "),
+    pt: "não nao você voce é uma um com em do da dos das no na que eu ele ela meu minha muito também mais mas porque quando estou tenho posso sempre nós são isso foi ao pelo pela ajuda jesus senhor deus orar aprendi vou sei sim".split(" "),
+    fr: "le la les des et est je tu il elle nous vous ils que qui ne pas une un dans pour avec mon ma mes sur plus mais parce quand très aussi suis ai peux toujours dieu seigneur jésus vais".split(" "),
+    en: "the and is are i to of in that it you he she we they my for with not but because when very also am have can always god lord jesus will be this what do does".split(" "),
+    ht: "mwen ou li nou yo nan pou pa ak se ki sa gen lè paske bondye jezi anpil toujou konnen fè".split(" ")
+  };
+  const SOLO = Object.fromEntries(Object.entries(PALABRAS_DE).map(([idioma, ps]) => [idioma, new Set(ps.filter((p) => !Object.entries(PALABRAS_DE).some(([k, v]) => k !== idioma && v.includes(p))))]));
+  function otroIdioma(texto) {
+    const t = String(texto || "").toLowerCase().replace(/’/g, "'");
+    if (/[\u0370-\u1fff\u2e80-\u9fff\uac00-\ud7af]/.test(t)) return true; // otro alfabeto
+    const ws = t.match(/[\p{L}]+/gu) || [], puntos = {};
+    for (const k in SOLO) puntos[k] = ws.filter((w) => SOLO[k].has(w)).length;
+    // Letras y apóstrofos que el español no usa
+    puntos.pt += (t.match(/[ãõ]|[âê]/g) || []).length * 2;
+    puntos.fr += (t.match(/[èêùçœ]|(^|\s)[cdjlmnst]'|qu'/g) || []).length;
+    const es = puntos.es + (t.match(/[ñ¿¡]|ción(?!\p{L})/gu) || []).length * 2;
+    return Math.max(puntos.pt, puntos.fr, puntos.en, puntos.ht) > es;
+  }
+  const botonTraducir = (f) => f.respuesta && otroIdioma(f.respuesta) ? `<div class="pm-trad" data-trad="${esc(f.id)}"><button type="button" class="pm-link" aria-expanded="false">Traducir al español</button><div class="pm-trad__texto" hidden></div></div>` : "";
+  // de: de quién son ({ joven, barrio, libro }). La planilla revisa que quien pide pueda ver esas respuestas
+  function escucharTraducir(caja, de) {
+    $$("[data-trad]", caja).forEach((d) => {
+      const b = $("button", d), t = $(".pm-trad__texto", d);
+      b.addEventListener("click", async () => {
+        if (t.textContent) { t.hidden = !t.hidden; b.textContent = t.hidden ? "Traducir al español" : "Ocultar traducción"; b.setAttribute("aria-expanded", !t.hidden); return; }
+        b.disabled = true; b.textContent = "Traduciendo…"; $(".pm-error", d)?.remove();
+        let r;
+        try { r = await api("maestroTraducir", { ...de, ids: [d.dataset.trad] }); } catch (e) { r = {}; }
+        b.disabled = false;
+        const texto = r.ok && r.textos && r.textos[d.dataset.trad];
+        if (!texto) { b.textContent = "Traducir al español"; d.insertAdjacentHTML("beforeend", `<p class="pm-error" role="alert">${r.error === "sesion" ? MENSAJES.sesion : "No se pudo traducir. Inténtalo de nuevo en un rato."}</p>`); return; }
+        t.innerHTML = `<p class="pm-trad__de">Traducción automática</p><p class="pm-resp__r" lang="es"></p>`;
+        t.lastElementChild.textContent = texto; t.hidden = false; b.textContent = "Ocultar traducción"; b.setAttribute("aria-expanded", "true");
+      });
+    });
+  }
   function tarjeta(x, i) {
     const [clase, texto] = estadoDe(x), docs = x.filas.filter((f) => f.archivo);
     const resp = x.filas.filter((f) => !f.archivo).map((f) => {
       if (/-diario$/.test(f.id)) return `<p class="pm-suave">${docs.length ? "Lo hizo en su diario o en audio." : "Dijo que lo hizo en su diario, pero no ha subido foto ni audio."}</p>`;
       const p = f.pregunta.startsWith(x.pasaje + " · ") ? f.pregunta.slice(x.pasaje.length + 3) : f.pregunta;
-      return `<div class="pm-resp"><p class="pm-resp__p">${esc(p)}</p><p class="pm-resp__r">${f.respuesta ? esc(f.respuesta) : "<em>Borró esta respuesta.</em>"}</p></div>`;
+      return `<div class="pm-resp"><p class="pm-resp__p">${esc(p)}</p><p class="pm-resp__r">${f.respuesta ? esc(f.respuesta) : "<em>Borró esta respuesta.</em>"}</p>${botonTraducir(f)}</div>`;
     }).join("");
     return `<details class="pm-pasaje" data-g="${i}"${x.pendiente && datos.elige ? " open" : ""}><summary><span>${esc(x.pasaje)}</span><span class="pm-etq pm-etq--${clase}">${texto}</span></summary>
       <div class="pm-pasaje__cuerpo">${resp}
@@ -1614,7 +1655,7 @@
     mostrar();
     if (r) reabrir(r);
   });
-  window.PANEL27.iniciar({ raiz, esc, cuantos, llano, alDerecho, alLado, pintar, partes, espera, reintentar, api, abrirDoc, SIN_RED, entrar: () => { en27 = true; enInicio = false; mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); }, activa: () => en27 && !enInicio && !!datos, cerrada: () => cerrar(MENSAJES.sesion), salir,
+  window.PANEL27.iniciar({ raiz, esc, cuantos, llano, alDerecho, alLado, pintar, partes, espera, reintentar, api, abrirDoc, SIN_RED, entrar: () => { en27 = true; enInicio = false; mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); }, activa: () => en27 && !enInicio && !!datos, cerrada: () => cerrar(MENSAJES.sesion), salir, botonTraducir, escucharTraducir,
     barrio: () => [...new Set(datos.jovenes.map((j) => j.barrio))].join(", "), verBarrio: () => verBarrio, guardado });
   if (EJEMPLO) {
     const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261229z"; s.onload = cargar;
