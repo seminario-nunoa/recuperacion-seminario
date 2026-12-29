@@ -854,16 +854,32 @@
   }
   // Videos de cómo se usa la página (Agu, 28 dic). Se graban al final: agregarlos aquí como ["Título", "enlace", "de qué se trata"]
   const VIDEOS = [
-    ["1. Entrar y conocer el panel", "videos/1-entrar.mp4?v=2", "Maestros · 1:29"],
-    ["2. Elegir a tus jóvenes", "videos/2-elegir.mp4?v=2", "Maestros · 1:07"],
-    ["3. Revisar las tareas", "videos/3-revisar.mp4?v=2", "Maestros · 1:15"],
-    ["4. Cómo van tus jóvenes", "videos/4-como-van.mp4?v=2", "Maestros · 1:04"],
-    ["5. Anotar los proyectos", "videos/5-proyectos.mp4?v=2", "Maestros · 59 segundos"],
-    ["6. Las tareas de 2027", "videos/6-tareas-2027.mp4?v=2", "Maestros · 1:02"],
-    ["El panel de la estaca", "videos/lideres-estaca.mp4?v=2", "Para líderes de estaca · 1:13"]
+    ["1. Entrar y conocer el panel", "videos/1-entrar.mp4?v=3", "Maestros · 1:29"],
+    ["2. Elegir a tus jóvenes", "videos/2-elegir.mp4?v=3", "Maestros · 1:07"],
+    ["3. Revisar las tareas", "videos/3-revisar.mp4?v=3", "Maestros · 1:15"],
+    ["4. Cómo van tus jóvenes", "videos/4-como-van.mp4?v=3", "Maestros · 1:04"],
+    ["5. Anotar los proyectos", "videos/5-proyectos.mp4?v=3", "Maestros · 59 segundos"],
+    ["6. Las tareas de 2027", "videos/6-tareas-2027.mp4?v=3", "Maestros · 1:02"],
+    ["El panel de la estaca", "videos/lideres-estaca.mp4?v=3", "Para líderes de estaca · 1:13"]
   ];
+  // Se ven aquí mismo, como los videos de las tareas: primero la portada, y el video carga recién al apretarla (Agu, 29 dic)
   function ladoVideos() {
-    alLado({ titulo: "Videos: cómo funciona la página", dice: "Videos cortos para aprender a usar el panel.", cuerpo: VIDEOS.length ? `<ul class="pm-videos">${VIDEOS.map(([t, u, d]) => `<li><a class="pm-link" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a><small>${esc(d)}</small></li>`).join("")}</ul>` : `<p>Todavía no hay videos. Los estamos preparando y van a aparecer aquí.</p><p class="pm-suave">Mientras tanto, aprieta el signo ? de cada parte para ver qué hacer.</p>` });
+    // El de líderes de estaca solo lo ven ellos (y supervisores), primero; los de maestros van debajo (Agu, 29 dic)
+    const esEstaca = (v) => v[1].includes("lideres-estaca");
+    const lista = (vs) => `<ul class="pm-videos">${vs.map(([t, u, d]) => `<li><div class="pm-video"><button type="button" data-video="${esc(u)}" aria-label="Ver el video: ${esc(t)}"><img src="${esc(u.replace(".mp4", ".jpg"))}" alt="" width="960" height="540" loading="lazy"><span aria-hidden="true"></span></button></div><b>${esc(t)}</b><small>${esc(d)}</small></li>`).join("")}</ul>`;
+    const maestros = VIDEOS.filter((v) => !esEstaca(v));
+    const videos = datos.supervisor ? `${lista(VIDEOS.filter(esEstaca))}<h3 class="pm-videos__titulo">Videos para maestros</h3>${lista(maestros)}` : lista(maestros);
+    const caja = alLado({ titulo: "Videos: cómo funciona la página", dice: "Videos cortos para aprender a usar el panel.", medio: true, cuerpo: VIDEOS.length ? videos : `<p>Todavía no hay videos. Los estamos preparando y van a aparecer aquí.</p>` });
+    $$("[data-video]", caja).forEach((b) => b.addEventListener("click", () => {
+      const [t, u] = VIDEOS.find((x) => x[1] === b.dataset.video), v = document.createElement("video");
+      v.controls = true; v.autoplay = true; v.playsInline = true; v.title = t; v.poster = u.replace(".mp4", ".jpg"); v.src = u;
+      // Al partir uno, se detienen los demás; al cerrar la ventana, todos.
+      v.addEventListener("play", () => $$("video", caja).forEach((x) => { if (x !== v) x.pause(); }));
+      v.addEventListener("error", () => { v.parentNode.innerHTML = `<p class="pm-error" role="alert">No se pudo cargar el video. Revisa tu internet, cierra esta ventana y vuelve a abrirla.</p>`; });
+      b.closest("dialog").addEventListener("close", () => v.pause(), { once: true });
+      b.replaceWith(v);
+      v.focus();
+    }));
   }
   // Cada cuadro de la página del joven abre su detalle al lado (Agu, 28 dic)
   function ladoCuadro(j, c, que, volver = null) {

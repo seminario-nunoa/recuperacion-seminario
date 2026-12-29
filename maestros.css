@@ -421,7 +421,14 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 .pm-req--dice td .pm-link, .pm-lleva td .pm-link { font: inherit; color: inherit; text-align: inherit; text-decoration: underline; text-decoration-color: #b9c3c6; text-underline-offset: 4px; } .pm-req--dice td .pm-link:hover, .pm-lleva td .pm-link:hover { text-decoration-color: currentColor; } .pm-lleva td .pm-si { color: #0a6130; font-weight: 700; }
 .pm-lect li label { display: inline-flex; vertical-align: middle; padding: 6px 10px 6px 0; cursor: pointer; } .pm-lect input { width: 20px; height: 20px; margin: 0; } .pm-lect li small { display: block; margin-left: 30px; color: #5a6366; } .pm-lect li small:empty { display: none; }
 .pm-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.pm-videos { list-style: none; margin: 0; padding: 0; } .pm-videos li { padding: 12px 0; border-bottom: 1px solid #e3e7e8; } .pm-videos small { display: block; color: #5a6366; }
+.pm-videos { list-style: none; margin: 0; padding: 0; } .pm-videos li { padding: 4px 0 20px; } .pm-videos li + li { border-top: 1px solid #e3e7e8; padding-top: 20px; }
+.pm-videos__titulo { margin: 8px 0 14px; padding-top: 18px; border-top: 2px solid #cfd5d7; font-size: 19px; }
+.pm-videos b { display: block; margin-top: 10px; } .pm-videos small { display: block; color: #5a6366; }
+.pm-video { aspect-ratio: 16 / 9; border: 1px solid #cfd5d7; background: #fff; } .pm-video video, .pm-video img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pm-video button { display: block; position: relative; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.pm-video button span { position: absolute; right: 3%; bottom: 6%; width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,.6); }
+.pm-video button span::after { content: ""; position: absolute; left: 17px; top: 14px; border-left: 14px solid #fff; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+.pm-video button:hover span { background: var(--pfj-azul); }
 /* Bienvenida mientras no han elegido a nadie */
 .pm-bienvenida { margin-bottom: 26px; } .pm-bienvenida > p { margin: 6px 0 0; } .pm-bienvenida > p:last-child { margin-top: 22px; }
 .pm-bienvenida ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 32px; margin: 20px 0 0; padding: 0; list-style: none; counter-reset: paso; }
