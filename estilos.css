@@ -266,6 +266,7 @@ blockquote { margin: 0 0 18px; padding: 0 0 0 18px; border-left: 3px solid var(-
 .video--pendiente .poster:not(.poster--hero) { background: var(--gris-suave); }
 .video--pendiente .poster::after { content: "Video próximamente"; position: absolute; left: 12px; bottom: 10px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--gris-medio); }
 :lang(fr) .video--pendiente .poster::after { content: "Vidéo bientôt disponible"; }
+:lang(pt) .video--pendiente .poster::after { content: "Vídeo em breve"; }
 :lang(en) .video--pendiente .poster::after { content: "Video coming soon"; }
 .poster--hero.poster::after, .video--pendiente .poster--hero::after { color: #fff; }
 
