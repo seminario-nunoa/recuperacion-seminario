@@ -452,3 +452,4 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 .pm-por ul[hidden] { display: none; } .pm-por li { margin: 0; } .pm-por li button { width: 100%; padding: 10px 18px; min-height: 44px; text-align: left; font-size: 15px; } .pm-por li button:hover, .pm-por li button:focus-visible { background: #eef5f9; text-decoration: none; }
 @media (max-width: 760px) { .pm-por ul { right: auto; left: 0; } }
 @media (hover: hover) and (pointer: fine) { .pm-por [data-por] { padding-right: 0; background: none; } }
+.pm-estaca th small { display: block; font-weight: 400; }
