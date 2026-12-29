@@ -386,11 +386,16 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 /* Inicio común de las dos partes, con el orden de un portal de la Iglesia */
 .pm { overflow-x: clip; } .pm h1 { overflow-wrap: break-word; text-wrap: balance; }
 .pm-menu:has(+ .pm-comun) { margin-bottom: 0; border-bottom: 0; } .pm-menu:has(+ .pm-comun) button { border: 1px solid #7c8689; border-radius: 3px; min-height: 44px; padding: 8px 18px; font-weight: 600; color: var(--texto); }
-.pm-comun__banda { height: clamp(130px, 20vw, 360px); margin: 0 calc(50% - 50vw); background: #d9c49a url("https://www.churchofjesuschrist.org/imgs/hmibiq0p84ezu4uzxtnptqetfdqkw6ijkjziebvj/full/!1920,/0/default") 50% 5% / cover; }
-.pm-comun h1 { margin: 34px 0 14px; text-align: center; } .pm-comun > p { max-width: 800px; margin-inline: auto; text-align: center; text-wrap: balance; } .pm-comun > p:not(.pm-suave) { font-size: 18px; line-height: 1.6; }
-.pm-comun__partes { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin: 34px 0 26px; }
-.pm-comun .pm-tarjeta { display: flex; flex-direction: column; margin: 0; padding: 0; border: 0; } .pm-comun .pm-tarjeta p { margin: 0 0 12px; text-wrap: pretty; } .pm-comun h2 { margin: 0 0 8px; font-size: 22px; }
-.pm-comun__foto { height: 170px; margin-bottom: 16px; border-radius: 4px; background: #c9d3d6 50% 6% / cover; }
-.pm-comun__foto--anios { background-image: url("https://www.churchofjesuschrist.org/imgs/466cf64b39c511eda318eeeeac1ec9fe82418d0f/full/!900,/0/default"); } .pm-comun__foto--clases { background-image: url("https://www.churchofjesuschrist.org/imgs/0088njacqcx8y7q13h5j5hhwdbdkn3bfk63o49yl/full/!900,/0/default"); }
-.pm-comun .pm-comun__cuando { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--pfj-azul); } .pm-comun .pm-comun__hoy { padding-top: 12px; border-top: 1px solid #dfe4e6; } .pm-comun .boton-rojo { width: 100%; margin-top: auto; }
-@media (max-width: 760px) { .pm-comun h1 { margin-top: 24px; } .pm-comun > p:not(.pm-suave) { font-size: 16px; } .pm-comun__partes { grid-template-columns: 1fr; gap: 34px; margin-top: 26px; } .pm-comun__foto { height: 130px; } }
+.pm-comun__saludo { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 340px; margin: 20px 0 30px; padding: 0 8% 32px; text-align: center; color: #fff; background: linear-gradient(rgba(0,0,0,.05) 30%, rgba(0,0,0,.74)), #6d5c40 url("https://www.churchofjesuschrist.org/imgs/hmibiq0p84ezu4uzxtnptqetfdqkw6ijkjziebvj/full/!1920,/0/default") 50% 8% / cover; }
+.pm .pm-comun__saludo h1 { margin: 0; color: #fff; text-shadow: 0 1px 10px rgba(0,0,0,.65); text-wrap: balance; } .pm-comun__saludo p { margin: 10px 0 0; font-size: 18px; text-shadow: 0 1px 8px rgba(0,0,0,.75); }
+.pm-comun__cuerpo { display: grid; grid-template-columns: 2fr 1fr; gap: 34px; margin-bottom: 30px; } .pm .pm-comun h2 { margin: 0 0 14px; font: 700 15px/1.4 "Open Sans", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.pm-comun__partes { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.pm .pm-comun__parte { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; padding: 0 0 22px; border: 0; border-bottom: 1px solid #b9c2c5; border-radius: 0; background: none; color: #4c5457; font: 400 16px/1.5 "Open Sans", sans-serif; text-align: left; cursor: pointer; }
+.pm-comun__parte b { margin: 14px 0 6px; font: italic 700 21px/1.3 "Open Sans", sans-serif; color: #333; } .pm-comun__parte:hover b, .pm-comun__directo button:hover { text-decoration: underline; }
+.pm-comun__foto { aspect-ratio: 16 / 8.4; background: #c9d3d6 50% 12% / cover; } .pm-comun__foto--anios { background-image: url("https://www.churchofjesuschrist.org/imgs/466cf64b39c511eda318eeeeac1ec9fe82418d0f/full/!900,/0/default"); } .pm-comun__foto--clases { background-image: url("https://www.churchofjesuschrist.org/imgs/0088njacqcx8y7q13h5j5hhwdbdkn3bfk63o49yl/full/!900,/0/default"); }
+.pm-comun__hoy { margin-top: 8px; font-size: 15px; font-weight: 600; color: var(--pfj-azul); }
+.pm .pm-comun__directo button { display: block; width: 100%; min-height: 48px; padding: 12px 0; border: 0; border-bottom: 1px solid #b9c2c5; border-radius: 0; background: none; font: 700 16px/1.4 "Open Sans", sans-serif; color: #333; text-align: left; cursor: pointer; }
+@media (max-width: 760px) {
+  .pm-comun__saludo { height: auto; margin: 16px 0 26px; padding: 0; background: none; color: inherit; } .pm-comun__saludo::before { content: ""; width: 100%; height: 170px; margin-bottom: 16px; background: #d9c49a url("https://www.churchofjesuschrist.org/imgs/hmibiq0p84ezu4uzxtnptqetfdqkw6ijkjziebvj/full/!1200,/0/default") 50% 8% / cover; }
+  .pm .pm-comun__saludo h1 { color: inherit; text-shadow: none; } .pm-comun__saludo p { font-size: 16px; color: #4c5457; text-shadow: none; } .pm-comun__cuerpo, .pm-comun__partes { grid-template-columns: 1fr; gap: 28px; }
+}

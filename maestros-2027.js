@@ -96,7 +96,7 @@ window.PANEL27 = (() => {
     const js = datos.jovenes, deben = js.filter(debe).length, porVer = js.reduce((n, j) => n + con(j, "revisar").length, 0);
     if (!datos.supervisor?.barrio || !ultima) ultima = !js.length ? "Parte en marzo. Las clases empiezan el lunes 8 y los inscritos van a aparecer solos, desde WISE."
       : `${u.cuantos(js.length, "inscrito", "inscritos")}, y ${deben} ${deben === 1 ? "debe" : "deben"} tareas.${datos.elige && porVer ? ` Hay ${u.cuantos(porVer, "tarea", "tareas")} por revisar.` : ""}`;
-    if (caja.isConnected) caja.innerHTML = `<b>Hoy:</b> ${ultima}`;
+    if (caja.isConnected) caja.textContent = ultima;
   }
   function ladoDeben(js) {
     const bs = porBarrio(js), filas = (xs) => `<ul class="pm-porver">${xs.map((j) => `<li><span><b>${u.esc(j.nombre)}</b><small>Debe ${u.cuantos(debe(j), "tarea", "tareas")}</small></span><button class="boton-borde" data-i="${datos.jovenes.indexOf(j)}" aria-label="Ver las tareas de ${u.esc(j.nombre)}">Ver</button></li>`).join("")}</ul>`;
