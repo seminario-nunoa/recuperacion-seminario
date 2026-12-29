@@ -615,6 +615,9 @@ body.tareas-cerradas #plan-aviso{display:block!important}
 .entrada-maestros{gap:12px;align-items:center}
 .entrada-maestros b{font-size:16px;line-height:1.25;text-align:right}
 .entrada-maestros a{white-space:nowrap}
+/* Quién entró: al final, como sesión abierta y no como botón (Agu, 29 dic) */
+.po-sesion{display:inline-flex;align-items:center;gap:7px;margin-left:4px;padding-left:16px;border-left:1px solid #d5dadc;color:#5a6366;font-size:15px;line-height:1.25}
+.po-sesion svg{flex:none;width:28px;height:28px;padding:5px;border-radius:50%;background:#eef1f2;fill:currentColor}
 .entrada-maestros a[aria-current]{background:var(--enlace);border-color:var(--enlace);color:#fff}
 .po-hola{text-align:center;font-weight:400;margin:28px 20px -30px}
 .po-entrar{max-width:440px;margin:5vh auto 0;padding:0 20px;min-height:62vh}

@@ -141,7 +141,7 @@
     const esInicio = /(^|\/)(index(-pt)?\.html)?$/.test(location.pathname) && !location.pathname.includes("/tareas-2027/");
     const ini = esInicio ? "" : `<a href="${inicio()}">${T("Inicio", "Início")}</a>`;
     nav.innerHTML = selector() + (ses
-      ? `${ini}${RECORRE ? `<b>${esc(VISTA.quien || T("Líderes de estaca", "Líderes da estaca"))}</b><a href="#" data-panel>${T("Volver al panel", "Voltar ao painel")}</a>` : `<b>${esc(ses.corto)}</b>`}${ses.estaca ? "" : `<a href="${RAIZ}portal.html"${EN_PORTAL ? ' aria-current="page"' : ""}>${T("Mi portal", "Meu portal")}</a>`}${VISTA ? "" : `<a href="#" data-salir>${T("Salir", "Sair")}</a>`}`
+      ? `${ini}${RECORRE ? `<a href="#" data-panel>${T("Volver al panel", "Voltar ao painel")}</a><span class="po-sesion" title="${T("Entraste como", "Você entrou como")}"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>${esc(VISTA.quien || T("Líderes de estaca", "Líderes da estaca"))}</span>` : `<b>${esc(ses.corto)}</b>`}${ses.estaca ? "" : `<a href="${RAIZ}portal.html"${EN_PORTAL ? ' aria-current="page"' : ""}>${T("Mi portal", "Meu portal")}</a>`}${VISTA ? "" : `<a href="#" data-salir>${T("Salir", "Sair")}</a>`}`
       : EN_PORTAL ? ini : `<a href="${RAIZ}maestros.html">${T("Panel de maestros", "Painel de professores")}</a><a href="${RAIZ}portal.html${PT ? "?ir=index-pt.html" : ""}">${T("Portal estudiantes", "Portal dos alunos")}</a>`);
     nav.querySelectorAll("[data-idioma-ir]").forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); cambiarIdioma(a.dataset.idiomaIr); }));
     nav.querySelector("[data-panel]")?.addEventListener("click", (ev) => { ev.preventDefault(); volverAlPanel(); });
