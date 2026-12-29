@@ -453,3 +453,6 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 @media (max-width: 760px) { .pm-por ul { right: auto; left: 0; } }
 @media (hover: hover) and (pointer: fine) { .pm-por [data-por] { padding-right: 0; background: none; } }
 .pm-estaca th small { display: block; font-weight: 400; }
+/* La estaca tiene más pestañas arriba: un poco más de ancho para que quepan en una línea (Agu, 29 dic) */
+.pm-ancho:has(.pm-por) { max-width: 1080px; } @media (min-width: 1000px) { .pm-partes:has(.pm-por) { gap: 0 21px; } }
+.pm .pm-enlinea { display: inline; min-height: 0; padding: 0; }
