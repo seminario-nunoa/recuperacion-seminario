@@ -15,7 +15,7 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const plano = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
   let ses = leer(K); // { sesion, nombre: "Nombres Apellidos", corto: "Nombre Apellido", barrio, estaca, portal }
-  // (Agu, 28 y 29 dic) La misma página en varios idiomas: arriba dice "Idioma" y todos quedan a la vista.
+  // (Agu, 28 y 29 dic) La misma página en varios idiomas: arriba hay una pestaña "Idioma" con la lista.
   // Aquí se anota qué páginas ya están publicadas en cada idioma: el selector solo muestra los que existen para esa página.
   const PARES = { "index.html": "index-pt.html", "nuevo-testamento.html": "novo-testamento.html", "libro-de-mormon.html": "livro-de-mormon.html", "antiguo-testamento.html": "velho-testamento.html", "doctrina-y-convenios.html": "doutrina-e-convenios.html" };
   const PARES_FR = { "index.html": "index-fr.html", "antiguo-testamento.html": "ancien-testament.html", "libro-de-mormon.html": "livre-de-mormon.html", "nuevo-testamento.html": "nouveau-testament.html", "doctrina-y-convenios.html": "doctrine-et-alliances.html" };
@@ -123,12 +123,31 @@
     sessionStorage.setItem(K_SITIO, JSON.stringify(s || {}));
     location.replace(RAIZ + enOtro(a, PAGINA) + location.search + (s && s.id ? "#" + s.id : ""));
   }
+  // (Agu, 29 dic) Arriba queda solo la pestaña "Idioma"; la lista se despliega, como "Vista por barrio" del panel
+  const GLOBO = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9S14.5 18.4 12 21c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></svg>';
   function selector() {
     const aqui = EN_PORTAL ? ID : PAG_ID;
     const hay = Object.keys(NOMBRE_ID).filter((id) => id === aqui || enOtro(id, EN_PORTAL ? "index.html" : PAGINA));
-    const op = (id) => id === aqui ? `<b lang="${id}" aria-current="true">${NOMBRE_ID[id]}</b>` : `<a href="#" lang="${id}" data-idioma-ir="${id}">${NOMBRE_ID[id]}</a>`;
-    return `<span class="idiomas" role="group" aria-label="${T("Idioma de la página", "Idioma da página", "Langue de la page", "Page language")}"><span>${T("Idioma:", "Idioma:", "Langue :", "Language:")}</span>${hay.map(op).join('<i aria-hidden="true">|</i>')}</span>`;
+    const op = (id) => `<li><button type="button" lang="${id}" data-idioma-ir="${id}"${id === aqui ? ' aria-current="true"' : ""}>${NOMBRE_ID[id]}</button></li>`;
+    return `<span class="idiomas"><button type="button" class="idiomas__tab" data-idiomas aria-expanded="false" aria-controls="idiomas-lista">${GLOBO}<span>${T("Idioma", "Idioma", "Langue", "Language")}</span></button><ul id="idiomas-lista" hidden>${hay.map(op).join("")}</ul></span>`;
   }
+  // Con mouse se abre al pasar o al hacer clic; al tacto y con teclado, al apretar. Se cierra afuera, con Escape o al salir con Tab
+  function idiomas(si) {
+    const b = document.querySelector("[data-idiomas]"); if (!b) return;
+    b.setAttribute("aria-expanded", si); document.getElementById("idiomas-lista").hidden = !si;
+  }
+  let cierraIdiomas;
+  const conMouse = (ev) => ev.pointerType === "mouse" && ev.target.closest?.(".idiomas");
+  document.addEventListener("click", (ev) => {
+    const op = ev.target.closest?.("[data-idioma-ir]");
+    if (op) { idiomas(false); if (!op.hasAttribute("aria-current")) cambiarIdioma(op.dataset.idiomaIr); else document.querySelector("[data-idiomas]").focus(); return; }
+    const tab = ev.target.closest?.("[data-idiomas]");
+    idiomas(!!tab && (tab.getAttribute("aria-expanded") === "false" || (ev.pointerType === "mouse" && ev.detail > 0)));
+  });
+  document.addEventListener("pointerover", (ev) => { if (conMouse(ev)) { clearTimeout(cierraIdiomas); idiomas(true); } });
+  document.addEventListener("pointerout", (ev) => { const c = conMouse(ev); if (c && !c.contains(ev.relatedTarget)) cierraIdiomas = setTimeout(() => idiomas(false), 250); });
+  document.addEventListener("focusout", (ev) => { const c = ev.target.closest?.(".idiomas"); if (c && ev.relatedTarget && !c.contains(ev.relatedTarget)) idiomas(false); });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && document.querySelector("[data-idiomas][aria-expanded=true]")) { idiomas(false); document.querySelector("[data-idiomas]").focus(); } });
   // Después de cambiar: vuelve al mismo lugar y sube a la planilla lo último que escribió
   try {
     const s = JSON.parse(sessionStorage.getItem(K_SITIO) || "null"); sessionStorage.removeItem(K_SITIO);
@@ -152,7 +171,6 @@
     nav.innerHTML = selector() + (ses
       ? `${ini}${RECORRE ? `<a href="#" data-panel>${T("Volver al panel", "Voltar ao painel", "Retour au panneau", "Back to the panel")}</a><span class="po-sesion" title="${T("Entraste como", "Você entrou como", "Connecté en tant que", "Signed in as")}"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>${esc(VISTA.quien || T("Líderes de estaca", "Líderes da estaca", "Dirigeants de pieu", "Stake leaders"))}</span>` : `<b>${esc(ses.corto)}</b>`}${ses.estaca ? "" : `<a href="${RAIZ}portal.html"${EN_PORTAL ? ' aria-current="page"' : ""}>${T("Mi portal", "Meu portal", "Mon portail", "My Portal")}</a>`}${VISTA ? "" : `<a href="#" data-salir>${T("Salir", "Sair", "Sortir", "Sign out")}</a>`}`
       : EN_PORTAL ? ini : `<a href="${RAIZ}maestros.html">${T("Panel de maestros", "Painel de professores", "Panneau des instructeurs", "Teacher Panel")}</a><a href="${RAIZ}portal.html${ID === "es" ? "" : "?ir=" + enOtro(ID, "index.html")}">${T("Portal estudiantes", "Portal dos alunos", "Portail des élèves", "Student Portal")}</a>`);
-    nav.querySelectorAll("[data-idioma-ir]").forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); cambiarIdioma(a.dataset.idiomaIr); }));
     nav.querySelector("[data-panel]")?.addEventListener("click", (ev) => { ev.preventDefault(); volverAlPanel(); });
     const s = nav.querySelector("[data-salir]");
     if (s) s.addEventListener("click", (ev) => { ev.preventDefault(); salir(s); }, { once: true });

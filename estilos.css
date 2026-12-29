@@ -669,15 +669,21 @@ body.tareas-cerradas #plan-aviso{display:block!important}
 .m-leccion .m-credito { font-size: 13px; line-height: 1.4; color: var(--gris-medio); margin: 6px 0 14px; }
 .m-leccion .m-vinculo { font-size: 14px; color: var(--gris-medio); margin: 8px 0 0; }
 
-/* Selector de idioma, arriba a la izquierda (Agu, 28 dic) */
-.entrada-maestros .idiomas{margin-right:auto;display:flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap}
-.entrada-maestros .idiomas a{padding:8px 0;border:0;font-weight:400;text-decoration:underline}
-.entrada-maestros .idiomas b{font-size:15px;font-weight:700}
-.entrada-maestros .idiomas i{color:#9aa3a6;font-style:normal}
-.entrada-maestros .idiomas > span{color:#5a6366}
-.entrada-maestros .idiomas small{font-size:12px}
-@media (max-width:760px){.entrada-maestros{flex-wrap:wrap;justify-content:flex-end}.entrada-maestros .idiomas{flex:1 0 100%}}
-@media (max-width:420px){.entrada-maestros .idiomas{gap:5px;font-size:14px}.entrada-maestros .idiomas b{font-size:14px}}
+/* Selector de idioma: una pestaña arriba a la izquierda que despliega la lista (Agu, 29 dic) */
+.entrada-maestros .idiomas{position:relative;margin-right:auto}
+.idiomas__tab{display:flex;align-items:center;gap:8px;padding:9px 14px;background:none;border:2px solid currentColor;border-radius:4px;color:var(--enlace);font:700 15px/1.6 "Open Sans",sans-serif;cursor:pointer}
+.idiomas__tab svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+.idiomas__tab::after{content:"";width:6px;height:6px;margin:-4px 2px 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.idiomas__tab[aria-expanded=true]::after{margin-top:4px;transform:rotate(225deg)}
+.idiomas ul{position:absolute;left:0;top:100%;z-index:55;min-width:100%;width:max-content;margin:0;padding:6px 0;list-style:none;background:#fff;border:1px solid #d5d9da;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.16)}
+.idiomas ul[hidden]{display:none}
+.idiomas li{margin:0}
+.idiomas li button{display:flex;align-items:center;justify-content:space-between;gap:24px;width:100%;min-width:180px;min-height:44px;padding:8px 18px;background:none;border:0;color:#212629;font:400 15px "Open Sans",sans-serif;text-align:left;cursor:pointer}
+.idiomas li button:hover,.idiomas li button:focus-visible{background:#eef5f9}
+.idiomas li button[aria-current]{font-weight:700;color:var(--enlace)}
+.idiomas li button[aria-current]::after{content:"✓"}
+.idiomas button:focus-visible{outline:3px solid var(--pfj-celeste);outline-offset:-3px}
+@media (max-width:760px){.entrada-maestros{flex-wrap:wrap;justify-content:flex-end}.idiomas__tab{padding:9px 10px}}
 
 /* Objetivo de la lección, tal como lo trae el manual */
 .m-leccion .m-objetivo { margin: 0 0 18px; }
