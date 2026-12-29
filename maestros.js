@@ -136,7 +136,7 @@
     barrios: ["Por barrio", [], "", "Los números de graduación, separados por barrio. Cuentan solo a los que en 2027 están en su último año. Aprieta un número para ver quiénes son."],
     libros: ["Libros que faltan por recuperar", [], "", "A cuántos de los que en 2027 están en su último año les falta completar cada libro. Cada año de Seminario corresponde a un libro. Aprieta uno para ver a quiénes les falta."],
     s5: ["Ya pasaron su 4.º año y se pueden graduar", [], "", "Son jóvenes que ya terminaron sus 4 años de Seminario sin completar los 4 créditos. Todavía pueden graduarse si recuperan lo que deben. Van aparte, para no mezclarlos con los que están en su último año en 2027."],
-    agregar: ["Agregar a otro alumno", ["Escribe su nombre o apellido. Salen los inscritos de tu barrio desde 2023, también los que ya salieron de Seminario.", "Aprieta <b>Agregar</b>. Queda marcado y se le abren las tareas.", "Si se puede graduar, queda en <b>Graduación</b> y una ventana te avisa."], "Si después lo desmarcas, sale de la lista, pero no pierde lo que hizo."],
+    agregar: ["Agregar a otro alumno", ["Escribe su nombre o apellido. Salen los inscritos de tu barrio desde 2023, también los que ya salieron de Seminario.", "Aprieta su nombre para ver, año por año, cómo va y qué le falta. Mirar no cambia nada.", "Aprieta <b>Agregar</b>. Queda marcado y se le abren las tareas.", "Si se puede graduar, queda en <b>Graduación</b> y una ventana te avisa."], "Si después lo desmarcas, sale de la lista, pero no pierde lo que hizo."],
     quitados: ["Los que quitaste", ["Aquí quedan los que se pueden graduar y quitaste de la lista, con el motivo que escribiste.", "Si te equivocaste, aprieta <b>Volver a agregar</b>."], "No pierden lo que hicieron."],
     lleva: ["Lo que ya tiene y lo que le falta", [], "", "Hay una fila por cada año de Seminario. “Ya tiene” es lo que completó en clases o recuperando, y “Le falta” es lo que necesita para tener el crédito. Aprieta un cuadro para ver el detalle."],
     recuperar: ["Recuperar un año", [], "", "Requisitos para graduarse muestra a los que se pueden graduar: los que en 2027 están en su último año y, aparte, los que ya pasaron su 4.º año. Aquí salen los demás jóvenes que recuperan un año anterior, y solo si sus maestros los eligieron para trabajar. Recuperar un año es completar las clases, la lectura y las evaluaciones que faltaron de ese año. No es lo mismo que las Tareas de 2027, que son las clases a las que alguien falta este año."],
@@ -387,7 +387,8 @@
       const enLista = datos.jovenes.filter((j) => tipoDe(j) !== "otros" && calza(j)), fuera = (datos.quitados || []).filter(calza);
       r.alumnos = r.alumnos.filter((a) => ![...enLista, ...fuera].some((j) => j.nombre === a.nombre && j.barrio === a.barrio));
       caja.innerHTML = (enLista.length ? `<p class="pm-suave">${enLista.map((j) => esc(alDerecho(j.nombre))).join(", ")}: ya ${enLista.length === 1 ? "está" : "están"} en la pestaña Graduación.</p>` : "") + (fuera.length ? `<p class="pm-suave">${fuera.map((j) => esc(alDerecho(j.nombre))).join(", ")}: ${fuera.length === 1 ? "lo quitaste" : "los quitaste"} de la lista. En Graduación puedes volver a agregar${fuera.length === 1 ? "lo" : "los"}.</p>` : "") +
-        (r.alumnos.length ? `<ul class="pm-porver">${r.alumnos.map((a, n) => `<li><span><b>${esc(alDerecho(a.nombre))}</b><small>${esc(a.situacion)}</small>${a.joven ? `<span class="pm-anios">${POR_ANIO.filter((c) => leToca(a.joven, c)).map((c) => suAnio(a.joven, c)).join("")}</span>` : ""}</span>${a.ya ? `<span class="pm-suave">Ya está en tu lista</span>` : `<button type="button" class="boton-borde" data-agrega="${n}" aria-label="Agregar a ${esc(alDerecho(a.nombre))}">Agregar</button>`}</li>`).join("")}</ul>${r.total > r.alumnos.length ? `<p class="pm-suave">Hay ${r.total}. Escribe también su apellido para encontrarlo.</p>` : ""}` : enLista.length || fuera.length ? "" : `<p>No encontramos a nadie de tu barrio con ese nombre. Prueba solo con el apellido.</p>`);
+        (r.alumnos.length ? `<ul class="pm-porver">${r.alumnos.map((a, n) => `<li><span${a.joven ? ` class="pm-hallado" data-antes="${n}"` : ""}>${a.joven ? `<button type="button" class="pm-link" aria-label="Ver el detalle de ${esc(alDerecho(a.nombre))}">${esc(alDerecho(a.nombre))}</button>` : `<b>${esc(alDerecho(a.nombre))}</b>`}<small>${esc(a.situacion)}</small>${a.joven ? `<span class="pm-anios">${POR_ANIO.filter((c) => leToca(a.joven, c)).map((c) => suAnio(a.joven, c)).join("")}</span><span class="pm-vermas" aria-hidden="true">Ver detalle ›</span>` : ""}</span>${a.ya ? `<span class="pm-suave">Ya está en tu lista</span>` : `<button type="button" class="boton-borde" data-agrega="${n}" aria-label="Agregar a ${esc(alDerecho(a.nombre))}">Agregar</button>`}</li>`).join("")}</ul>${r.total > r.alumnos.length ? `<p class="pm-suave">Hay ${r.total}. Escribe también su apellido para encontrarlo.</p>` : ""}` : enLista.length || fuera.length ? "" : `<p>No encontramos a nadie de tu barrio con ese nombre. Prueba solo con el apellido.</p>`);
+      $$("[data-antes]", caja).forEach((x) => x.addEventListener("click", () => ladoAntes(r.alumnos[+x.dataset.antes], $(`[data-agrega="${x.dataset.antes}"]`, caja))));
       $$("[data-agrega]", caja).forEach((b) => b.addEventListener("click", async () => {
         const a = r.alumnos[+b.dataset.agrega];
         b.disabled = true; b.textContent = "Agregando…";
@@ -410,6 +411,25 @@
     };
     campo.addEventListener("input", () => { clearTimeout(reloj); reloj = setTimeout(buscar, 350); });
     campo.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); clearTimeout(reloj); buscar(); } }); // no guarda la lista sin querer
+  }
+  // Antes de agregar: cómo va, año por año y semestre por semestre (Agu, 29 dic). Solo lee; agrega el botón del pie, que es el mismo de la lista
+  function ladoAntes(a, agregar) {
+    const j = a.joven, cs = POR_ANIO.filter((c) => leToca(j, c));
+    const caja = alLado({ titulo: esc(alDerecho(a.nombre)), dice: `${esc(a.situacion)} · ${a.ya ? "Ya está en tu lista" : "Todavía no está en tu lista"}`, medio: true,
+      cuerpo: `<div class="pm-plan pm-antes">${cs.length ? cs.map((c) => `<section><h3>${ANIO[c]} · ${LIBROS[c]}</h3>${leFalta(j, c) ? `<p><span>Le falta:</span> ${loQueFalta(j, c)}.</p><div data-sems="${c}"></div>` : `<p class="pm-si">Completo</p>`}</section>`).join("") : `<section><p>No tenemos clases suyas de años anteriores.</p></section>`}</div>
+      <div class="pm-plan__pie">${agregar ? `<button type="button" class="boton-rojo" data-suma>Agregar a mi lista</button><p class="pm-suave">Mirar aquí no cambia nada.</p>` : `<button type="button" class="boton-borde" data-no>Cerrar</button>`}</div>` });
+    const cierra = () => document.querySelector(".pm-lado").close();
+    $("[data-no]", caja)?.addEventListener("click", cierra);
+    $("[data-suma]", caja)?.addEventListener("click", () => { cierra(); agregar.click(); });
+    $$("[data-sems]", caja).forEach((d) => {
+      const c = d.dataset.sems;
+      trae(d, "Estamos buscando sus clases…", () => api("maestroClases", { joven: j.nombre, barrio: j.barrio, libro: c }), (d, r) => {
+        d.innerHTML = semestres(j, c, r.clases) + (r.clases.length ? "" : `<p class="pm-suave">No tenemos la lista clase por clase de este año.</p>`);
+        $$("[data-sem]", d).forEach((b) => b.replaceWith(b.textContent)); // aquí no se abre nada que se pueda marcar
+        $$("h2", d).forEach((h) => { const t = document.createElement("h4"); t.textContent = h.textContent; h.replaceWith(t); });
+        $$("details", d).forEach((x) => { x.open = false; });
+      });
+    });
   }
   // Al agregar a alguien que se puede graduar, pasa arriba: una ventana lo explica y al cerrarla queda a la vista (Agu, 28 dic)
   function avisarArriba(j) {
@@ -1573,7 +1593,7 @@
   window.PANEL27.iniciar({ raiz, esc, cuantos, llano, alDerecho, alLado, pintar, partes, espera, reintentar, api, abrirDoc, SIN_RED, entrar: () => { en27 = true; enInicio = false; mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); }, activa: () => en27 && !enInicio && !!datos, cerrada: () => cerrar(MENSAJES.sesion), salir,
     barrio: () => [...new Set(datos.jovenes.map((j) => j.barrio))].join(", "), verBarrio: () => verBarrio, guardado });
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261229r"; s.onload = cargar;
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261229z"; s.onload = cargar;
     document.body.appendChild(s);
   } else if (!sesion) entrada(); else if (!loUltimo()) cargar();
 })();

@@ -312,6 +312,14 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 .pm-agregar .pm-porver { margin: 0; }
 .pm-listo { color: #2f6b3a; font-size: 15px; }
 .pm-listo:focus { outline: 0; }
+/* Ver el detalle antes de agregar (29 dic): todo el bloque del alumno se aprieta */
+.pm-hallado { flex: 1; min-width: 0; cursor: pointer; border-radius: 6px; }
+.pm-hallado:hover { background: #f1f6f8; }
+.pm-hallado > .pm-link { display: block; font-weight: 700; text-align: left; }
+.pm-vermas { display: block; margin-top: 4px; font-size: 14px; color: var(--pfj-azul); }
+.pm-antes h4 { margin: 16px 0 4px; font-size: 15px; }
+.pm-antes + .pm-plan__pie .pm-suave { margin: 6px 0 0; font-size: 14px; }
+.pm-lado__cuerpo:has(> .pm-antes) { padding-bottom: 0; }
 
 /* Quitar y volver a agregar (28 dic) */
 /* Elegir jóvenes: un joven por fila y un año por columna (Agu, 28 dic: "mucho texto y muy desordenado") */

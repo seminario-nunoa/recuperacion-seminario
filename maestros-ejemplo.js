@@ -138,7 +138,7 @@
     if (accion === "maestroElegir") { const yo = YO; jovenes.forEach((j) => { j.con = j.con.filter((n) => n !== yo); if (d.jovenes.some((x) => x.nombre === j.nombre && x.barrio === j.barrio)) j.con.push(yo); }); return { ok: true }; }
     if (accion === "maestroRespuestas") return { ok: true, leido: Date.now(), filas: (filas[jovenes.findIndex((j) => j.nombre === d.joven) + d.libro] || []).map((f) => ({ ...f })) };
     if (accion === "maestroClases") {
-      const c = d.libro, j = jovenes.find((x) => x.nombre === d.joven), L = { LDM: ["Helamán 5:1–13", "Dominio de la doctrina: Helamán 5:12", "2 Nefi 28:27–32", "Alma 7:1–13", "Mosíah 28", "Repaso del Dominio de la doctrina 1"], DYC: ["Doctrina y Convenios 21", "Doctrina y Convenios 64:1–17", "Fijar metas"], AT: ["Génesis 39", "Éxodo 20:12–17", "Rut"], NT: ["Lección 32: Mateo 11:28–30: “Venid a mí”", "Lección 33: Marcos 2:23–28", "Lección 34: Lucas 11:1–13"] }[c];
+      const c = d.libro, j = [...jovenes, ...otros].find((x) => x.nombre === d.joven), L = { LDM: ["Helamán 5:1–13", "Dominio de la doctrina: Helamán 5:12", "2 Nefi 28:27–32", "Alma 7:1–13", "Mosíah 28", "Repaso del Dominio de la doctrina 1"], DYC: ["Doctrina y Convenios 21", "Doctrina y Convenios 64:1–17", "Fijar metas"], AT: ["Génesis 39", "Éxodo 20:12–17", "Rut"], NT: ["Lección 32: Mateo 11:28–30: “Venid a mí”", "Lección 33: Marcos 2:23–28", "Lección 34: Lucas 11:1–13"] }[c];
       // Las primeras clases del primer semestre son de verdad del libro; el resto completa las 60
       return { ok: true, clases: j.libros[c].sem.flatMap((s, k) => {
         const [a, m] = s.sem.split("-"), va = Math.max(0, 45 - s.dias), xs = [], d = new Date(+a, m === "1" ? 2 : 6, 5);
