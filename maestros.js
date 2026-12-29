@@ -854,13 +854,13 @@
   }
   // Videos de cómo se usa la página (Agu, 28 dic). Se graban al final: agregarlos aquí como ["Título", "enlace", "de qué se trata"]
   const VIDEOS = [
-    ["1. Entrar y conocer el panel", "videos/1-entrar.mp4", "Maestros · 1:29"],
-    ["2. Elegir a tus jóvenes", "videos/2-elegir.mp4", "Maestros · 1:07"],
-    ["3. Revisar las tareas", "videos/3-revisar.mp4", "Maestros · 1:15"],
-    ["4. Cómo van tus jóvenes", "videos/4-como-van.mp4", "Maestros · 1:04"],
-    ["5. Anotar los proyectos", "videos/5-proyectos.mp4", "Maestros · 59 segundos"],
-    ["6. Las tareas de 2027", "videos/6-tareas-2027.mp4", "Maestros · 1:02"],
-    ["El panel de la estaca", "videos/lideres-estaca.mp4", "Para líderes de estaca · 1:13"]
+    ["1. Entrar y conocer el panel", "videos/1-entrar.mp4?v=2", "Maestros · 1:29"],
+    ["2. Elegir a tus jóvenes", "videos/2-elegir.mp4?v=2", "Maestros · 1:07"],
+    ["3. Revisar las tareas", "videos/3-revisar.mp4?v=2", "Maestros · 1:15"],
+    ["4. Cómo van tus jóvenes", "videos/4-como-van.mp4?v=2", "Maestros · 1:04"],
+    ["5. Anotar los proyectos", "videos/5-proyectos.mp4?v=2", "Maestros · 59 segundos"],
+    ["6. Las tareas de 2027", "videos/6-tareas-2027.mp4?v=2", "Maestros · 1:02"],
+    ["El panel de la estaca", "videos/lideres-estaca.mp4?v=2", "Para líderes de estaca · 1:13"]
   ];
   function ladoVideos() {
     alLado({ titulo: "Videos: cómo funciona la página", dice: "Videos cortos para aprender a usar el panel.", cuerpo: VIDEOS.length ? `<ul class="pm-videos">${VIDEOS.map(([t, u, d]) => `<li><a class="pm-link" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a><small>${esc(d)}</small></li>`).join("")}</ul>` : `<p>Todavía no hay videos. Los estamos preparando y van a aparecer aquí.</p><p class="pm-suave">Mientras tanto, aprieta el signo ? de cada parte para ver qué hacer.</p>` });
