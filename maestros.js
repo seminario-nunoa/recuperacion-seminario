@@ -855,6 +855,7 @@
   // Videos de cómo se usa la página (Agu, 28 dic). Se graban al final: agregarlos aquí como ["Título", "enlace", "de qué se trata"]
   const VIDEOS = [
     ["1. Entrar y conocer el panel", "videos/1-entrar.mp4", "Maestros · 1:29"],
+    ["2. Elegir a tus jóvenes", "videos/2-elegir.mp4", "Maestros · 1:07"],
     ["3. Revisar las tareas", "videos/3-revisar.mp4", "Maestros · 1:15"],
     ["4. Cómo van tus jóvenes", "videos/4-como-van.mp4", "Maestros · 1:04"],
     ["5. Anotar los proyectos", "videos/5-proyectos.mp4", "Maestros · 59 segundos"],
