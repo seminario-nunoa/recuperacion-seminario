@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Comprueba que cada página esté igual en español y en portugués.
+"""Comprueba que cada página esté igual en español, en portugués, en francés y en inglés.
 
   python3 herramientas/comprobar-idiomas.py            avisa si algo no calza (termina en 1)
-  python3 herramientas/comprobar-idiomas.py --anotar   después de actualizar el portugués: anota cómo quedó el español
+  python3 herramientas/comprobar-idiomas.py --anotar   después de actualizar los otros idiomas: anota cómo quedó el español
 
 Revisa dos cosas:
 1. Mismas semanas, pasajes, cuadros, preguntas, casillas y alternativas, en el mismo orden.
-2. Que el español no haya cambiado desde la última vez que se actualizó el portugués (idiomas.json).
-Las parejas de páginas se leen de PARES, en portal.js.
+2. Que el español no haya cambiado desde la última vez que se actualizaron los otros idiomas (idiomas.json).
+Las parejas de páginas se leen de PARES, PARES_FR y PARES_EN, en portal.js.
 """
 import hashlib, json, re, sys
 from html.parser import HTMLParser
@@ -62,9 +62,8 @@ class Pagina(HTMLParser):
 
 def parejas():
     js = (RAIZ / "portal.js").read_text()
-    pares = re.findall(r'"([^"]+)": "([^"]+)"', re.search(r"const PARES = \{(.*?)\};", js, re.S)[1])
-    for es, pt in pares:
-        yield es, pt
+    for lista in ("PARES", "PARES_FR", "PARES_EN"):
+        yield from re.findall(r'"([^"]+)": "([^"]+)"', re.search(r"const %s = \{(.*?)\};" % lista, js, re.S)[1])
     if "tareas-2027/pt/" in js:
         for f in sorted((RAIZ / "tareas-2027").glob("*.html")):
             yield f"tareas-2027/{f.name}", f"tareas-2027/pt/{f.name}"
@@ -83,7 +82,7 @@ def main():
         if "index" not in es:
             dif = [(x, y) for x, y in zip(a.cuadros, b.cuadros) if x != y]
             if dif:
-                avisos.append(f"{es} y {pt} no tienen los mismos cuadros. Primera diferencia, en {dif[0][0][0]}:\n     es {dif[0][0][1:]}\n     pt {dif[0][1][1:]}")
+                avisos.append(f"{es} y {pt} no tienen los mismos cuadros. Primera diferencia, en {dif[0][0][0]}:\n     es {dif[0][0][1:]}\n     {pt} {dif[0][1][1:]}")
             elif len(a.cuadros) != len(b.cuadros):
                 avisos.append(f"{es} tiene {len(a.cuadros)} cuadros y {pt} tiene {len(b.cuadros)}")
         h, antes = a.huellas(), nota.get(es, {})
@@ -95,7 +94,7 @@ def main():
                 avisos.append(f"{es} cambió y {pt} no se ha actualizado: {', '.join(cambio)}")
     if anotar:
         NOTA.write_text(json.dumps(nota, ensure_ascii=False, indent=0, sort_keys=True) + "\n")
-    print("\n".join("AVISO " + x for x in avisos) or f"Las {n} páginas están iguales en los dos idiomas.")
+    print("\n".join("AVISO " + x for x in avisos) or f"Las {n} páginas están iguales en sus idiomas.")
     return 1 if avisos else 0
 
 

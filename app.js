@@ -67,10 +67,10 @@ if (ES_LIBRO && !estado.consejero) {
 }
 estado.secciones ||= {}; estado.repasos ||= {}; estado.bailes ||= []; estado.respuestas ||= {};
 if (ES_LIBRO) ALMACEN.setItem(CLAVE, JSON.stringify(estado));
-// (Agu, 28 dic) Dos idiomas: portal.js pone el selector y lleva a la versión que toca. Las dos tienen los mismos ids y guardan
-// en el mismo lugar, así lo respondido en una se ve en la otra; a la planilla todo llega en español. Los textos de aquí los traduce pt.js.
+// (Agu, 28 dic) Tres idiomas (francés, 29 dic): portal.js pone el selector y lleva a la versión que toca. Todas tienen los mismos ids y guardan
+// en el mismo lugar, así lo respondido en una se ve en la otra; a la planilla todo llega en español. Los textos de aquí los traducen pt.js y fr.js.
 const sinTildes = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
-const ES_PT = document.body.dataset.idioma === "pt";
+const OTRO_IDIOMA = !!document.body.dataset.idioma; // portugués o francés
 // Título en español de una sección o semana (así llega a la planilla y al panel)
 const tituloEs = (h) => (h ? h.dataset.es || h.textContent : "").trim();
 // Las preguntas de cada semana usan "LDM-1", "LDM-2"…
@@ -95,7 +95,7 @@ async function cargarDatos() {
       Object.entries(r.datos).forEach(([k, v]) => {
         const vacio = v == null || (Array.isArray(v) ? !v.length : typeof v === "object" && !Object.keys(v).length);
         if (vacio) return;
-        if (k === "videos" && ES_PT) return; // los del panel están en español
+        if (k === "videos" && OTRO_IDIOMA) return; // los del panel están en español
         if (k === "videos") {
           // Lo del panel manda; los videos nuevos que aún no están en el panel se toman de datos.json
           const enPanel = new Set(v.map((x) => x.clave));
@@ -803,15 +803,15 @@ function evalsQueDebe() {
 }
 // No debe clases, pero sí lectura o una evaluación: ve solo eso (28 dic)
 function soloLoDemas() { const p = estado.plan; return !!(p && p.encontrado && !(p.debe > 0) && (p.lectura || []).some((x) => x.pendientes > 0 || x.ev)); }
-const enPt = (es, pt) => (/^pt/i.test(document.documentElement.lang) ? pt : es);
+const enPt = (es, pt, fr, en) => ({ pt, fr, en }[document.body.dataset.idioma] ?? es);
 function dejarSusEvaluaciones(marcar) {
   const evs = evalsQueDebe(), m = $(".modulo--evtabs"); if (!evs || !m) return;
   $$('[id^="evaluacion-"]', m).forEach((s) => { if (!evs.includes(s.id.slice(-1))) { s.classList.add("no-necesita"); marcar(s); } });
-  if (!evs.length) { m.dataset.etq = enPt("Final", "Final"); $(".modulo__cabecera span", m).textContent = "Final"; $(".modulo__cabecera h2", m).textContent = enPt("Terminar el libro", "Terminar o livro"); }
-  const li = $$("#intro-libro li").find((x) => /^(Las 2 evaluaciones|As 2 avaliações)/.test(x.textContent.trim()));
+  if (!evs.length) { m.dataset.etq = enPt("Final", "Final", "Fin"); $(".modulo__cabecera span", m).textContent = "Final"; $(".modulo__cabecera h2", m).textContent = enPt("Terminar el libro", "Terminar o livro", "Terminer le livre"); }
+  const li = $$("#intro-libro li").find((x) => /^(Las 2 evaluaciones|As 2 avaliações|Les 2 évaluations)/.test(x.textContent.trim()));
   if (li && evs.length < 2) li.innerHTML = evs.length
-    ? enPt("<b>Tu evaluación:</b> está en el módulo <b>Evaluaciones</b>, al final. Ahí también presionas <b>Finalizar y enviar</b>.", "<b>Sua avaliação:</b> está no módulo <b>Avaliações</b>, no final. Ali você também aperta <b>Finalizar e enviar</b>.")
-    : enPt("<b>Al final</b> presionas <b>Finalizar y enviar</b>. De este libro no debes evaluaciones.", "<b>No final</b> você aperta <b>Finalizar e enviar</b>. Você não deve avaliações deste livro.");
+    ? enPt("<b>Tu evaluación:</b> está en el módulo <b>Evaluaciones</b>, al final. Ahí también presionas <b>Finalizar y enviar</b>.", "<b>Sua avaliação:</b> está no módulo <b>Avaliações</b>, no final. Ali você também aperta <b>Finalizar e enviar</b>.", "<b>Ton évaluation :</b> elle est dans la partie <b>Évaluations</b>, à la fin. C’est aussi là que tu appuies sur <b>Terminer et envoyer</b>.")
+    : enPt("<b>Al final</b> presionas <b>Finalizar y enviar</b>. De este libro no debes evaluaciones.", "<b>No final</b> você aperta <b>Finalizar e enviar</b>. Você não deve avaliações deste livro.", "<b>À la fin</b>, tu appuies sur <b>Terminer et envoyer</b>. Tu n’as pas d’évaluation à faire pour ce livre.");
 }
 function aplicarPlan() {
   // Antes de escribir el nombre no se muestra nada más (Agu, 11 dic)
@@ -853,7 +853,7 @@ function aplicarPlan() {
   if (!mios.size) document.body.classList.add(soloLoDemas() ? "plan-solo" : "plan-cero");
   if (soloLoDemas()) {
     $$("#modulo-0 [data-seccion]").forEach(marcar);
-    const p = $("#finalizar > p"); if (p) p.innerHTML = enPt("Tu avance se va guardando solo, pero <b>todavía no se ha enviado a tu maestra</b>. Cuando termines lo que te falta, presiona <b>Finalizar y enviar</b>.", "Seu progresso é salvo automaticamente, mas <b>ainda não foi enviado à sua professora</b>. Quando terminar o que falta, aperte <b>Finalizar e enviar</b>.");
+    const p = $("#finalizar > p"); if (p) p.innerHTML = enPt("Tu avance se va guardando solo, pero <b>todavía no se ha enviado a tu maestra</b>. Cuando termines lo que te falta, presiona <b>Finalizar y enviar</b>.", "Seu progresso é salvo automaticamente, mas <b>ainda não foi enviado à sua professora</b>. Quando terminar o que falta, aperte <b>Finalizar e enviar</b>.", "Ta progression s’enregistre automatiquement, mais <b>elle n’a pas encore été envoyée à ton instructrice</b>. Quand tu auras terminé ce qui te reste, appuie sur <b>Terminer et envoyer</b>.");
   }
   guardar();  setTimeout(actualizarProgreso, 0);
 }
@@ -883,8 +883,8 @@ function pintarPlan() {
   if (soloLoDemas()) {
     if ($("#lect-solo")) return; // ya está puesto: no se vuelve a escribir para no perder el foco
     const n = p.lectura.reduce((t, x) => t + (x.pendientes || 0), 0), e = (evalsQueDebe() || []).length;
-    const que = [n ? enPt("la lectura", "a leitura") : "", e ? (e === 1 ? enPt("una evaluación", "uma avaliação") : enPt("las dos evaluaciones", "as duas avaliações")) : ""].filter(Boolean).join(enPt(" y ", " e "));
-    caja.innerHTML = `<h2>${enPt(`Ya no debes clases ${libro}`, "Você já não deve aulas deste livro")}</h2><p>${enPt("Para completarlo te falta", "Para concluí-lo, falta")} ${que}.</p><div id="lect-solo" class="lect-sem" hidden></div>`;
+    const que = [n ? enPt("la lectura", "a leitura", "la lecture") : "", e ? (e === 1 ? enPt("una evaluación", "uma avaliação", "une évaluation") : enPt("las dos evaluaciones", "as duas avaliações", "les deux évaluations")) : ""].filter(Boolean).join(enPt(" y ", " e ", " et "));
+    caja.innerHTML = `<h2>${enPt(`Ya no debes clases ${libro}`, "Você já não deve aulas deste livro", "Tu n’as plus de cours à rattraper pour ce livre")}</h2><p>${enPt("Para completarlo te falta", "Para concluí-lo, falta", "Pour le terminer, il te reste")} ${que}.</p><div id="lect-solo" class="lect-sem" hidden></div>`;
     if (typeof pintarLectura === "function") pintarLectura();
     return;
   }
@@ -1195,7 +1195,7 @@ function pintarLectura() {
   const pend = items.filter((x) => !x.ya), ya = items.filter((x) => x.ya);
   // Los que marcó su maestro en el panel (Agu, 28 dic): salen marcados y solo él los puede desmarcar
   const deMaestro = new Set((estado.plan && estado.plan.leyo) || []), suya = (x) => !x.ya && !estado.lectura[x.k] && deMaestro.has(x.k);
-  const li = (x) => `<li class="${x.ya || estado.lectura[x.k] || suya(x) ? "lect--ok" : ""}"><label><input type="checkbox" data-lect="${x.k}" ${x.ya || estado.lectura[x.k] || suya(x) ? "checked" : ""} ${x.ya || suya(x) ? "disabled" : ""}> <a href="${x.u}" target="_blank" rel="noopener">${esc(x.t)}</a></label>${suya(x) ? ` <small>${enPt("Lo marcó tu maestro", "Seu professor marcou")}</small>` : ""}${x.ev && !x.ya ? ` <span class="lect__ev">Sale en la ${esc(x.ev)}</span>` : ""}</li>`;
+  const li = (x) => `<li class="${x.ya || estado.lectura[x.k] || suya(x) ? "lect--ok" : ""}"><label><input type="checkbox" data-lect="${x.k}" ${x.ya || estado.lectura[x.k] || suya(x) ? "checked" : ""} ${x.ya || suya(x) ? "disabled" : ""}> <a href="${x.u}" target="_blank" rel="noopener">${esc(x.t)}</a></label>${suya(x) ? ` <small>${enPt("Lo marcó tu maestro", "Seu professor marcou", "Coché par ton instructeur")}</small>` : ""}${x.ev && !x.ya ? ` <span class="lect__ev">Sale en la ${esc(x.ev)}</span>` : ""}</li>`;
   // solo las semanas que el joven tiene que hacer
   const vis = cajas.filter((c) => { const m = c.closest(".modulo"); return m && !m.classList.contains("modulo--libre"); });
   const solo = $("#lect-solo"), usar = solo ? [solo] : vis.length ? vis : cajas;
@@ -1213,7 +1213,7 @@ function pintarLectura() {
   usar.forEach((c, w) => {
     const g = grupos[w];
     let h = "";
-    if (g.length) h = `<h3>${solo ? enPt("Lectura que te falta", "Leitura que falta") : "Lectura de esta semana"}</h3><p class="lect__ayuda">Lee estos capítulos y márcalos cuando los termines.</p><ul class="lect__ul">${g.map(li).join("")}</ul>`;
+    if (g.length) h = `<h3>${solo ? enPt("Lectura que te falta", "Leitura que falta", "Lecture qu’il te reste") : "Lectura de esta semana"}</h3><p class="lect__ayuda">Lee estos capítulos y márcalos cuando los termines.</p><ul class="lect__ul">${g.map(li).join("")}</ul>`;
     else if (!pend.length && w === 0) h = `<h3>Lectura</h3><p class="lect__listo">✓ Según tu registro de Seminario, ya tienes toda la lectura de este libro.</p>`;
     if (h) { c.innerHTML = h; c.hidden = false; }
   });

@@ -15,24 +15,30 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const plano = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
   let ses = leer(K); // { sesion, nombre: "Nombres Apellidos", corto: "Nombre Apellido", barrio, estaca, portal }
-  // (Agu, 28 dic) La misma página en dos idiomas: el selector "Español | Português" va arriba a la izquierda.
-  // Aquí se anota qué páginas ya tienen su versión en portugués; en las demás el selector dice "em breve".
+  // (Agu, 28 y 29 dic) La misma página en varios idiomas: arriba dice "Idioma" y todos quedan a la vista.
+  // Aquí se anota qué páginas ya están publicadas en cada idioma: el selector solo muestra los que existen para esa página.
   const PARES = { "index.html": "index-pt.html", "nuevo-testamento.html": "novo-testamento.html", "libro-de-mormon.html": "livro-de-mormon.html", "antiguo-testamento.html": "velho-testamento.html", "doctrina-y-convenios.html": "doutrina-e-convenios.html" };
+  const PARES_FR = { "index.html": "index-fr.html", "antiguo-testamento.html": "ancien-testament.html" };
+  const PARES_EN = {};
+  const VERSIONES = { pt: PARES, fr: PARES_FR, en: PARES_EN }, NOMBRE_ID = { es: "Español", pt: "Português", fr: "Français", en: "English" };
   const K_ID = "seminario-idioma", K_SITIO = "seminario-idioma-sitio", PAGINA = location.href.split(/[?#]/)[0].slice(RAIZ.length) || "index.html";
   // Las tareas de 2027 tienen el mismo nombre en la carpeta pt/
-  const enEs = (p) => Object.keys(PARES).find((k) => PARES[k] === p) || p.replace("tareas-2027/pt/", "tareas-2027/");
-  const enPt = (p) => PARES[enEs(p)] || (/^tareas-2027\/./.test(p) ? enEs(p).replace("tareas-2027/", "tareas-2027/pt/") : "");
-  const PAG_PT = document.body.dataset.idioma === "pt";
+  const enEs = (p) => Object.values(VERSIONES).flatMap(Object.entries).find((x) => x[1] === p)?.[0] || p.replace("tareas-2027/pt/", "tareas-2027/");
+  // La misma página en otro idioma ("" si todavía no existe)
+  const enOtro = (id, p) => { const e = enEs(p); return id === "es" ? e : VERSIONES[id]?.[e] || (id === "pt" && /^tareas-2027\/./.test(p) ? e.replace("tareas-2027/", "tareas-2027/pt/") : ""); };
+  const PAG_ID = document.body.dataset.idioma || "es";
   // Manda lo que eligió en el selector; si no ha elegido, el idioma que tiene en la planilla
-  const elegido = () => ALMACEN.getItem(K_ID) || (ses && ses.portal ? (ses.portal.idioma === "pt" ? "pt" : "es") : "");
-  if (!EN_PORTAL && elegido() && (elegido() === "pt") !== PAG_PT) {
-    const otra = PAG_PT ? enEs(PAGINA) : enPt(PAGINA);
+  const elegido = () => ALMACEN.getItem(K_ID) || (ses && ses.portal ? (VERSIONES[ses.portal.idioma] ? ses.portal.idioma : "es") : "");
+  if (!EN_PORTAL && elegido() && elegido() !== PAG_ID) {
+    const otra = enOtro(elegido(), PAGINA);
     if (otra && otra !== PAGINA) { window.IDIOMA_CAMBIA = true; document.documentElement.style.visibility = "hidden"; location.replace(RAIZ + otra + location.search + location.hash); return; }
   }
-  const PT = PAG_PT || elegido() === "pt" || (EN_PORTAL && !elegido() && ((x) => !!x && enEs(x) !== x)(new URLSearchParams(location.search).get("ir")));
-  if (EN_PORTAL && PT) document.documentElement.lang = "pt-BR";
-  const T = (es, pt) => PT ? pt : es;
-  const inicio = () => RAIZ + T("index.html", "index-pt.html");
+  const deIr = () => { const x = new URLSearchParams(location.search).get("ir"); return Object.keys(VERSIONES).find((id) => x && enEs(x) !== x && enOtro(id, x) === x) || "es"; };
+  const ID = PAG_ID !== "es" ? PAG_ID : elegido() || (EN_PORTAL ? deIr() : "es");
+  if (EN_PORTAL && ID !== "es") document.documentElement.lang = ID === "pt" ? "pt-BR" : ID;
+  if (EN_PORTAL && ID === "fr") { document.title = "Portail des élèves · Rattrapage du séminaire"; document.querySelector("footer.pie").textContent = "Rattrapage du séminaire · Pieu de Santiago Chile Ñuñoa"; }
+  const T = (es, pt, fr, en) => ({ pt, fr, en }[ID] ?? es);
+  const inicio = () => RAIZ + enOtro(ID, "index.html");
 
   // En la planilla los nombres van "Apellidos, Nombres"
   function guardarSesion(sesion, p) {
@@ -86,7 +92,7 @@
     ALMACEN.removeItem(T27);
   }
   async function salir(b) {
-    b.textContent = T("Saliendo…", "Saindo…");
+    b.textContent = T("Saliendo…", "Saindo…", "Un instant…");
     // La página del libro sube lo último antes de salir
     if (window.antesDeSalir) try { await Promise.race([window.antesDeSalir(), new Promise((ok) => setTimeout(ok, 4000))]); } catch (e) { /* queda en el aparato */ }
     archivar(); ALMACEN.removeItem(K); ALMACEN.removeItem(K_ID);
@@ -113,12 +119,13 @@
     if (EN_PORTAL) return location.reload();
     const s = sitio();
     sessionStorage.setItem(K_SITIO, JSON.stringify(s || {}));
-    location.replace(RAIZ + (a === "pt" ? enPt(PAGINA) : enEs(PAGINA)) + location.search + (s && s.id ? "#" + s.id : ""));
+    location.replace(RAIZ + enOtro(a, PAGINA) + location.search + (s && s.id ? "#" + s.id : ""));
   }
   function selector() {
-    const hay = EN_PORTAL || !!enPt(PAGINA), pt = EN_PORTAL ? PT : PAG_PT;
-    const op = (id, t, aqui) => aqui ? `<b lang="${id}" aria-current="true">${t}</b>` : `<a href="#" lang="${id}" data-idioma-ir="${id}">${t}</a>`;
-    return `<span class="idiomas" role="group" aria-label="${T("Idioma de la página", "Idioma da página")}">${op("es", "Español", !pt)}<i aria-hidden="true">|</i>${hay ? op("pt", "Português", pt) : `<span lang="pt">Português <small>em breve</small></span>`}</span>`;
+    const aqui = EN_PORTAL ? ID : PAG_ID;
+    const hay = Object.keys(NOMBRE_ID).filter((id) => id === aqui || enOtro(id, EN_PORTAL ? "index.html" : PAGINA));
+    const op = (id) => id === aqui ? `<b lang="${id}" aria-current="true">${NOMBRE_ID[id]}</b>` : `<a href="#" lang="${id}" data-idioma-ir="${id}">${NOMBRE_ID[id]}</a>`;
+    return `<span class="idiomas" role="group" aria-label="${T("Idioma de la página", "Idioma da página", "Langue de la page")}"><span>${T("Idioma:", "Idioma:", "Langue :")}</span>${hay.map(op).join('<i aria-hidden="true">|</i>')}</span>`;
   }
   // Después de cambiar: vuelve al mismo lugar y sube a la planilla lo último que escribió
   try {
@@ -137,23 +144,23 @@
   function botones() {
     let nav = document.querySelector(".entrada-maestros");
     if (!nav) { nav = document.createElement("nav"); nav.className = "entrada-maestros"; (document.querySelector(".barra-sup") || document.body.firstElementChild).after(nav); }
-    nav.setAttribute("aria-label", T("Entradas", "Entradas"));
-    const esInicio = /(^|\/)(index(-pt)?\.html)?$/.test(location.pathname) && !location.pathname.includes("/tareas-2027/");
-    const ini = esInicio ? "" : `<a href="${inicio()}">${T("Inicio", "Início")}</a>`;
+    nav.setAttribute("aria-label", T("Entradas", "Entradas", "Accès"));
+    const esInicio = /(^|\/)(index(-[a-z]{2})?\.html)?$/.test(location.pathname) && !location.pathname.includes("/tareas-2027/");
+    const ini = esInicio ? "" : `<a href="${inicio()}">${T("Inicio", "Início", "Accueil")}</a>`;
     nav.innerHTML = selector() + (ses
-      ? `${ini}${RECORRE ? `<a href="#" data-panel>${T("Volver al panel", "Voltar ao painel")}</a><span class="po-sesion" title="${T("Entraste como", "Você entrou como")}"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>${esc(VISTA.quien || T("Líderes de estaca", "Líderes da estaca"))}</span>` : `<b>${esc(ses.corto)}</b>`}${ses.estaca ? "" : `<a href="${RAIZ}portal.html"${EN_PORTAL ? ' aria-current="page"' : ""}>${T("Mi portal", "Meu portal")}</a>`}${VISTA ? "" : `<a href="#" data-salir>${T("Salir", "Sair")}</a>`}`
-      : EN_PORTAL ? ini : `<a href="${RAIZ}maestros.html">${T("Panel de maestros", "Painel de professores")}</a><a href="${RAIZ}portal.html${PT ? "?ir=index-pt.html" : ""}">${T("Portal estudiantes", "Portal dos alunos")}</a>`);
+      ? `${ini}${RECORRE ? `<a href="#" data-panel>${T("Volver al panel", "Voltar ao painel", "Retour au panneau")}</a><span class="po-sesion" title="${T("Entraste como", "Você entrou como", "Connecté en tant que")}"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>${esc(VISTA.quien || T("Líderes de estaca", "Líderes da estaca", "Dirigeants de pieu"))}</span>` : `<b>${esc(ses.corto)}</b>`}${ses.estaca ? "" : `<a href="${RAIZ}portal.html"${EN_PORTAL ? ' aria-current="page"' : ""}>${T("Mi portal", "Meu portal", "Mon portail")}</a>`}${VISTA ? "" : `<a href="#" data-salir>${T("Salir", "Sair", "Sortir")}</a>`}`
+      : EN_PORTAL ? ini : `<a href="${RAIZ}maestros.html">${T("Panel de maestros", "Painel de professores", "Panneau des instructeurs")}</a><a href="${RAIZ}portal.html${ID === "es" ? "" : "?ir=" + enOtro(ID, "index.html")}">${T("Portal estudiantes", "Portal dos alunos", "Portail des élèves")}</a>`);
     nav.querySelectorAll("[data-idioma-ir]").forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); cambiarIdioma(a.dataset.idiomaIr); }));
     nav.querySelector("[data-panel]")?.addEventListener("click", (ev) => { ev.preventDefault(); volverAlPanel(); });
     const s = nav.querySelector("[data-salir]");
     if (s) s.addEventListener("click", (ev) => { ev.preventDefault(); salir(s); }, { once: true });
     if (esInicio && RECORRE) { // las clases de 2027 siguen en "Próximamente" para los jóvenes; el maestro ya las puede ver
       const x = document.querySelector(".ficha--ancha .img-nt")?.closest("article")?.querySelector("p");
-      if (x) x.insertAdjacentHTML("afterend", `<p><a href="${RAIZ}tareas-2027/${PT ? "pt/" : ""}index.html">${T("Ver las clases de 2027", "Ver as aulas de 2027")}</a></p>`);
+      if (x) x.insertAdjacentHTML("afterend", `<p><a href="${RAIZ}tareas-2027/${ID === "pt" ? "pt/" : ""}index.html">${T("Ver las clases de 2027", "Ver as aulas de 2027", "Voir les cours de 2027")}</a></p>`);
     }
     if (esInicio && ses && !RECORRE) {
       const p = document.createElement("p"); p.className = "po-hola";
-      p.textContent = ses.estaca ? T("Modo Estaca: puedes ver todos los libros y no se guarda nada.", "Modo Estaca: você pode ver todos os livros e nada é salvo.") : T(`Hola, ${ses.corto.split(" ")[0]}. Elige más abajo el año que quieres recuperar.`, `Olá, ${ses.corto.split(" ")[0]}. Escolha abaixo o ano que você quer recuperar.`);
+      p.textContent = ses.estaca ? T("Modo Estaca: puedes ver todos los libros y no se guarda nada.", "Modo Estaca: você pode ver todos os livros e nada é salvo.", "Mode Pieu : tu peux voir tous les livres et rien n’est enregistré.") : T(`Hola, ${ses.corto.split(" ")[0]}. Elige más abajo el año que quieres recuperar.`, `Olá, ${ses.corto.split(" ")[0]}. Escolha abaixo o ano que você quer recuperar.`, `Bonjour ${ses.corto.split(" ")[0]}. Choisis plus bas l’année que tu veux rattraper.`);
       nav.after(p);
     }
   }
@@ -165,27 +172,27 @@
   const caja = document.getElementById("portal"), q = new URLSearchParams(location.search);
   // Solo páginas de este sitio: "libro-de-mormon.html" o "tareas-2027/clase-007.html"
   const ir = /^(tareas-2027\/(pt\/)?)?[a-z0-9-]+\.html$/.test(q.get("ir") || "") ? q.get("ir") : "";
-  const FOTO = { LDM: [T("Libro de Mormón", "O Livro de Mórmon"), 2024, "img-1", T("libro-de-mormon.html", "livro-de-mormon.html")], DYC: [T("Doctrina y Convenios", "Doutrina e Convênios"), 2025, "img-2", T("doctrina-y-convenios.html", "doutrina-e-convenios.html")],
-    AT: [T("Antiguo Testamento", "Velho Testamento"), 2026, "img-3", T("antiguo-testamento.html", "velho-testamento.html")], NT: [T("Nuevo Testamento", "Novo Testamento"), 2023, "img-nt23", T("nuevo-testamento.html", "novo-testamento.html")] };
-  const SIN_RED = T("No se pudo conectar. Revisa tu internet e inténtalo de nuevo.", "Não foi possível conectar. Verifique sua internet e tente de novo.");
-  const SE_CERRO = T("Tu entrada se cerró. Escribe tu nombre y tu clave de nuevo.", "Seu acesso foi encerrado. Escreva seu nome e sua senha de novo.");
+  const FOTO = { LDM: [T("Libro de Mormón", "O Livro de Mórmon", "Le Livre de Mormon"), 2024, "img-1", enOtro(ID, "libro-de-mormon.html") || "libro-de-mormon.html"], DYC: [T("Doctrina y Convenios", "Doutrina e Convênios", "Doctrine et Alliances"), 2025, "img-2", enOtro(ID, "doctrina-y-convenios.html") || "doctrina-y-convenios.html"],
+    AT: [T("Antiguo Testamento", "Velho Testamento", "Ancien Testament"), 2026, "img-3", enOtro(ID, "antiguo-testamento.html") || "antiguo-testamento.html"], NT: [T("Nuevo Testamento", "Novo Testamento", "Nouveau Testament"), 2023, "img-nt23", enOtro(ID, "nuevo-testamento.html") || "nuevo-testamento.html"] };
+  const SIN_RED = T("No se pudo conectar. Revisa tu internet e inténtalo de nuevo.", "Não foi possível conectar. Verifique sua internet e tente de novo.", "Connexion impossible. Vérifie ta connexion Internet et réessaie.");
+  const SE_CERRO = T("Tu entrada se cerró. Escribe tu nombre y tu clave de nuevo.", "Seu acesso foi encerrado. Escreva seu nome e sua senha de novo.", "Ta session est terminée. Écris de nouveau ton nom et ton mot de passe.");
 
   function verClave(f) {
     const ver = f.querySelector(".po-clave button");
-    ver.addEventListener("click", () => { const si = f.clave.type === "password"; f.clave.type = si ? "text" : "password"; ver.textContent = si ? "Ocultar" : "Ver"; ver.setAttribute("aria-label", si ? T("Ocultar la clave", "Ocultar a senha") : T("Ver la clave que escribí", "Ver a senha que escrevi")); });
+    ver.addEventListener("click", () => { const si = f.clave.type === "password"; f.clave.type = si ? "text" : "password"; ver.textContent = si ? T("Ocultar", "Ocultar", "Masquer") : T("Ver", "Ver", "Voir"); ver.setAttribute("aria-label", si ? T("Ocultar la clave", "Ocultar a senha", "Masquer le mot de passe") : T("Ver la clave que escribí", "Ver a senha que escrevi", "Afficher le mot de passe")); });
   }
   function entrada(aviso = "") {
     const libro = Object.values(FOTO).find((x) => x[3] && enEs(x[3]) === enEs(ir));
-    caja.innerHTML = `<form class="po-entrar" novalidate><h1>${T("Portal estudiantes", "Portal dos alunos")}</h1>
-      ${libro ? `<p>${T("Escribe tu nombre y tu clave para abrir", "Escreva seu nome e sua senha para abrir")} ${libro[0]}.</p>` : ""}
-      <label>${T("Nombre y apellido", "Nome e sobrenome")}<input name="nombre" autocomplete="username" autocapitalize="words" spellcheck="false"></label>
-      <label for="clave">${T("Clave", "Senha")}</label>
-      <span class="po-clave"><input id="clave" name="clave" type="password" inputmode="numeric" autocomplete="current-password" aria-describedby="clave-ayuda"><button type="button" aria-label="${T("Ver la clave que escribí", "Ver a senha que escrevi")}">Ver</button></span>
-      <small id="clave-ayuda" class="po-ayuda">${T("Tu clave es tu fecha de nacimiento: día, mes y año, 8 números juntos. Ejemplo: si fuera el 25 de marzo de 2012, escribe 25032012.", "Sua senha é sua data de nascimento: dia, mês e ano, 8 números juntos. Exemplo: se fosse 25 de março de 2012, escreva 25032012.")}</small>
-      <button class="boton-rojo">Entrar</button>
+    caja.innerHTML = `<form class="po-entrar" novalidate><h1>${T("Portal estudiantes", "Portal dos alunos", "Portail des élèves")}</h1>
+      ${libro ? `<p>${T("Escribe tu nombre y tu clave para abrir", "Escreva seu nome e sua senha para abrir", "Écris ton nom et ton mot de passe pour ouvrir")} ${libro[0]}.</p>` : ""}
+      <label>${T("Nombre y apellido", "Nome e sobrenome", "Prénom et nom")}<input name="nombre" autocomplete="username" autocapitalize="words" spellcheck="false"></label>
+      <label for="clave">${T("Clave", "Senha", "Mot de passe")}</label>
+      <span class="po-clave"><input id="clave" name="clave" type="password" inputmode="numeric" autocomplete="current-password" aria-describedby="clave-ayuda"><button type="button" aria-label="${T("Ver la clave que escribí", "Ver a senha que escrevi", "Afficher le mot de passe")}">${T("Ver", "Ver", "Voir")}</button></span>
+      <small id="clave-ayuda" class="po-ayuda">${T("Tu clave es tu fecha de nacimiento: día, mes y año, 8 números juntos. Ejemplo: si fuera el 25 de marzo de 2012, escribe 25032012.", "Sua senha é sua data de nascimento: dia, mês e ano, 8 números juntos. Exemplo: se fosse 25 de março de 2012, escreva 25032012.", "Ton mot de passe est ta date de naissance : jour, mois et année, 8 chiffres sans espace. Exemple : pour le 25 mars 2012, écris 25032012.")}</small>
+      <button class="boton-rojo">${T("Entrar", "Entrar", "Entrer")}</button>
       <p class="po-error" role="alert">${esc(aviso)}</p>
-      <p>${T("¿No puedes entrar? Habla con tu maestro.", "Não consegue entrar? Fale com seu professor.")}</p>
-      <p class="po-otro">${T("¿Eres maestro?", "Você é professor?")} <a href="#" data-maestro>${T("Entrar como maestro", "Entrar como professor")}</a></p></form>`;
+      <p>${T("¿No puedes entrar? Habla con tu maestro.", "Não consegue entrar? Fale com seu professor.", "Tu n’arrives pas à entrer ? Parle à ton instructeur.")}</p>
+      <p class="po-otro">${T("¿Eres maestro?", "Você é professor?", "Tu es instructeur ?")} <a href="#" data-maestro>${T("Entrar como maestro", "Entrar como professor", "Entrer comme instructeur")}</a></p></form>`;
     caja.querySelector("[data-maestro]").addEventListener("click", (ev) => {
       ev.preventDefault();
       if (!ir) { location.href = RAIZ + "maestros.html"; return; }
@@ -201,16 +208,16 @@
       const nombre = f.nombre.value.trim();
       // Modo "Estaca" (Agu, 20 dic): para revisar los libros, sin datos de nadie y sin guardar nada
       if (plano(nombre) === "estaca") { archivar(); ses = { nombre: "Estaca", corto: "Estaca", barrio: "", estaca: true }; ALMACEN.setItem(K, JSON.stringify(ses)); return seguir(); }
-      if (nombre.split(/\s+/).length < 2) { e.textContent = T("Escribe tu primer nombre y tu primer apellido.", "Escreva seu primeiro nome e seu primeiro sobrenome."); return f.nombre.focus(); }
-      if (!f.clave.value.trim()) { e.textContent = T("Escribe tu clave.", "Escreva sua senha."); return f.clave.focus(); }
-      b.disabled = true; b.textContent = "Entrando…"; e.textContent = "";
+      if (nombre.split(/\s+/).length < 2) { e.textContent = T("Escribe tu primer nombre y tu primer apellido.", "Escreva seu primeiro nome e seu primeiro sobrenome.", "Écris ton premier prénom et ton premier nom de famille."); return f.nombre.focus(); }
+      if (!f.clave.value.trim()) { e.textContent = T("Escribe tu clave.", "Escreva sua senha.", "Écris ton mot de passe."); return f.clave.focus(); }
+      b.disabled = true; b.textContent = T("Entrando…", "Entrando…", "Connexion…"); e.textContent = "";
       try {
         const r = await llamar({ accion: "entrar", nombre, clave: f.clave.value });
         if (r.ok) { archivar(); guardarSesion(r.sesion, r.portal); return seguir(); }
         // El mismo mensaje si falla el nombre o la clave: así nadie averigua quién está inscrito
-        e.textContent = r.error === "bloqueado" ? T("Hubo muchos intentos. Espera 15 minutos o habla con tu maestro.", "Houve muitas tentativas. Espere 15 minutos ou fale com seu professor.") : r.error === "nocoincide" || r.error === "datos" ? T("El nombre o la clave no están bien. Revísalos: la clave son 8 números, día, mes y año.", "O nome ou a senha não estão certos. Confira: a senha são 8 números, dia, mês e ano.") : SIN_RED;
+        e.textContent = r.error === "bloqueado" ? T("Hubo muchos intentos. Espera 15 minutos o habla con tu maestro.", "Houve muitas tentativas. Espere 15 minutos ou fale com seu professor.", "Il y a eu trop d’essais. Attends 15 minutes ou parle à ton instructeur.") : r.error === "nocoincide" || r.error === "datos" ? T("El nombre o la clave no están bien. Revísalos: la clave son 8 números, día, mes y año.", "O nome ou a senha não estão certos. Confira: a senha são 8 números, dia, mês e ano.", "Le nom ou le mot de passe est incorrect. Vérifie-les : le mot de passe comporte 8 chiffres, jour, mois et année.") : SIN_RED;
       } catch (x) { e.textContent = SIN_RED; }
-      b.disabled = false; b.textContent = "Entrar";
+      b.disabled = false; b.textContent = T("Entrar", "Entrar", "Entrer");
     });
     f.nombre.focus({ preventScroll: true });
   }
@@ -219,68 +226,68 @@
     sessionStorage.setItem("seminario-maestro-quien", quien);
     Object.keys(sessionStorage).filter((k) => /^seminario-(rec-|portal|idioma|tareas|reinicio|vista)/.test(k)).forEach((k) => sessionStorage.removeItem(k));
     sessionStorage.setItem("seminario-vista", JSON.stringify({ recorre: true, quien: quien === "-" ? "" : quien, vuelve: "" }));
-    sessionStorage.setItem(K_ID, PT ? "pt" : "es");
+    sessionStorage.setItem(K_ID, ID);
     location.replace(RAIZ + ir);
   }
   function entradaMaestro() {
     const libro = Object.values(FOTO).find((x) => x[3] && enEs(x[3]) === enEs(ir));
-    caja.innerHTML = `<form class="po-entrar" novalidate><h1>${T("Entrar como maestro", "Entrar como professor")}</h1>
-      <p>${T("Escribe la clave de tu panel para abrir", "Escreva a senha do seu painel para abrir")} ${libro ? libro[0] : T("las tareas de 2027", "as tarefas de 2027")}. ${T("Puedes probar las tareas: no se guarda nada.", "Você pode experimentar as tarefas: nada é salvo.")}</p>
-      <label for="clave">${T("Clave", "Senha")}</label>
-      <span class="po-clave"><input id="clave" name="clave" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"><button type="button" aria-label="${T("Ver la clave que escribí", "Ver a senha que escrevi")}">Ver</button></span>
-      <button class="boton-rojo">Entrar</button>
+    caja.innerHTML = `<form class="po-entrar" novalidate><h1>${T("Entrar como maestro", "Entrar como professor", "Entrer comme instructeur")}</h1>
+      <p>${T("Escribe la clave de tu panel para abrir", "Escreva a senha do seu painel para abrir", "Écris le mot de passe de ton panneau pour ouvrir")} ${libro ? libro[0] : T("las tareas de 2027", "as tarefas de 2027", "les devoirs de 2027")}. ${T("Puedes probar las tareas: no se guarda nada.", "Você pode experimentar as tarefas: nada é salvo.", "Tu peux essayer les devoirs : rien n’est enregistré.")}</p>
+      <label for="clave">${T("Clave", "Senha", "Mot de passe")}</label>
+      <span class="po-clave"><input id="clave" name="clave" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"><button type="button" aria-label="${T("Ver la clave que escribí", "Ver a senha que escrevi", "Afficher le mot de passe")}">${T("Ver", "Ver", "Voir")}</button></span>
+      <button class="boton-rojo">${T("Entrar", "Entrar", "Entrer")}</button>
       <p class="po-error" role="alert"></p>
-      <p class="po-otro"><a href="#" data-joven>${T("Volver a la entrada de estudiantes", "Voltar à entrada dos alunos")}</a></p></form>`;
+      <p class="po-otro"><a href="#" data-joven>${T("Volver a la entrada de estudiantes", "Voltar à entrada dos alunos", "Retour à l’entrée des élèves")}</a></p></form>`;
     const f = caja.querySelector("form"), e = f.querySelector(".po-error"), b = f.querySelector(".boton-rojo");
     verClave(f);
     f.querySelector("[data-joven]").addEventListener("click", (ev) => { ev.preventDefault(); entrada(); });
     f.addEventListener("submit", async (ev) => {
       ev.preventDefault();
-      if (!f.clave.value.trim()) { e.textContent = T("Escribe tu clave.", "Escreva sua senha."); return f.clave.focus(); }
-      b.disabled = true; b.textContent = "Entrando…"; e.textContent = "";
+      if (!f.clave.value.trim()) { e.textContent = T("Escribe tu clave.", "Escreva sua senha.", "Écris ton mot de passe."); return f.clave.focus(); }
+      b.disabled = true; b.textContent = T("Entrando…", "Entrando…", "Connexion…"); e.textContent = "";
       try {
         const r = await llamar({ accion: "maestroEntrar", clave: f.clave.value.normalize("NFD").replace(/[\u0300-\u036f]/g, "") });
         if (r.ok) {
           ["-parte", "-ver"].forEach((x) => sessionStorage.removeItem("seminario-maestro" + x)); // pudo entrar otro antes en esta pestaña
           sessionStorage.setItem("seminario-maestro", r.sesion);
           const ns = /estaca|l[ií]der/i.test(r.nombre || "") ? [] : String(r.nombre || "").split(/, | y /).map((x) => x.trim().split(" ")[0]).filter(Boolean).sort((x, y) => x.localeCompare(y, "es")), n = ns.pop();
-          return recorrerComo(!n ? "-" : ns.length ? `${ns.join(", ")} ${T("y", "e")} ${n}` : n);
+          return recorrerComo(!n ? "-" : ns.length ? `${ns.join(", ")} ${T("y", "e", "et")} ${n}` : n);
         }
-        e.textContent = r.error === "bloqueado" ? T("Hubo muchos intentos con claves malas. Espera un rato y prueba otra vez.", "Houve muitas tentativas com senhas erradas. Espere um pouco e tente de novo.") : r.error === "clave" ? T("La clave no está bien. Es la misma del Panel de maestros.", "A senha não está certa. É a mesma do Painel de professores.") : SIN_RED;
+        e.textContent = r.error === "bloqueado" ? T("Hubo muchos intentos con claves malas. Espera un rato y prueba otra vez.", "Houve muitas tentativas com senhas erradas. Espere um pouco e tente de novo.", "Il y a eu trop d’essais avec un mauvais mot de passe. Attends un peu et réessaie.") : r.error === "clave" ? T("La clave no está bien. Es la misma del Panel de maestros.", "A senha não está certa. É a mesma do Painel de professores.", "Le mot de passe est incorrect. C’est le même que pour le panneau des instructeurs.") : SIN_RED;
       } catch (x) { e.textContent = SIN_RED; }
-      b.disabled = false; b.textContent = "Entrar";
+      b.disabled = false; b.textContent = T("Entrar", "Entrar", "Entrer");
     });
     f.clave.focus({ preventScroll: true });
   }
   // Si había elegido un libro, va directo a ese. Si no, vuelve al inicio para elegir
-  function seguir() { location.replace(RAIZ + (ir || (elegido() === "pt" || (ses.estaca && PT) ? "index-pt.html" : "index.html"))); }
+  function seguir() { location.replace(RAIZ + (ir || enOtro(elegido() || (ses.estaca ? ID : "es"), "index.html"))); }
 
   function pintar(p, viejo) {
     const orden = Object.keys(p.libros || {}).filter((c) => FOTO[c]).sort((a, b) => FOTO[a][1] - FOTO[b][1]);
     const filas = orden.map((c) => {
       const [t, anio, img, href] = FOTO[c], { debe, clases, capitulos = 0, evaluaciones = 0 } = p.libros[c], n = Math.min(clases, debe);
       // Ya no debe clases, pero sí lectura o una evaluación
-      const mas = [capitulos ? T(capitulos === 1 ? "1 capítulo de lectura" : `${capitulos} capítulos de lectura`, capitulos === 1 ? "1 capítulo de leitura" : `${capitulos} capítulos de leitura`) : "", evaluaciones ? T(evaluaciones === 1 ? "1 evaluación" : `${evaluaciones} evaluaciones`, evaluaciones === 1 ? "1 avaliação" : `${evaluaciones} avaliações`) : ""].filter(Boolean).join(T(" y ", " e "));
-      if (!debe && mas) return `<article class="ficha po-libro"><div class="ficha__img ${img}${href ? "" : " prox"}"><span class="num">${anio}</span></div><h3>${t}</h3><p>${T("No debes clases. Este libro pide", "Você não deve aulas. Este livro pede")} ${mas}.</p>${href ? `<a class="boton-rojo" href="${href}">${T("Abrir", "Abrir")}</a>` : ""}</article>`;
+      const mas = [capitulos ? T(capitulos === 1 ? "1 capítulo de lectura" : `${capitulos} capítulos de lectura`, capitulos === 1 ? "1 capítulo de leitura" : `${capitulos} capítulos de leitura`, capitulos === 1 ? "1 chapitre à lire" : `${capitulos} chapitres à lire`) : "", evaluaciones ? T(evaluaciones === 1 ? "1 evaluación" : `${evaluaciones} evaluaciones`, evaluaciones === 1 ? "1 avaliação" : `${evaluaciones} avaliações`, evaluaciones === 1 ? "1 évaluation" : `${evaluaciones} évaluations`) : ""].filter(Boolean).join(T(" y ", " e ", " et "));
+      if (!debe && mas) return `<article class="ficha po-libro"><div class="ficha__img ${img}${href ? "" : " prox"}"><span class="num">${anio}</span></div><h3>${t}</h3><p>${T("No debes clases. Este libro pide", "Você não deve aulas. Este livro pede", "Tu n’as pas de cours à rattraper. Pour ce livre, il te reste")} ${mas}.</p>${href ? `<a class="boton-rojo" href="${href}">${T("Abrir", "Abrir", "Ouvrir")}</a>` : ""}</article>`;
       return `<article class="ficha po-libro"><div class="ficha__img ${img}${href ? "" : " prox"}"><span class="num">${anio}</span></div><h3>${t}</h3>` + (!debe
-        ? `<p>${T("No debes clases de este libro.", "Você não deve aulas deste livro.")}</p><a href="${href || "#"}"${href ? "" : " hidden"}>${T("Abrir el libro", "Abrir o livro")}</a><span class="po-listo">${T("Listo", "Pronto")}</span>`
-        : `<p>${n >= debe ? T(`Hiciste las ${debe} clases que debías`, `Você fez as ${debe} aulas que devia`) : n ? T(`Llevas ${n} de ${debe} clases por recuperar`, `Você fez ${n} de ${debe} aulas a recuperar`) : T(`Tienes ${debe} clases por recuperar`, `Você tem ${debe} aulas a recuperar`)}</p><div class="po-va" aria-hidden="true"><i style="width:${Math.round(n / debe * 100)}%"></i></div>${href ? `<a class="boton-rojo" href="${href}">${n >= debe ? T("Abrir", "Abrir") : n ? T("Seguir", "Continuar") : T("Empezar", "Começar")}</a>` : `<p>${T("Estará disponible más adelante.", "Estará disponível mais adiante.")}</p>`}`) + `</article>`;
+        ? `<p>${T("No debes clases de este libro.", "Você não deve aulas deste livro.", "Tu n’as pas de cours à rattraper pour ce livre.")}</p><a href="${href || "#"}"${href ? "" : " hidden"}>${T("Abrir el libro", "Abrir o livro", "Ouvrir le livre")}</a><span class="po-listo">${T("Listo", "Pronto", "Terminé")}</span>`
+        : `<p>${n >= debe ? T(`Hiciste las ${debe} clases que debías`, `Você fez as ${debe} aulas que devia`, debe === 1 ? "Tu as fait le cours que tu devais rattraper" : `Tu as fait les ${debe} cours que tu devais rattraper`) : n ? T(`Llevas ${n} de ${debe} clases por recuperar`, `Você fez ${n} de ${debe} aulas a recuperar`, `Tu as rattrapé ${n} cours sur ${debe}`) : T(`Tienes ${debe} clases por recuperar`, `Você tem ${debe} aulas a recuperar`, `Tu as ${debe} cours à rattraper`)}</p><div class="po-va" aria-hidden="true"><i style="width:${Math.round(n / debe * 100)}%"></i></div>${href ? `<a class="boton-rojo" href="${href}">${n >= debe ? T("Abrir", "Abrir", "Ouvrir") : n ? T("Seguir", "Continuar", "Continuer") : T("Empezar", "Começar", "Commencer")}</a>` : `<p>${T("Estará disponible más adelante.", "Estará disponível mais adiante.", "Ce sera disponible plus tard.")}</p>`}`) + `</article>`;
     }).join("");
-    caja.innerHTML = `<div class="po-mio"><h1>${T("Mi portal", "Meu portal")}</h1><p>${esc(ses.corto)}, ${T("barrio", "ala")} ${esc(p.barrio)}</p>` + (!p.aprobado
-      ? `<p class="po-aviso"><b>${T("Tus tareas todavía no están abiertas.", "Suas tarefas ainda não estão abertas.")}</b> ${T("Habla con tu maestro para que te las abra.", "Fale com seu professor para que ele as abra.")}</p>`
-      : `<h2>${T("Recupera un año", "Recupere um ano")}</h2>${filas ? `<div class="mosaico">${filas}</div>` : `<p class="po-aviso">${T("No debes clases de ningún libro.", "Você não deve aulas de nenhum livro.")}</p>`}`)
-      + `<h2>${T("Tareas de 2027", "Tarefas de 2027")}</h2><article class="ficha ficha--ancha"><div class="ficha__img img-nt prox"><span class="num">2027</span></div><div><h3>${T("Nuevo Testamento", "Novo Testamento")}</h3><p>${T("Si faltas a una clase durante 2027, aquí la harás.", "Se você faltar a uma aula em 2027, vai fazê-la aqui.")}</p></div></article>`
+    caja.innerHTML = `<div class="po-mio"><h1>${T("Mi portal", "Meu portal", "Mon portail")}</h1><p>${esc(ses.corto)}, ${T("barrio", "ala", "paroisse")} ${esc(p.barrio)}</p>` + (!p.aprobado
+      ? `<p class="po-aviso"><b>${T("Tus tareas todavía no están abiertas.", "Suas tarefas ainda não estão abertas.", "Tes devoirs ne sont pas encore ouverts.")}</b> ${T("Habla con tu maestro para que te las abra.", "Fale com seu professor para que ele as abra.", "Parle à ton instructeur pour qu’il te les ouvre.")}</p>`
+      : `<h2>${T("Recupera un año", "Recupere um ano", "Rattrape une année")}</h2>${filas ? `<div class="mosaico">${filas}</div>` : `<p class="po-aviso">${T("No debes clases de ningún libro.", "Você não deve aulas de nenhum livro.", "Tu n’as aucun cours à rattraper.")}</p>`}`)
+      + `<h2>${T("Tareas de 2027", "Tarefas de 2027", "Devoirs de 2027")}</h2><article class="ficha ficha--ancha"><div class="ficha__img img-nt prox"><span class="num">2027</span></div><div><h3>${T("Nuevo Testamento", "Novo Testamento", "Nouveau Testament")}</h3><p>${T("Si faltas a una clase durante 2027, aquí la harás.", "Se você faltar a uma aula em 2027, vai fazê-la aqui.", "Si tu manques un cours en 2027, tu le feras ici.")}</p></div></article>`
       + `<p class="po-pie" role="status">${viejo || ""}</p></div>`;
   }
   async function miPortal() {
-    pintar(ses.portal, T("Actualizando…", "Atualizando…"));
+    pintar(ses.portal, T("Actualizando…", "Atualizando…", "Mise à jour…"));
     try {
       const r = await llamar({ accion: "portal", sesion: ses.sesion });
       if (r.ok) { guardarSesion(ses.sesion, r.portal); return pintar(r.portal); }
       if (r.error === "sesion" && VISTA) return volverAlPanel();
       if (r.error === "sesion") { ALMACEN.removeItem(K); ses = null; botones(); return entrada(SE_CERRO); }
       throw 0;
-    } catch (e) { pintar(ses.portal, T("No se pudo actualizar. Revisa tu internet.", "Não foi possível atualizar. Verifique sua internet.")); }
+    } catch (e) { pintar(ses.portal, T("No se pudo actualizar. Revisa tu internet.", "Não foi possível atualizar. Verifique sua internet.", "Mise à jour impossible. Vérifie ta connexion Internet.")); }
   }
   if (ses && !ses.estaca && !q.has("salio")) miPortal();
   else if (ses && ses.estaca) seguir();
