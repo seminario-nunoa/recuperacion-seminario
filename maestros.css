@@ -89,12 +89,6 @@
 .pm-super button[aria-current] { border-color: var(--pfj-azul); color: #000; font-weight: 700; }
 .pm-porbarrio { list-style: none; margin: 0 0 16px; padding: 0; } .pm-porbarrio li { padding: 10px 0; border-top: 1px solid #cfd5d7; } .pm-porbarrio b, .pm-porbarrio span { display: block; } .pm-porbarrio span { font-size: 15px; color: #5a6366; }
 .pm-barra--azul i { background: var(--pfj-azul); }
-.pm-menu { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 24px; border-bottom: 1px solid #cfd5d7; margin: -14px 0 24px; }
-.pm-menu > b { font-family: "Roboto Slab", serif; font-size: 17px; padding: 10px 0; }
-.pm-menu > b span { display: block; font-family: "Open Sans", "Noto Sans", Helvetica, Arial, sans-serif; font-size: 16px; color: var(--pfj-azul); }
-.pm-menu div { display: flex; gap: 4px 22px; overflow-x: auto; }
-.pm-menu button { flex: none; background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 0; min-height: 48px; font-size: 15px; color: #4c5558; cursor: pointer; }
-.pm-menu button[aria-current] { border-color: var(--rojo); color: #000; font-weight: 700; }
 .pm-volver { display: block; margin: -12px 0 4px; }
 
 .pm-tarjeta { border: 1px solid #d5dadc; border-radius: 4px; background: #fff; padding: 18px 20px; margin: 0 0 20px; }
@@ -152,7 +146,6 @@ html:has(.pm-fijo) { scroll-padding-top: 76px; }
 .pm-porver { list-style: none; margin: 0; padding: 0; }
 .pm-porver li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid #e3e7e8; }
 .pm-porver small { display: block; font-size: 14px; color: #5a6366; } .pm-porver button { flex: none; }
-@media (max-width: 560px) { .pm-menu div { gap: 4px 15px; } .pm-menu button { font-size: 14.5px; } }
 .pm-dom .pm-dom__que { font-size: 15px; margin: 0 0 4px; }
 
 .pm-breve { list-style: none; margin: 0; padding: 0; }
@@ -380,7 +373,6 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 .pm-cifras button:disabled { cursor: default; } .pm-cifras button:disabled:hover { border-color: #cfd5d7; }
 /* Inicio común de las dos partes, con el orden de un portal de la Iglesia */
 .pm { overflow-x: clip; } .pm h1 { overflow-wrap: break-word; text-wrap: balance; }
-.pm-menu:has(+ .pm-comun) { margin-bottom: 0; border-bottom: 0; } .pm-menu:has(+ .pm-comun) button { border: 1px solid #7c8689; border-radius: 3px; min-height: 44px; padding: 8px 18px; font-weight: 600; color: var(--texto); }
 .pm-comun__saludo { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 340px; margin: 20px 0 30px; padding: 0 8% 32px; text-align: center; color: #fff; background: linear-gradient(rgba(0,0,0,.05) 30%, rgba(0,0,0,.74)), #6d5c40 url("https://www.churchofjesuschrist.org/imgs/hmibiq0p84ezu4uzxtnptqetfdqkw6ijkjziebvj/full/!1920,/0/default") 50% 8% / cover; }
 .pm .pm-comun__saludo h1 { margin: 0; color: #fff; text-shadow: 0 1px 10px rgba(0,0,0,.65); text-wrap: balance; } .pm-comun__saludo p { margin: 10px 0 0; font-size: 18px; text-shadow: 0 1px 8px rgba(0,0,0,.75); }
 .pm-comun__cuerpo { display: grid; grid-template-columns: 2fr 1fr; gap: 34px; margin-bottom: 30px; } .pm .pm-comun h2 { margin: 0 0 14px; font: 700 15px/1.4 "Open Sans", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
@@ -411,7 +403,7 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 .pm-super button, .pm-partes button { padding: 12px 0; border: 0; min-height: 48px; font-size: 14.5px; font-weight: 400; color: #212225; } .pm-super button:hover { text-decoration: underline; }
 .pm-super button[aria-current] { border: 0; color: #212225; font-weight: 700; }
 .pm-partes { box-shadow: 0 3px 4px -3px rgba(0,0,0,.18); } .pm-partes > b { margin-right: auto; }
-@media (max-width: 760px) { .pm-super { gap: 0 20px; } .pm-partes > b { display: none; } }
+@media (max-width: 760px) { .pm-super { gap: 0 20px; } .pm-partes > b { display: none; } .pm-partes > .pm-barrio { display: block; flex: 0 0 100%; padding: 10px 0; border-bottom: 1px solid #e3e6e7; } }
 .pm-tarea .pm-pregunta { margin: 12px 0; padding: 4px 0 4px 14px; border-left: 3px solid var(--pfj-azul); font-weight: 600; color: #333; }
 /* Entrada de los maestros: su panel, con el saludo sobre la foto */
 .pm-comun--maestro .pm-comun__saludo { height: 270px; margin: 0 0 26px; padding-bottom: 22px; background-position: 50% 2%; } .pm-comun--maestro h2 { font: 700 21px/1.35 "Roboto Slab", serif !important; letter-spacing: 0 !important; text-transform: none !important; }
@@ -458,3 +450,4 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 .pm .pm-enlinea { display: inline; min-height: 0; padding: 0; }
 .pm-accesos li.pm-accesos__parte { border: 0; padding: 14px 0 2px; font-size: 14px; color: #333; } .pm-accesos li.pm-accesos__parte:first-child { padding-top: 0; }
 .pm-grupo { margin: 26px 0 0; } #pm-tabla table + .pm-grupo { margin-top: 44px; }
+.pm-super > .pm-barrio { font: 700 15.5px "Open Sans", sans-serif; letter-spacing: 0; text-transform: none; color: #212225; }
