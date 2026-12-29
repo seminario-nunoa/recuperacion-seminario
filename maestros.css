@@ -456,3 +456,5 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 /* La estaca tiene más pestañas arriba: un poco más de ancho para que quepan en una línea (Agu, 29 dic) */
 .pm-ancho:has(.pm-por) { max-width: 1080px; } @media (min-width: 1000px) { .pm-partes:has(.pm-por) { gap: 0 21px; } }
 .pm .pm-enlinea { display: inline; min-height: 0; padding: 0; }
+.pm-accesos li.pm-accesos__parte { border: 0; padding: 14px 0 2px; font-size: 14px; color: #333; } .pm-accesos li.pm-accesos__parte:first-child { padding-top: 0; }
+.pm-grupo { margin: 26px 0 0; } #pm-tabla table + .pm-grupo { margin-top: 44px; }
