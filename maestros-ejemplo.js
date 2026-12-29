@@ -150,6 +150,7 @@
         return xs;
       }) };
     }
+    if (accion === "maestroLectura") return { ok: true };
     if (accion === "maestroProyecto") { const l = jovenes.find((j) => j.nombre === d.joven && j.barrio === d.barrio).libros[d.libro]; l.proy = l.proy || {}; if (d.que) l.proy[d.semana] = { que: d.que, cuando: Date.now(), reviso: YO }; else delete l.proy[d.semana]; return { ok: true }; }
     if (accion === "maestroRevisar") { Object.values(filas).flat().forEach((f) => { if (d.ids.includes(f.id)) Object.assign(f, { nota: d.nota, pendiente: false, comentario: f.id === d.ids[0] ? d.comentario : "" }); }); return { ok: true }; }
     if (accion === "maestroArchivo") { const f = Object.values(filas).flat().find((x) => x.id === d.id); return f.archivo === "foto" ? { ok: true, tipo: "image/jpeg", datos: foto() } : { ok: true, tipo: "audio/wav", datos: audio() }; }

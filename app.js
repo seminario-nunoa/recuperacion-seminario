@@ -1184,7 +1184,9 @@ function pintarLectura() {
   const cajas = $$(".lect-sem"), items = lecturaItems(); if (!cajas.length || !items) return;
   estado.lectura = estado.lectura || {};
   const pend = items.filter((x) => !x.ya), ya = items.filter((x) => x.ya);
-  const li = (x) => `<li class="${x.ya || estado.lectura[x.k] ? "lect--ok" : ""}"><label><input type="checkbox" data-lect="${x.k}" ${x.ya || estado.lectura[x.k] ? "checked" : ""} ${x.ya ? "disabled" : ""}> <a href="${x.u}" target="_blank" rel="noopener">${esc(x.t)}</a></label>${x.ev && !x.ya ? ` <span class="lect__ev">Sale en la ${esc(x.ev)}</span>` : ""}</li>`;
+  // Los que marcó su maestro en el panel (Agu, 28 dic): salen marcados y solo él los puede desmarcar
+  const deMaestro = new Set((estado.plan && estado.plan.leyo) || []), suya = (x) => !x.ya && !estado.lectura[x.k] && deMaestro.has(x.k);
+  const li = (x) => `<li class="${x.ya || estado.lectura[x.k] || suya(x) ? "lect--ok" : ""}"><label><input type="checkbox" data-lect="${x.k}" ${x.ya || estado.lectura[x.k] || suya(x) ? "checked" : ""} ${x.ya || suya(x) ? "disabled" : ""}> <a href="${x.u}" target="_blank" rel="noopener">${esc(x.t)}</a></label>${suya(x) ? ` <small>${enPt("Lo marcó tu maestro", "Seu professor marcou")}</small>` : ""}${x.ev && !x.ya ? ` <span class="lect__ev">Sale en la ${esc(x.ev)}</span>` : ""}</li>`;
   // solo las semanas que el joven tiene que hacer
   const vis = cajas.filter((c) => { const m = c.closest(".modulo"); return m && !m.classList.contains("modulo--libre"); });
   const solo = $("#lect-solo"), usar = solo ? [solo] : vis.length ? vis : cajas;

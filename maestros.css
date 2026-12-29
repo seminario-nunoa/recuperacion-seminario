@@ -422,3 +422,13 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 .pm-comun--maestro .pm-comun__saludo { height: 230px; margin: 0 0 26px; padding-bottom: 22px; background-position: 50% 14%; } .pm-comun--maestro h2 { font: 700 21px/1.35 "Roboto Slab", serif !important; letter-spacing: 0 !important; text-transform: none !important; }
 .pm-dos h3 { margin: 18px 0 2px; font-size: 16px; } .pm-dos h3 ~ h3 { margin-top: 26px; } .pm-accesos > p { margin: 18px 0 0; font-size: 14px; }
 @media (max-width: 760px) { .pm-comun--maestro .pm-comun__saludo { height: auto; padding: 0; margin: 0 0 20px; } .pm-comun--maestro .pm-comun__saludo::before { height: 130px; } }
+/* Cuadros que abren su detalle, y lecturas que marca el maestro */
+.pm-req--dice td .pm-link, .pm-lleva td .pm-link { font: inherit; color: inherit; text-align: inherit; text-decoration: underline; text-decoration-color: #b9c3c6; text-underline-offset: 4px; } .pm-req--dice td .pm-link:hover, .pm-lleva td .pm-link:hover { text-decoration-color: currentColor; } .pm-lleva td .pm-si { color: #0a6130; font-weight: 700; }
+.pm-lect li label { display: inline-flex; vertical-align: middle; padding: 6px 10px 6px 0; cursor: pointer; } .pm-lect input { width: 20px; height: 20px; margin: 0; } .pm-lect li small { display: block; margin-left: 30px; color: #5a6366; } .pm-lect li small:empty { display: none; }
+.pm-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pm-videos { list-style: none; margin: 0; padding: 0; } .pm-videos li { padding: 12px 0; border-bottom: 1px solid #e3e7e8; } .pm-videos small { display: block; color: #5a6366; }
+/* Bienvenida mientras no han elegido a nadie */
+.pm-bienvenida { margin-bottom: 26px; } .pm-bienvenida > p { margin: 6px 0 0; } .pm-bienvenida > p:last-child { margin-top: 22px; }
+.pm-bienvenida ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 32px; margin: 20px 0 0; padding: 0; list-style: none; counter-reset: paso; }
+.pm-bienvenida li { counter-increment: paso; padding-top: 12px; border-top: 2px solid #00558c; } .pm-bienvenida li b::before { content: counter(paso) ". "; } .pm-bienvenida li span { display: block; margin-top: 4px; font-size: 15px; line-height: 1.5; }
+@media (max-width: 760px) { .pm-bienvenida ol { grid-template-columns: 1fr; } }
