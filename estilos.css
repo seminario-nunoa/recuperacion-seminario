@@ -675,3 +675,4 @@ body.tareas-cerradas #plan-aviso{display:block!important}
 @media (max-width:760px){.po-vista{padding:8px 14px;gap:10px;font-size:14px}.po-vista button{padding:8px 10px}}
 @media print{.po-vista{display:none}}
 .con-vista #avance{top:var(--vista,0)}
+.po-entrar .po-otro{margin-top:22px;padding-top:16px;border-top:1px solid #dfe4e5}.po-otro a{font-weight:600}

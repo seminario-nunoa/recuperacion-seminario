@@ -170,6 +170,10 @@
   const SIN_RED = T("No se pudo conectar. Revisa tu internet e inténtalo de nuevo.", "Não foi possível conectar. Verifique sua internet e tente de novo.");
   const SE_CERRO = T("Tu entrada se cerró. Escribe tu nombre y tu clave de nuevo.", "Seu acesso foi encerrado. Escreva seu nome e sua senha de novo.");
 
+  function verClave(f) {
+    const ver = f.querySelector(".po-clave button");
+    ver.addEventListener("click", () => { const si = f.clave.type === "password"; f.clave.type = si ? "text" : "password"; ver.textContent = si ? "Ocultar" : "Ver"; ver.setAttribute("aria-label", si ? T("Ocultar la clave", "Ocultar a senha") : T("Ver la clave que escribí", "Ver a senha que escrevi")); });
+  }
   function entrada(aviso = "") {
     const libro = Object.values(FOTO).find((x) => x[3] && enEs(x[3]) === enEs(ir));
     caja.innerHTML = `<form class="po-entrar" novalidate><h1>${T("Portal estudiantes", "Portal dos alunos")}</h1>
@@ -180,9 +184,18 @@
       <small id="clave-ayuda" class="po-ayuda">${T("Tu clave es tu fecha de nacimiento: día, mes y año, 8 números juntos. Ejemplo: si fuera el 5 de marzo de 1985, escribe 05031985.", "Sua senha é sua data de nascimento: dia, mês e ano, 8 números juntos. Exemplo: se fosse 5 de março de 1985, escreva 05031985.")}</small>
       <button class="boton-rojo">Entrar</button>
       <p class="po-error" role="alert">${esc(aviso)}</p>
-      <p>${T("¿No puedes entrar? Habla con tu maestro.", "Não consegue entrar? Fale com seu professor.")}</p></form>`;
-    const f = caja.querySelector("form"), e = f.querySelector(".po-error"), ver = f.querySelector(".po-clave button"), b = f.querySelector(".boton-rojo");
-    ver.addEventListener("click", () => { const si = f.clave.type === "password"; f.clave.type = si ? "text" : "password"; ver.textContent = si ? "Ocultar" : "Ver"; ver.setAttribute("aria-label", si ? T("Ocultar la clave", "Ocultar a senha") : T("Ver la clave que escribí", "Ver a senha que escrevi")); });
+      <p>${T("¿No puedes entrar? Habla con tu maestro.", "Não consegue entrar? Fale com seu professor.")}</p>
+      <p class="po-otro">${T("¿Eres maestro?", "Você é professor?")} <a href="#" data-maestro>${T("Entrar como maestro", "Entrar como professor")}</a></p></form>`;
+    caja.querySelector("[data-maestro]").addEventListener("click", (ev) => {
+      ev.preventDefault();
+      if (!ir) { location.href = RAIZ + "maestros.html"; return; }
+      // En esta pestaña ya había entrado al panel: no se le pide la clave de nuevo
+      const quien = sessionStorage.getItem("seminario-maestro") && sessionStorage.getItem("seminario-maestro-quien");
+      if (quien !== null && quien !== "") return recorrerComo(quien); // "-": líderes de estaca
+      entradaMaestro();
+    });
+    const f = caja.querySelector("form"), e = f.querySelector(".po-error"), b = f.querySelector(".boton-rojo");
+    verClave(f);
     f.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const nombre = f.nombre.value.trim();
@@ -200,6 +213,44 @@
       b.disabled = false; b.textContent = "Entrar";
     });
     f.nombre.focus({ preventScroll: true });
+  }
+  /* Un maestro eligió un libro en el inicio (Agu, 29 dic): con la clave de su panel llega directo a ese libro, solo para probar. No se guarda ni se envía nada */
+  function recorrerComo(quien) {
+    sessionStorage.setItem("seminario-maestro-quien", quien);
+    Object.keys(sessionStorage).filter((k) => /^seminario-(rec-|portal|idioma|tareas|reinicio|vista)/.test(k)).forEach((k) => sessionStorage.removeItem(k));
+    sessionStorage.setItem("seminario-vista", JSON.stringify({ recorre: true, quien: quien === "-" ? "" : quien, vuelve: "" }));
+    sessionStorage.setItem(K_ID, PT ? "pt" : "es");
+    location.replace(RAIZ + ir);
+  }
+  function entradaMaestro() {
+    const libro = Object.values(FOTO).find((x) => x[3] && enEs(x[3]) === enEs(ir));
+    caja.innerHTML = `<form class="po-entrar" novalidate><h1>${T("Entrar como maestro", "Entrar como professor")}</h1>
+      <p>${T("Escribe la clave de tu panel para abrir", "Escreva a senha do seu painel para abrir")} ${libro ? libro[0] : T("las tareas de 2027", "as tarefas de 2027")}. ${T("Puedes probar las tareas: no se guarda nada.", "Você pode experimentar as tarefas: nada é salvo.")}</p>
+      <label for="clave">${T("Clave", "Senha")}</label>
+      <span class="po-clave"><input id="clave" name="clave" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"><button type="button" aria-label="${T("Ver la clave que escribí", "Ver a senha que escrevi")}">Ver</button></span>
+      <button class="boton-rojo">Entrar</button>
+      <p class="po-error" role="alert"></p>
+      <p class="po-otro"><a href="#" data-joven>${T("Volver a la entrada de estudiantes", "Voltar à entrada dos alunos")}</a></p></form>`;
+    const f = caja.querySelector("form"), e = f.querySelector(".po-error"), b = f.querySelector(".boton-rojo");
+    verClave(f);
+    f.querySelector("[data-joven]").addEventListener("click", (ev) => { ev.preventDefault(); entrada(); });
+    f.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      if (!f.clave.value.trim()) { e.textContent = T("Escribe tu clave.", "Escreva sua senha."); return f.clave.focus(); }
+      b.disabled = true; b.textContent = "Entrando…"; e.textContent = "";
+      try {
+        const r = await llamar({ accion: "maestroEntrar", clave: f.clave.value.normalize("NFD").replace(/[\u0300-\u036f]/g, "") });
+        if (r.ok) {
+          ["-parte", "-ver"].forEach((x) => sessionStorage.removeItem("seminario-maestro" + x)); // pudo entrar otro antes en esta pestaña
+          sessionStorage.setItem("seminario-maestro", r.sesion);
+          const ns = /estaca|l[ií]der/i.test(r.nombre || "") ? [] : String(r.nombre || "").split(/, | y /).map((x) => x.trim().split(" ")[0]).filter(Boolean).sort((x, y) => x.localeCompare(y, "es")), n = ns.pop();
+          return recorrerComo(!n ? "-" : ns.length ? `${ns.join(", ")} ${T("y", "e")} ${n}` : n);
+        }
+        e.textContent = r.error === "bloqueado" ? T("Hubo muchos intentos con claves malas. Espera un rato y prueba otra vez.", "Houve muitas tentativas com senhas erradas. Espere um pouco e tente de novo.") : r.error === "clave" ? T("La clave no está bien. Es la misma del Panel de maestros.", "A senha não está certa. É a mesma do Painel de professores.") : SIN_RED;
+      } catch (x) { e.textContent = SIN_RED; }
+      b.disabled = false; b.textContent = "Entrar";
+    });
+    f.clave.focus({ preventScroll: true });
   }
   // Si había elegido un libro, va directo a ese. Si no, vuelve al inicio para elegir
   function seguir() { location.replace(RAIZ + (ir || (elegido() === "pt" || (ses.estaca && PT) ? "index-pt.html" : "index.html"))); }

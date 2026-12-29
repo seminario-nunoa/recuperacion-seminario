@@ -100,7 +100,7 @@
     if (datos && !html.includes('class="pm-espera"')) anotarPantalla(altura);
   }
   let pantalla = "";
-  function cerrar(mensaje) { sesion = vista = barrio = ""; guardaBarrio(""); filtro = { ...SIN_FILTRO }; datos = actual = null; en27 = DEMO27; enInicio = !DEMO27; viejo = false; window.PANEL27.olvidar(); sessionStorage.removeItem(KSES); guardaParte(); entrada(mensaje); }
+  function cerrar(mensaje) { sesion = vista = barrio = ""; guardaBarrio(""); filtro = { ...SIN_FILTRO }; datos = actual = null; en27 = DEMO27; enInicio = !DEMO27; viejo = false; window.PANEL27.olvidar(); ["", "-datos", "-quien"].forEach((x) => sessionStorage.removeItem(KSES + x)); guardaParte(); entrada(mensaje); }
 
   /* ---------- Ayuda (?): a los maestros les dice qué hacer, paso a paso; a la estaca, de qué se trata (Agu, 27 dic) ----------
      Cada una: título, pasos para el maestro, nota al final y explicación para la estaca. */
@@ -162,12 +162,49 @@
       b.disabled = true; b.textContent = "Entrando…"; e.textContent = "";
       try {
         const r = await api("maestroEntrar", { clave: f.clave.value.normalize("NFD").replace(/[\u0300-\u036f]/g, "") });
-        if (r.ok) { sesion = r.sesion; sessionStorage.setItem(KSES, sesion); return cargar(); }
+        if (r.ok) { sesion = r.sesion; sessionStorage.setItem(KSES, sesion); sessionStorage.removeItem(KSES + "-quien"); return cargar(); }
         e.textContent = MENSAJES[r.error] || SIN_RED;
       } catch (x) { e.textContent = SIN_RED; }
       b.disabled = false; b.textContent = "Entrar";
     });
   }
+  /* Al volver de la página de los jóvenes o al recargar, el panel aparece al tiro con lo último que se vio y se pone al día por detrás (Agu, 29 dic).
+     Queda solo en esta pestaña: se borra al salir y al cerrarla, y no sirve con otra entrada ni después de 2 horas */
+  const KDATOS = KSES + "-datos";
+  let toco = false;
+  window.addEventListener("pagehide", () => {
+    if (EJEMPLO) return;
+    try {
+      if (!sesion || !datos || viejo) return sessionStorage.removeItem(KDATOS);
+      sessionStorage.setItem(KDATOS, JSON.stringify({ sesion, v: VERSION, ver: verBarrio, cuando: Date.now(), vista, y: scrollY, datos, p27: window.PANEL27.guarda() }));
+    } catch (e) { sessionStorage.removeItem(KDATOS); } // no cupo: la próxima vez se carga como siempre
+  });
+  function loUltimo() {
+    let c = null;
+    try { c = JSON.parse(sessionStorage.getItem(KDATOS) || "null"); } catch (e) { /* se carga como siempre */ }
+    sessionStorage.removeItem(KDATOS);
+    if (!c || c.sesion !== sesion || c.v !== VERSION || c.ver !== verBarrio || Date.now() - c.cuando > 2 * 36e5) return false;
+    datos = c.datos; vista = c.vista; if (c.p27) window.PANEL27.repone(c.p27);
+    mostrar(); window.scrollTo({ top: c.y, behavior: "instant" });
+    ["pointerdown", "keydown"].forEach((t) => document.addEventListener(t, () => { toco = true; }, { once: true, capture: true }));
+    alDiaPorDetras(!!c.p27);
+    return true;
+  }
+  async function alDiaPorDetras(con27) {
+    const antes = sesion, ver = verBarrio;
+    try {
+      const [r, r27, version] = await Promise.all([api("maestroJovenes"), con27 ? api("maestro27") : null, hayNueva()]);
+      if (sesion !== antes) return;
+      if (r.error === "sesion") return cerrar(MENSAJES.sesion);
+      // Si ya está haciendo algo, no se le mueve la pantalla: sigue con lo que tenía, y "Actualizar" lo trae de nuevo
+      if (!r.ok || toco || guardando || verBarrio !== ver) return;
+      if (version) { sessionStorage.setItem(KSES + "-version", version); return location.reload(); }
+      const y = scrollY;
+      datos = comoMaestro(r); datos.hora = ahora(); if (r27?.ok) window.PANEL27.nuevo(r27);
+      mostrar(); window.scrollTo({ top: y, behavior: "instant" });
+    } catch (e) { /* sin internet: queda lo último que se vio, con su hora */ }
+  }
+  const ahora = () => new Date().toLocaleString("es-CL", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", "");
   async function cargar() {
     if (guardando) await guardando;
     if (!sesion) return;
@@ -178,7 +215,7 @@
       if (version) { sessionStorage.setItem(KSES + "-version", version); return location.reload(); }
       if (!r.ok) { if (r.error === "sesion") return cerrar(MENSAJES.sesion); throw new Error(r.error); }
       if (r.supervisor) guardaBarrio(r.supervisor.barrio);
-      datos = comoMaestro(r); datos.hora = new Date().toLocaleString("es-CL", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", ""); mostrar(); avisarPrimero();
+      datos = comoMaestro(r); datos.hora = ahora(); mostrar(); avisarPrimero();
     } catch (e) { reintentar(cargar); }
   }
   // (La fecha de la clave es la del último reinicio: al cambiarla, todos ven la bienvenida otra vez)
@@ -513,6 +550,11 @@
     const s = datos.supervisor;
     return s ? `<span class="pm-cual__fila"><select class="pm-cual" style="width:calc(${(verBarrio ? "Barrio " + verBarrio : "Estaca Ñuñoa").length * .58}em + 34px)" data-cual aria-label="Qué quieres ver"><option value=""${verBarrio ? "" : " selected"}>Estaca Ñuñoa</option>${s.barrios.map((b) => `<option value="${esc(b)}"${b === verBarrio ? " selected" : ""}>Barrio ${esc(b)}</option>`).join("")}</select></span>` : "<b>Seminario</b>";
   }
+  // En la estaca, también al lado de "Página de los jóvenes": se despliegan los barrios (Agu, 29 dic)
+  const porBarrio = () => enEstaca() ? `<span class="pm-por"><button data-por aria-expanded="false" aria-controls="pm-por">Vista por barrio</button><ul id="pm-por" hidden>${datos.supervisor.barrios.map((b) => `<li><button data-ver="${esc(b)}">Barrio ${esc(b)}</button></li>`).join("")}</ul></span>` : "";
+  const abrePor = (si) => { const b = $("[data-por]"); if (!b) return; b.setAttribute("aria-expanded", si); $("#pm-por").hidden = !si; };
+  document.addEventListener("click", (ev) => abrePor(!!ev.target.closest?.("[data-por]") && $("#pm-por").hidden));
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && $("[data-por][aria-expanded=true]")) { abrePor(false); $("[data-por]").focus(); } });
   async function irABarrio(v) {
     if (v === verBarrio) return window.scrollTo({ top: 0, behavior: "smooth" });
     regreso = null; barrio = ""; filtro = { ...SIN_FILTRO }; guardaBarrio(v);
@@ -818,7 +860,7 @@
     if (foco) { const x = $(`[data-avance="${foco}"]`, caja); x.closest("li").scrollIntoView({ block: "start", behavior: "instant" }); x.focus({ preventScroll: true }); }
   }
   function conFicha() {
-    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261229p"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
+    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261229r"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
   }
   async function ladoFicha(j, volver = null) {
     const nombre = alDerecho(j.nombre), aqui = location.hash === `#joven-${datos.jovenes.indexOf(j)}`;
@@ -958,12 +1000,13 @@
     if (j) ladoFicha(j); else alLado({ titulo: "No se encontró esa ficha", cuerpo: `<p>Con tu clave no puedes ver a este joven. Si es de otro barrio, entra con la clave de ese barrio o la de la estaca.</p>` });
   }
   // Las dos partes del panel, siempre arriba: graduación por un lado y las tareas de este año por otro
-  const partes = () => `<nav class="pm-super pm-partes" aria-label="Partes del panel">${cambiaBarrio()}<button data-p27="inicio"${enInicio ? ` aria-current="true"` : ""}>Inicio</button>${enEstaca() ? `<button data-vista="jovenes"${enInicio || en27 ? "" : ` aria-current="true"`}>${hoja()}</button>` : `<button data-p27=""${en27 || enInicio ? "" : ` aria-current="true"`}>Graduación y recuperar años</button><button data-p27="1"${en27 && !enInicio ? ` aria-current="true"` : ""}>Tareas de 2027</button>`}<button data-recorre>Página de los jóvenes</button>${enInicio ? `<button data-salir>Salir</button>` : ""}</nav>`;
+  const partes = () => `<nav class="pm-super pm-partes" aria-label="Partes del panel">${cambiaBarrio()}<button data-p27="inicio"${enInicio ? ` aria-current="true"` : ""}>Inicio</button>${enEstaca() ? `<button data-vista="jovenes"${enInicio || en27 ? "" : ` aria-current="true"`}>${hoja()}</button>` : `<button data-p27=""${en27 || enInicio ? "" : ` aria-current="true"`}>Graduación y recuperar años</button><button data-p27="1"${en27 && !enInicio ? ` aria-current="true"` : ""}>Tareas de 2027</button>`}<button data-recorre>Página de los jóvenes</button>${porBarrio()}${enInicio ? `<button data-salir>Salir</button>` : ""}</nav>`;
   // Recorrer la misma página de los jóvenes y probar sus tareas, sin nombre ni clave y sin guardar nada (Agu, 29 dic)
   async function recorrer() {
     await guardando;
     limpiaVista();
     const n = datos.supervisor ? datos.supervisor.nombre : datos.mira ? "" : datos.nombre, quien = n ? enOrden(n.split(/, | y /).map((x) => x.split(" ")[0]).join(", ")) : "";
+    if (!EJEMPLO) sessionStorage.setItem(KSES + "-quien", quien || "-"); // si después parte por el inicio, no se le pide la clave de nuevo
     sessionStorage.setItem("seminario-vista", JSON.stringify({ recorre: true, quien, vuelve: location.search + location.hash }));
     location.href = "index.html";
   }
@@ -1500,7 +1543,7 @@
   window.PANEL27.iniciar({ raiz, esc, cuantos, llano, alDerecho, alLado, pintar, partes, espera, reintentar, api, abrirDoc, SIN_RED, entrar: () => { en27 = true; enInicio = false; mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); }, activa: () => en27 && !enInicio && !!datos, cerrada: () => cerrar(MENSAJES.sesion), salir,
     barrio: () => [...new Set(datos.jovenes.map((j) => j.barrio))].join(", "), verBarrio: () => verBarrio, guardado, casa: () => { mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); } });
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261229p"; s.onload = cargar;
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261229r"; s.onload = cargar;
     document.body.appendChild(s);
-  } else if (sesion) cargar(); else entrada();
+  } else if (!sesion) entrada(); else if (!loUltimo()) cargar();
 })();

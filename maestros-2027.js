@@ -297,5 +297,10 @@ window.PANEL27 = (() => {
     addEventListener("beforeunload", (ev) => { if (guardando) ev.preventDefault(); });
   }
   function olvidar() { datos = abierto = viene = null; } // al salir, al actualizar o al cambiar de barrio
-  return { pendientes, resumen, iniciar(x) { u = x; escuchar(); }, dibujar, olvidar, afuera() { abierto = null; }, quien: () => abierto ? [abierto.barrio, abierto.guardado] : null, poner(q) { abierto = (q && datos && datos.jovenes.find((j) => j.barrio === q[0] && j.guardado === q[1])) || null; }, clave: () => sub + (abierto ? abierto.nombre : "") };
+  // Para que el panel aparezca al tiro al volver de otra página (Agu, 29 dic)
+  const tomar = (r) => { datos = preparar(r.supervisor?.mira && r.supervisor.barrio ? { ...r, mira: true, elige: true } : r); viene = Promise.resolve({ ok: true }); };
+  const guarda = () => datos && clases && !guardando ? { datos, clases, guia, abierto: abierto ? [abierto.barrio, abierto.guardado] : null } : null;
+  function repone(x) { ({ datos, clases, guia } = x); viene = Promise.resolve({ ok: true }); abierto = (x.abierto && datos.jovenes.find((j) => j.barrio === x.abierto[0] && j.guardado === x.abierto[1])) || null; }
+  function nuevo(r) { if (guardando) return; const q = abierto; tomar(r); abierto = (q && datos.jovenes.find((j) => j.barrio === q.barrio && j.guardado === q.guardado)) || null; }
+  return { guarda, repone, nuevo, pendientes, resumen, iniciar(x) { u = x; escuchar(); }, dibujar, olvidar, afuera() { abierto = null; }, quien: () => abierto ? [abierto.barrio, abierto.guardado] : null, poner(q) { abierto = (q && datos && datos.jovenes.find((j) => j.barrio === q[0] && j.guardado === q[1])) || null; }, clave: () => sub + (abierto ? abierto.nombre : "") };
 })();
