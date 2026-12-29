@@ -399,3 +399,9 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
   .pm-comun__saludo { height: auto; margin: 16px 0 26px; padding: 0; background: none; color: inherit; } .pm-comun__saludo::before { content: ""; width: 100%; height: 170px; margin-bottom: 16px; background: #d9c49a url("https://www.churchofjesuschrist.org/imgs/hmibiq0p84ezu4uzxtnptqetfdqkw6ijkjziebvj/full/!1200,/0/default") 50% 8% / cover; }
   .pm .pm-comun__saludo h1 { color: inherit; text-shadow: none; } .pm-comun__saludo p { font-size: 16px; color: #4c5457; text-shadow: none; } .pm-comun__cuerpo, .pm-comun__partes { grid-template-columns: 1fr; gap: 28px; }
 }
+
+/* Elegir jóvenes: cada año y el nombre abren cómo lo recupera, al lado (Agu, 28 dic) */
+.pm-el tbody .pm-anio .pm-link { color: inherit; font-weight: inherit; text-decoration: none; min-height: 32px; } .pm-el tbody .pm-anio .pm-link:hover { color: var(--pfj-azul); text-decoration: underline; }
+.pm-plan section { padding: 0 0 18px; margin: 0 0 18px; border-bottom: 1px solid #dfe4e5; } .pm-plan h3 { margin: 0 0 8px; font-size: 17px; } .pm-plan [data-plan] > h3 { margin-top: 22px; } .pm-plan p { margin: 4px 0; } .pm-plan p > span { color: #5a6366; }
+.pm-semanas { list-style: none; margin: 0; padding: 0; } .pm-semanas li { padding: 12px 0; border-top: 1px solid #dfe4e5; } .pm-semanas h4 { margin: 0 0 4px; font-size: 16px; }
+.pm-lado__cuerpo:has(> .pm-plan) { padding-bottom: 0; } .pm-plan__pie { position: sticky; bottom: 0; margin: 0; padding: 14px 0 18px; background: #fff; border-top: 1px solid #dfe4e5; } .pm-plan > :last-child { border-bottom: 0; }
