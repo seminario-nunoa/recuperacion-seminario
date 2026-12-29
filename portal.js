@@ -48,16 +48,20 @@
     document.documentElement.style.visibility = "hidden";
     location.replace(RAIZ + "maestros.html" + ((VISTA && VISTA.vuelve) || ""));
   }
-  if (VISTA && (!VISTA.sesion || new URLSearchParams(location.search).has("salio"))) return volverAlPanel();
+  // Un maestro recorre la página y prueba las tareas (Agu, 29 dic): ve todo, puede escribir y no se envía nada. Lo que escribe se borra al volver
+  const RECORRE = !!(VISTA && VISTA.recorre);
+  if (RECORRE && !ses) { ses = { nombre: "Estaca", corto: "", barrio: "", estaca: true }; ALMACEN.setItem(K, JSON.stringify(ses)); }
+  if (VISTA && ((!VISTA.sesion && !RECORRE) || new URLSearchParams(location.search).has("salio"))) return volverAlPanel();
   if (VISTA && !ses) guardarSesion(VISTA.sesion, VISTA.portal);
   function franjaVista() {
     const f = document.createElement("div"); f.className = "po-vista"; f.setAttribute("role", "status");
-    f.innerHTML = `<p><b>Así lo ve ${esc(ses.corto)}.</b> Solo es para mirar: no se guarda nada.${VISTA.abierto || !EN_PORTAL ? "" : " Ojo: su maestro todavía no lo elige, así que ve sus tareas cerradas."}</p><button type="button">Volver al panel</button>`;
+    f.innerHTML = RECORRE ? `<p><b>${T("Esta es la página de los jóvenes.", "Esta é a página dos jovens.")}</b> ${T("Puedes abrir todo y probar las tareas: no se guarda ni se envía nada.", "Você pode abrir tudo e experimentar as tarefas: nada é salvo nem enviado.")}</p><button type="button">${T("Volver al panel", "Voltar ao painel")}</button>` : `<p><b>Así lo ve ${esc(ses.corto)}.</b> Solo es para mirar: no se guarda nada.${VISTA.abierto || !EN_PORTAL ? "" : " Ojo: su maestro todavía no lo elige, así que ve sus tareas cerradas."}</p><button type="button">Volver al panel</button>`;
     f.querySelector("button").addEventListener("click", volverAlPanel);
     document.body.prepend(f);
     // Lo que ya quedaba fijo arriba baja para no quedar tapado
     const alto = () => document.documentElement.style.setProperty("--vista", f.offsetHeight + "px");
     document.body.classList.add("con-vista"); alto(); addEventListener("resize", alto);
+    if (RECORRE) return;
     // No se puede escribir, marcar, subir ni enviar
     const no = (ev) => { ev.preventDefault(); ev.stopImmediatePropagation(); f.classList.remove("po-vista--ojo"); void f.offsetWidth; f.classList.add("po-vista--ojo"); };
     document.addEventListener("beforeinput", no, true);
@@ -138,12 +142,16 @@
     const esInicio = /(^|\/)(index(-pt)?\.html)?$/.test(location.pathname) && !location.pathname.includes("/tareas-2027/");
     const ini = esInicio ? "" : `<a href="${inicio()}">${T("Inicio", "Início")}</a>`;
     nav.innerHTML = selector() + (ses
-      ? `${ini}<b>${esc(ses.corto)}</b>${ses.estaca ? "" : `<a href="${RAIZ}portal.html"${EN_PORTAL ? ' aria-current="page"' : ""}>${T("Mi portal", "Meu portal")}</a>`}${VISTA ? "" : `<a href="#" data-salir>${T("Salir", "Sair")}</a>`}`
+      ? `${ini}${RECORRE ? "" : `<b>${esc(ses.corto)}</b>`}${ses.estaca ? "" : `<a href="${RAIZ}portal.html"${EN_PORTAL ? ' aria-current="page"' : ""}>${T("Mi portal", "Meu portal")}</a>`}${VISTA ? "" : `<a href="#" data-salir>${T("Salir", "Sair")}</a>`}`
       : EN_PORTAL ? ini : `<a href="${RAIZ}maestros.html">${T("Panel de maestros", "Painel de professores")}</a><a href="${RAIZ}portal.html${PT ? "?ir=index-pt.html" : ""}">${T("Portal estudiantes", "Portal dos alunos")}</a>`);
     nav.querySelectorAll("[data-idioma-ir]").forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); cambiarIdioma(a.dataset.idiomaIr); }));
     const s = nav.querySelector("[data-salir]");
     if (s) s.addEventListener("click", (ev) => { ev.preventDefault(); salir(s); }, { once: true });
-    if (esInicio && ses) {
+    if (esInicio && RECORRE) { // las clases de 2027 siguen en "Próximamente" para los jóvenes; el maestro ya las puede ver
+      const x = document.querySelector(".ficha--ancha .img-nt")?.closest("article")?.querySelector("p");
+      if (x) x.insertAdjacentHTML("afterend", `<p><a href="${RAIZ}tareas-2027/${PT ? "pt/" : ""}index.html">${T("Ver las clases de 2027", "Ver as aulas de 2027")}</a></p>`);
+    }
+    if (esInicio && ses && !RECORRE) {
       const p = document.createElement("p"); p.className = "po-hola";
       p.textContent = ses.estaca ? T("Modo Estaca: puedes ver todos los libros y no se guarda nada.", "Modo Estaca: você pode ver todos os livros e nada é salvo.") : T(`Hola, ${ses.corto.split(" ")[0]}. Elige más abajo el año que quieres recuperar.`, `Olá, ${ses.corto.split(" ")[0]}. Escolha abaixo o ano que você quer recuperar.`);
       nav.after(p);

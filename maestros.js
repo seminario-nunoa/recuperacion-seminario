@@ -114,7 +114,7 @@
     claveJoven: ["Corregir su clave", ["Úsalo solo si el joven no puede entrar a la página.", "Pregúntale cuál es su clave correcta y aprieta <b>Corregir su clave</b>.", "Escribe los 8 números y aprieta <b>Guardar clave</b>."], "La clave que tenía antes deja de servir."],
     proyectos: ["Proyectos", ["Pídele al joven que te muestre el proyecto de la semana. Él no lo sube a la página.", "Busca esa semana y escribe en <b>¿Qué proyecto hizo?</b> lo que te mostró.", "Aprieta <b>Marcar proyecto como revisado</b>."], "Puede ser el que propone la página u otro parecido. Lo que escribas lo ve también la estaca.",
       "Cada semana de tareas termina con un proyecto, por ejemplo dar una noche de hogar. El joven se lo muestra a su maestro y el maestro anota aquí qué hizo. “Todavía no” quiere decir que su maestro no ha anotado ninguno."],
-    elegir: ["Elegir jóvenes para trabajar", ["Marca a los jóvenes con quienes vas a trabajar.", "Aprieta un <b>año</b> para ver cómo lo recupera, o el <b>nombre</b> para ver todos sus años. <b>Ver detalle</b> te lleva a su página.", "No tienes que apretar nada más: al marcar o desmarcar se guarda solo, y ahí mismo te dice <b>Guardado</b>.", "¿Quieres trabajar con otro alumno? Escribe su nombre en <b>Agregar a otro alumno</b> y aprieta <b>Agregar</b>. Si se puede graduar, queda arriba y una ventana te avisa.", "¿No quieres ver a alguien en la lista? Aprieta <b>Quitar</b>. Si se puede graduar, te pide confirmar y decir por qué.", "Avísales que ya pueden entrar a la página y hacer sus tareas."], "Solo los que marques tendrán las tareas abiertas. Si desmarcas a uno, se le cierran, pero no pierde lo que hizo. Un alumno que agregaste sale de la lista si lo desmarcas, y lo puedes volver a agregar abajo, igual que a los que quitaste. Los maestros del barrio comparten esta lista."],
+    elegir: ["Elegir jóvenes para trabajar", ["Marca a los jóvenes con quienes vas a trabajar.", "Aprieta un <b>año</b> para ver cómo lo recupera, o el <b>nombre</b> para ver todos sus años. <b>Ver detalle</b> te lleva a su página.", "No tienes que apretar nada más: al marcar o desmarcar se guarda solo, y abajo a la derecha aparece <b>Guardado</b>.", "¿Quieres trabajar con otro alumno? Escribe su nombre en <b>Agregar a otro alumno</b> y aprieta <b>Agregar</b>. Si se puede graduar, queda arriba y una ventana te avisa.", "¿No quieres ver a alguien en la lista? Aprieta <b>Quitar</b>. Si se puede graduar, te pide confirmar y decir por qué.", "Avísales que ya pueden entrar a la página y hacer sus tareas."], "Solo los que marques tendrán las tareas abiertas. Si desmarcas a uno, se le cierran, pero no pierde lo que hizo. Un alumno que agregaste sale de la lista si lo desmarcas, y lo puedes volver a agregar abajo, igual que a los que quitaste. Los maestros del barrio comparten esta lista."],
     seguimiento: ["Seguimiento", ["Mira los cuadros de arriba. Aprieta un número para ver quiénes son y cuánto avanza cada uno.", "Más abajo está la lista. Primero salen los que tienen tareas por revisar.", "Si dice <b>Revisar</b>, apriétalo para ver lo que respondió.", "Aprieta el <b>nombre</b> para ver todo lo que lleva y lo que le falta.", "Si alguien aún no empieza, habla con él y ayúdale a partir."], "",
       "Es la lista de los jóvenes que en 2027 están en su último año y se pueden graduar. Muestra sus créditos, qué libros ya tiene cada uno, cuáles le faltan y cuánto lleva del 75 % de clases que necesita. Aprieta un nombre para ver el detalle, o “Ver ficha” para descargarla en PDF."],
     requisitos: ["Requisitos", ["Mira qué le falta de cada libro: clases, lectura y evaluaciones.", "Aprieta un cuadro para ver el detalle. En <b>Lectura</b> también puedes marcar lo que ya leyó.", "Conversa con el joven y pónganse de acuerdo en qué hacer primero."], "Se actualiza solo.",
@@ -466,7 +466,7 @@
       if (r.error === "sesion") { porGuardar.clear(); return cerrar(MENSAJES.sesion); }
       van.forEach(([j, c]) => {
         if (porGuardar.has(j)) { if (!r.ok) porGuardar.get(j).antes = c.antes; return; } // lo volvió a cambiar: manda lo último
-        if (r.ok) return diceMarca(j, c.si ? "Guardado. Ya tiene sus tareas abiertas." : "Guardado. Sus tareas quedaron cerradas.");
+        if (r.ok) { guardado(`Guardado. ${alDerecho(j.nombre).split(" ")[0]} ${c.si ? "ya tiene sus tareas abiertas" : "quedó con sus tareas cerradas"}.`); return diceMarca(j, ""); }
         tieneA(j, c.antes); diceMarca(j, "No se guardó. Revisa tu internet y márcalo de nuevo.", true);
       });
       if (!r.ok && !$(".pm-elegir")) alLado({ titulo: "No se guardó", centro: true, cuerpo: `<p>No se guardó lo que marcaste en “Elegir jóvenes”: ${van.map(([j]) => esc(alDerecho(j.nombre))).join(", ")}. Revisa tu internet y márcalo de nuevo.</p>` });
@@ -689,6 +689,17 @@
       <section class="pm-tarjeta"><h2>Créditos que ya tienen${ayuda("creditos")}</h2><ul class="pm-lineas">${TRAMOS.map(([t], i) => { const n = de("tramo" + i); return linea(t, "tramo" + i, n, cuantos(n, "joven", "jóvenes")); }).join("")}</ul><p class="pm-suave pm-pie">Para graduarse se necesitan 4. El último es el de 2027.</p></section></div>`;
   }
   /* ---------- Ventanita al lado: se abre sobre la página y se cierra sin salir de ella (Agu, 27 dic) ---------- */
+  // "Guardado": ventanita abajo a la derecha que se va sola, porque al lado de cada cosa no se notaba (Agu, 29 dic)
+  let seVa = 0;
+  function guardado(texto = "Guardado") {
+    let g = document.querySelector(".pm-guardado");
+    if (!g) { g = document.createElement("div"); g.className = "pm-guardado"; g.setAttribute("role", "status"); if (g.showPopover) g.popover = "manual"; }
+    (document.querySelector(".pm-lado[open]") || document.body).append(g); // dentro de la ventana abierta, para que quede encima
+    if (g.showPopover) { if (g.matches(":popover-open")) g.hidePopover(); g.showPopover(); }
+    g.innerHTML = `<b aria-hidden="true">✓</b><span></span>`; $("span", g).textContent = texto;
+    g.classList.remove("pm-guardado--va"); void g.offsetWidth; g.classList.add("pm-guardado--va");
+    clearTimeout(seVa); seVa = setTimeout(() => g.remove(), 3500);
+  }
   function alLado({ titulo, dice = "", cuerpo, ancha = false, medio = false, centro = false, volver = null }) {
     let d = document.querySelector(".pm-lado");
     if (!d) {
@@ -771,11 +782,11 @@
       const caja = alLado({ titulo: "Lo que ya tiene", dice, volver, cuerpo: `${susSemestres(j, c).map((x) => `<h3>${sube(semestre(`${ANIO[c]}-${x.n}`))}</h3><p${x.es === "listo" ? ` class="pm-si"` : ""}>${D[x.es](x)}</p>`).join("")}${l?.debe ? `<h3>En la página</h3><p>Ha recuperado ${l.clases} de ${cuantos(l.debe, "clase", "clases")}.</p>` : ""}${leFalta(j, c) ? `<p><button class="boton-borde" data-plan-c>Ver cómo recupera lo que falta</button></p>` : ""}` });
       return $("[data-plan-c]", caja)?.addEventListener("click", () => ladoPlan(j, c, otra));
     }
-    if (que === "Lectura") { const caja = alLado({ titulo: "Lectura", dice, medio: true, volver, cuerpo: `<div></div>` }); return ponerLecturas(caja.firstElementChild, j, c); }
+    if (/^Lectura/.test(que)) { const sem = que.split("|")[1] || "", caja = alLado({ titulo: "Lectura", dice: dice + (sem ? ` · ${sube(semestre(sem))}` : ""), medio: true, volver, cuerpo: `<div></div>` }); return ponerLecturas(caja.firstElementChild, j, c, sem); }
     if (que === "Clases") {
       const caja = alLado({ titulo: "Clases", dice, medio: true, volver, cuerpo: `<p>Ha recuperado <b>${l.clases} de ${l.debe}</b> clases en la página.</p>${leFalta(j, c) ? `<p><button class="boton-borde" data-plan-c>Ver con qué tareas las recupera</button></p>` : ""}<div data-clases></div>` });
       $("[data-plan-c]", caja)?.addEventListener("click", () => ladoPlan(j, c, otra));
-      return trae($("[data-clases]", caja), "Estamos buscando sus clases…", () => api("maestroClases", { joven: j.nombre, barrio: j.barrio, libro: c }), (d, r) => { d.innerHTML = semestres(j, c, r.clases); $$("details", d).forEach((x) => { x.open = false; }); });
+      return trae($("[data-clases]", caja), "Estamos buscando sus clases…", () => api("maestroClases", { joven: j.nombre, barrio: j.barrio, libro: c }), (d, r) => { d.innerHTML = semestres(j, c, r.clases); verSemestre(d, j, c, otra); $$("details", d).forEach((x) => { x.open = false; }); });
     }
     const n = +que.slice(-1), s = l.sem.find((x) => x.sem.endsWith("-" + n)), e = l.evs[n];
     const caja = alLado({ titulo: `Evaluación ${n}`, dice: `${dice} · ${sube(semestre(s.sem))}`, medio: true, volver, cuerpo: `<p>${!s.ev ? "Ya la rindió en clases." : e === "revisada" ? "Ya la respondió, y está revisada." : e === "revisar" ? `Ya la respondió. Falta que ${edita() ? "la revises" : "su maestro la revise"}.` : e === "completar" ? "La respondió, pero le falta completarla." : "La debe y todavía no la responde. La hace en su página, al final del libro."}</p>${e ? `<p><button class="boton-rojo" data-resp>Ver sus respuestas</button></p>` : ""}<div data-eval></div>` });
@@ -807,7 +818,7 @@
     if (foco) { const x = $(`[data-avance="${foco}"]`, caja); x.closest("li").scrollIntoView({ block: "start", behavior: "instant" }); x.focus({ preventScroll: true }); }
   }
   function conFicha() {
-    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261229k"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
+    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261229n"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
   }
   async function ladoFicha(j, volver = null) {
     const nombre = alDerecho(j.nombre), aqui = location.hash === `#joven-${datos.jovenes.indexOf(j)}`;
@@ -947,8 +958,17 @@
     if (j) ladoFicha(j); else alLado({ titulo: "No se encontró esa ficha", cuerpo: `<p>Con tu clave no puedes ver a este joven. Si es de otro barrio, entra con la clave de ese barrio o la de la estaca.</p>` });
   }
   // Las dos partes del panel, siempre arriba: graduación por un lado y las tareas de este año por otro
-  const partes = () => `<nav class="pm-super pm-partes" aria-label="Partes del panel">${cambiaBarrio()}<button data-p27="inicio"${enInicio ? ` aria-current="true"` : ""}>Inicio</button>${enEstaca() ? `<button data-vista="jovenes"${enInicio || en27 ? "" : ` aria-current="true"`}>${hoja()}</button>` : `<button data-p27=""${en27 || enInicio ? "" : ` aria-current="true"`}>Graduación y recuperar años</button><button data-p27="1"${en27 && !enInicio ? ` aria-current="true"` : ""}>Tareas de 2027</button>`}${enInicio ? `<button data-salir>Salir</button>` : ""}</nav>`;
+  const partes = () => `<nav class="pm-super pm-partes" aria-label="Partes del panel">${cambiaBarrio()}<button data-p27="inicio"${enInicio ? ` aria-current="true"` : ""}>Inicio</button>${enEstaca() ? `<button data-vista="jovenes"${enInicio || en27 ? "" : ` aria-current="true"`}>${hoja()}</button>` : `<button data-p27=""${en27 || enInicio ? "" : ` aria-current="true"`}>Graduación y recuperar años</button><button data-p27="1"${en27 && !enInicio ? ` aria-current="true"` : ""}>Tareas de 2027</button>`}<button data-recorre>Página de los jóvenes</button>${enInicio ? `<button data-salir>Salir</button>` : ""}</nav>`;
+  // Recorrer la misma página de los jóvenes y probar sus tareas, sin nombre ni clave y sin guardar nada (Agu, 29 dic)
+  async function recorrer() {
+    await guardando;
+    limpiaVista();
+    sessionStorage.setItem("seminario-vista", JSON.stringify({ recorre: true, vuelve: location.search + location.hash }));
+    location.href = "index.html";
+  }
+  const limpiaVista = () => Object.keys(sessionStorage).filter((k) => /^seminario-(rec-|portal|idioma|tareas|reinicio|vista)/.test(k)).forEach((k) => sessionStorage.removeItem(k));
   raiz.addEventListener("click", (ev) => {
+    if (ev.target.closest("[data-recorre]")) return void recorrer();
     const b = ev.target.closest("[data-p27]"); if (!b || !datos) return;
     window.PANEL27.afuera(); enInicio = b.dataset.p27 === "inicio"; if (!enInicio) en27 = b.dataset.p27 === "1"; guardaParte(); regreso = null; vista = ""; sinHash();
     if (viejo && (enInicio || !en27)) { viejo = false; cargar(); } else { mostrar(); if (enInicio || !en27) avisarPrimero(); }
@@ -1013,7 +1033,7 @@
     try { r = await api("maestroVer", { joven: j.nombre, barrio: j.barrio }); } catch (e) { r = {}; }
     if (r.error === "sesion") return cerrar(MENSAJES.sesion);
     if (!r.ok) { b.disabled = false; b.textContent = antes; return alLado({ titulo: "No se pudo abrir", cuerpo: `<p>${r.error ? "No encontramos la página de este joven." : SIN_RED}</p>` }); }
-    Object.keys(sessionStorage).filter((k) => /^seminario-(rec-|portal|idioma|tareas|reinicio|vista)/.test(k)).forEach((k) => sessionStorage.removeItem(k));
+    limpiaVista();
     sessionStorage.setItem("seminario-vista", JSON.stringify({ sesion: r.sesion, portal: r.portal, abierto: r.abierto, vuelve: location.hash }));
     location.href = "portal.html";
   }
@@ -1092,11 +1112,13 @@
   function semestres(j, c, clases) {
     return j.libros[c].sem.map((s) => {
       const xs = clases.filter((x) => x.sem === s.sem.replace(/[–—]/g, "-")), f = xs.filter((x) => x.estado === "falto" || x.estado === "nose"), si = xs.filter((x) => !f.includes(x)), otra = xs.some((x) => x.estado === "nose");
-      const t = semestre(s.sem), dato = (a, b) => b ? `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>` : "";
-      return `<h2>${t[0].toUpperCase() + t.slice(1)}</h2><dl class="pm-dl">${dato("Cómo lo cursó", s.como)}${dato("Asistió", s.asis)}${dato("Clases que debe para el 75 %", String(s.dias ?? ""))}${dato("Evaluación", s.ev ? "La debe" : "Rendida")}${dato("Lectura", s.cap ? `Debe ${cuantos(s.cap, "capítulo", "capítulos")}` : "Completa")}</dl>
+      const t = semestre(s.sem), dato = (a, b, que) => b ? `<div><dt>${a}</dt><dd>${que ? `<button type="button" class="pm-link" data-sem="${que}" aria-label="${a}, ${t}: ${esc(b)}. Ver el detalle">${esc(b)}</button>` : esc(b)}</dd></div>` : "";
+      return `<h2>${t[0].toUpperCase() + t.slice(1)}</h2><dl class="pm-dl">${dato("Cómo lo cursó", s.como)}${dato("Asistió", s.asis)}${dato("Clases que debe para el 75 %", String(s.dias ?? ""))}${dato("Evaluación", s.ev ? "La debe" : "Rendida", s.ev && `Evaluación ${s.sem.slice(-1)}`)}${dato("Lectura", s.cap ? `Debe ${cuantos(s.cap, "capítulo", "capítulos")}` : "Completa", s.cap && `Lectura|${sinGuion(s.sem)}`)}</dl>
         ${(f.length ? plegado(otra ? "Clases que hubo ese semestre" : "Clases a las que faltó", String(f.length), lineas(f), !otra) : "") + (si.length ? plegado("Clases a las que fue o que recuperó", String(si.length), lineas(si)) : "")}`;
     }).join("");
   }
+  // Lo que debe de lectura o la evaluación de un semestre, al lado (Agu, 29 dic)
+  const verSemestre = (caja, j, c, volver = null) => $$("[data-sem]", caja).forEach((b) => b.addEventListener("click", () => ladoCuadro(j, c, b.dataset.sem, volver)));
   const traerSemestres = () => ponerSemestres($("#pm-resp"), actual, libro);
   async function ponerSemestres(caja, j, c) {
     const yo = ++pedido;
@@ -1106,7 +1128,7 @@
     if (yo !== pedido || !caja.isConnected) return;
     if (r.error === "sesion") return cerrar(MENSAJES.sesion);
     if (!r.ok) { caja.innerHTML = `<p class="pm-error" role="alert">${SIN_RED}</p><button class="boton-borde">Intentar de nuevo</button>`; $("button", caja).addEventListener("click", () => ponerSemestres(caja, j, c)); return; }
-    caja.innerHTML = semestres(j, c, r.clases);
+    caja.innerHTML = semestres(j, c, r.clases); verSemestre(caja, j, c);
     // En la ventanita las listas parten cerradas; en la página del joven se abren en la ventanita (Agu, 27 dic)
     if (caja.closest(".pm-lado")) return $$("details", caja).forEach((x) => { x.open = false; });
     let sem = "";
@@ -1249,15 +1271,15 @@
   }
   function traerLecturas() { pedido++; ponerLecturas($("#pm-resp"), actual, libro); }
   // La misma lista en la página del joven y en la ventana de al lado. El maestro marca lo que ya leyó y se guarda solo (Agu, 28 dic)
-  async function ponerLecturas(caja, j, c) {
+  async function ponerLecturas(caja, j, c, solo = "") { // solo: un semestre
     const yo = caja.dataset.pide = "l" + Math.random(), l = j.libros[c], vale = () => caja.isConnected && caja.dataset.pide === yo && !!$("[data-lecturas]", caja);
     caja.innerHTML = `<div data-lecturas>${espera("Estamos buscando sus lecturas…")}</div>`;
     const d = $("[data-lecturas]", caja);
     let sems;
-    try { sems = await lecturasDe(c); } catch (e) { /* se avisa abajo */ }
+    try { sems = (await lecturasDe(c)).filter((x) => !solo || x.sem === solo); } catch (e) { /* se avisa abajo */ }
     if (!vale()) return;
-    if (!sems) { d.innerHTML = `<p class="pm-error" role="alert">${SIN_RED}</p><button class="boton-borde">Intentar de nuevo</button>`; $("button", d).addEventListener("click", () => ponerLecturas(caja, j, c)); return; }
-    if (!sems.length) { const n = l.sem.reduce((t, x) => t + x.cap, 0); d.innerHTML = `<p>${n ? `Debe leer ${cuantos(n, "capítulo", "capítulos")} de este libro.` : "No debe lecturas de este libro."}</p>`; return; } // el libro todavía no tiene página
+    if (!sems) { d.innerHTML = `<p class="pm-error" role="alert">${SIN_RED}</p><button class="boton-borde">Intentar de nuevo</button>`; $("button", d).addEventListener("click", () => ponerLecturas(caja, j, c, solo)); return; }
+    if (!sems.length) { const n = l.sem.filter((x) => !solo || sinGuion(x.sem) === solo).reduce((t, x) => t + x.cap, 0); d.innerHTML = `<p>${n ? `Debe leer ${cuantos(n, "capítulo", "capítulos")} de este libro.` : "No debe lecturas de este libro."}</p>`; return; } // el libro todavía no tiene página
     const pide = [], antes = [];
     sems.forEach((s) => {
       const suyo = l.sem.find((x) => sinGuion(x.sem) === s.sem), ya = s.caps.length - Math.min(s.caps.length, suyo ? suyo.cap : 0);
@@ -1291,7 +1313,7 @@
         let r;
         try { r = await api("maestroLectura", { joven: j.nombre, barrio: j.barrio, libro: c, cambios: xs.map((x) => ({ k: x.k, t: x.t, si })) }); } catch (e) { r = {}; }
         if (r.error === "sesion") return cerrar(MENSAJES.sesion);
-        if (r.ok) { dice.textContent = "Guardado"; return; }
+        if (r.ok) { dice.textContent = ""; guardado(); return; }
         cambia(xs, !si); aqui(pinta); dice.textContent = ""; mal.textContent = `No se guardó. ${SIN_RED}`; mal.hidden = false;
         if (!d.isConnected) alLado({ titulo: "No se guardó la lectura", centro: true, dice: esc(alDerecho(j.nombre)), cuerpo: `<p>${SIN_RED}</p>` });
       });
@@ -1371,6 +1393,7 @@
           try { x = await api("maestroProyecto", { joven: j.nombre, barrio: j.barrio, libro: c, semana: n, que }); } catch (e) { x = {}; }
           $$("button", el).forEach((b) => { b.disabled = false; });
           if (!x.ok) { error.textContent = x.error === "sesion" ? "No se guardó porque se cerró tu entrada. Copia lo que escribiste, recarga la página y vuelve a entrar." : "No se guardó. Revisa tu internet e inténtalo de nuevo."; return; }
+          guardado();
           if (que) proy[n] = { que, cuando: Date.now(), reviso: datos.supervisor?.nombre || datos.nombre }; else delete proy[n];
           if (!el.isConnected) return;
           // Lo que se estaba escribiendo en otra semana no se pierde
@@ -1432,6 +1455,7 @@
     try { r = await api("maestroRevisar", { ids: x.filas.map((f) => f.id), nota, comentario, leido }); } catch (y) { r = {}; }
     bs.forEach((b) => { b.disabled = false; });
     if (!r.ok) { e.textContent = r.error === "sesion" ? "No se guardó porque se cerró tu entrada. Copia tu comentario, recarga la página y vuelve a entrar." : "No se guardó. Revisa tu internet e inténtalo de nuevo."; return; }
+    guardado();
     if (x.pendiente) l.pendientes = Math.max(0, l.pendientes - 1);
     x.pendiente = x.cambio = false; x.completar = nota === "Por completar"; x.comentario = comentario;
     x.filas.forEach((f) => { f.pendiente = false; f.nota = nota; });
@@ -1473,9 +1497,9 @@
     if (r) reabrir(r);
   });
   window.PANEL27.iniciar({ raiz, esc, cuantos, llano, alDerecho, alLado, pintar, partes, espera, reintentar, api, abrirDoc, SIN_RED, entrar: () => { en27 = true; enInicio = false; mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); }, activa: () => en27 && !enInicio && !!datos, cerrada: () => cerrar(MENSAJES.sesion), salir,
-    barrio: () => [...new Set(datos.jovenes.map((j) => j.barrio))].join(", "), verBarrio: () => verBarrio, casa: () => { mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); } });
+    barrio: () => [...new Set(datos.jovenes.map((j) => j.barrio))].join(", "), verBarrio: () => verBarrio, guardado, casa: () => { mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); } });
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261229k"; s.onload = cargar;
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261229n"; s.onload = cargar;
     document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();

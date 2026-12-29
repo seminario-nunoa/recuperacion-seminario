@@ -440,3 +440,10 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 @media (max-width: 480px) { .pm-hoja--est td .pm-link, .pm-hoja--est td .pm-suave { font-size: 10px; letter-spacing: -.3px; } .pm-hoja.pm-hoja--est td { padding: 9px 1px; } .pm-hoja.pm-hoja--est th:first-child { width: 26%; } }
 .pm-hoja .pm-link--va { display: block; width: 100%; min-height: 44px; text-align: center; text-decoration: none; font-size: inherit; }
 @media (max-width: 480px) { .pm-hoja td.pm-anio, .pm-hoja td.pm-anio .pm-link { overflow-wrap: normal; font-size: 10px; letter-spacing: -.3px; } .pm-hoja td.pm-anio { padding: 9px 1px; } }
+.pm-guardado { position: fixed; inset: auto 24px 24px auto; z-index: 90; margin: 0; padding: 14px 20px; border: 0; border-radius: 4px; background: #1c6b2a; color: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, .3); font: 600 16px/1.35 var(--pm-letra, "Open Sans", sans-serif); max-width: min(360px, calc(100vw - 32px)); }
+.pm-guardado b { margin-right: 10px; }
+.pm-guardado--va { animation: pm-guardado 3.5s ease both; }
+@keyframes pm-guardado { 0% { opacity: 0; transform: translateY(16px); } 7%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+@media (max-width: 480px) { .pm-guardado { inset: auto 16px 16px auto; } }
+@media (prefers-reduced-motion: reduce) { .pm-guardado--va { animation: none; } }
+.pm-dl dd .pm-link { padding: 0; text-align: left; font-weight: 600; }

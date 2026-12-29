@@ -24,7 +24,7 @@
     location.replace(RAIZ + "portal.html?ir=tareas-2027/" + (PT ? "pt/" : "") + (location.pathname.split("/").pop() || "index.html") + (salio ? "&salio=1" : ""));
   }
   if (!SES) return pedirEntrada();
-  const barra = document.createElement("script"); barra.src = RAIZ + "portal.js?v=20261228ih"; barra.onload = () => { if (window.IDIOMA_CAMBIADO && NUM) programar(); }; document.body.append(barra); // botones de arriba
+  const barra = document.createElement("script"); barra.src = RAIZ + "portal.js?v=20261229b"; barra.onload = () => { if (window.IDIOMA_CAMBIADO && NUM) programar(); }; document.body.append(barra); // botones de arriba
   let est = leer(CLAVE) || {};
   if (est.nombre && plano(est.nombre) !== plano(SES.nombre)) { // lo de otro joven se guarda aparte
     if (plano(est.nombre) !== "estaca") ALMACEN.setItem(CLAVE + "@" + plano(est.nombre), JSON.stringify(est));
@@ -97,7 +97,7 @@
     document.body.classList.toggle("t-sin-nombre", !est.nombre);
     document.body.classList.toggle("t-cerrado", !!(enLinea() && est.cerrado));
     document.body.classList.toggle("t-no-marcada", !!(NUM && est.nombre && !est.cerrado && !leToca(NUM)));
-    if ($("t-hola")) $("t-hola").textContent = esEstaca() ? T("Estaca: puedes revisar todas las clases y no se guarda nada.", "Estaca: você pode ver todas as aulas e nada é salvo.") : est.nombre || "";
+    if ($("t-hola")) $("t-hola").textContent = VISTA && esEstaca() ? "" : esEstaca() ? T("Estaca: puedes revisar todas las clases y no se guarda nada.", "Estaca: você pode ver todas as aulas e nada é salvo.") : est.nombre || "";
   }
 
   /* ---------- Una clase ---------- */
@@ -144,7 +144,7 @@
     contar();
     $("t-enviar").addEventListener("click", async () => {
       const msg = $("t-msg"), c = clase(), antes = c.envio;
-      if (esEstaca()) { msg.textContent = T("En modo Estaca no se envía nada.", "No modo Estaca nada é enviado."); return; }
+      if (esEstaca()) { msg.textContent = (VISTA ? T("Estás probando la página: no se envía nada.", "Você está experimentando a página: nada é enviado.") : T("En modo Estaca no se envía nada.", "No modo Estaca nada é enviado.")); return; }
       if (!ABIERTO) { msg.textContent = T("Todavía no se puede enviar. Tus respuestas quedaron guardadas en este aparato.", "Ainda não é possível enviar. Suas respostas ficaram salvas neste aparelho."); return; }
       clearTimeout(reloj); $("t-enviar").disabled = true; msg.textContent = "Enviando…";
       const fs = filas();
@@ -189,7 +189,7 @@
     $("t-archivo").addEventListener("change", async (ev) => {
       let f = ev.target.files[0]; ev.target.value = "";
       if (!f) return;
-      if (esEstaca()) { aviso.textContent = T("En modo Estaca no se envía nada.", "No modo Estaca nada é enviado."); return; }
+      if (esEstaca()) { aviso.textContent = (VISTA ? T("Estás probando la página: no se envía nada.", "Você está experimentando a página: nada é enviado.") : T("En modo Estaca no se envía nada.", "No modo Estaca nada é enviado.")); return; }
       if (!ABIERTO) { aviso.textContent = T("Todavía no se pueden subir fotos ni audios.", "Ainda não é possível enviar fotos nem áudios."); return; }
       const foto = f.type.startsWith("image/"), nombre = f.name;
       if (!foto && !f.type.startsWith("audio/")) { aviso.textContent = T("Solo se pueden subir fotos o audios.", "Só é possível enviar fotos ou áudios."); return; }

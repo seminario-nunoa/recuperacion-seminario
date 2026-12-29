@@ -1103,7 +1103,7 @@ document.addEventListener("click", (ev) => {
 async function subirArchivo(caja, blob, nombreArchivo) {
   const est = $(".subir__estado", caja), c = estado.consejero;
   if (!c || !c.nombre) { est.textContent = "Primero entra por el Portal estudiantes."; return; }
-  if (esEstaca()) { est.textContent = "En modo Estaca no se envían fotos ni audios."; return; }
+  if (esEstaca()) { est.textContent = VISTA ? "Estás probando la página: no se envían fotos ni audios." : "En modo Estaca no se envían fotos ni audios."; return; }
   if (!CONFIG.ENDPOINT) { est.textContent = "No se pudo enviar."; return; }
   let tipo = blob.type || "";
   if (tipo.indexOf("image/") === 0) { blob = await achicarFoto(blob); tipo = "image/jpeg"; nombreArchivo = "foto.jpg"; }

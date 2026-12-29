@@ -200,7 +200,7 @@ window.PANEL27 = (() => {
       let r;
       try { r = await u.api("maestro27Marcar", { ...(donde ? { verBarrio: donde } : {}), joven: j.guardado, barrio: j.barrio, cambios: cambios.map(([n, f, si]) => ({ n, dia: f, si })) }); } catch (e) { r = {}; }
       guardando--;
-      if (r.ok) return;
+      if (r.ok) return u.guardado();
       if (r.error === "sesion") return u.cerrada();
       cambios.forEach(([n]) => { if (antes[n]) j.pedidas[n] = antes[n]; else delete j.pedidas[n]; });
       const dice = `No se guardó lo de ${u.cuantos(cambios.length, "clase", "clases")}. Revisa tu internet y márcalo de nuevo.`;
@@ -234,6 +234,7 @@ window.PANEL27 = (() => {
       guardando--;
       if (r.error === "sesion") return u.cerrada();
       if (!r.ok) { boton.disabled = false; boton.textContent = "Elegir"; if (caja.isConnected) campo.insertAdjacentHTML("beforebegin", `<p class="pm-error" role="alert">${u.SIN_RED}</p>`); return; }
+      u.guardado();
       const era = abierto?.guardado;
       datos = preparar(r); if (era) abierto = datos.jovenes.find((j) => j.guardado === era && j.barrio === b) || null;
       if (u.activa()) { document.querySelector(".pm-lado")?.close(); redibuja(); }
@@ -260,6 +261,7 @@ window.PANEL27 = (() => {
       if (!g.ok) { bs.forEach((x) => { x.disabled = false; }); b.parentElement.insertAdjacentHTML("afterend", `<p class="pm-error" role="alert">${u.SIN_RED}</p>`); return; }
       p.estado = b.dataset.pone === "Revisada" ? "recuperada" : "completar";
       if (u.activa()) { document.querySelector(".pm-lado")?.close(); redibuja(); }
+      u.guardado();
     }));
   }
   function suya(j) {
