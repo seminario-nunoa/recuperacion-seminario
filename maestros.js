@@ -103,8 +103,8 @@
   const AYUDA = {
     panel: ["Qué tienes que hacer", ["<b>Elige a tus jóvenes.</b> Entra a “Elegir jóvenes para trabajar”, y márcalos. Se guarda solo. Recién ahí se les abren las tareas.", "<b>Pídeles que entren a la página</b> de recuperación y hagan sus tareas.", "<b>Revisa lo que respondan.</b> Te aparece aquí, en “Tareas pendientes de revisar”.", "<b>Anota su proyecto</b> cuando terminen una semana y te lo muestren."], "En cada parte hay un signo <b>?</b> que te dice qué hacer ahí.",
       "Es el resumen: cuántos jóvenes están en edad de graduación, cuántos ya cumplen, con cuántos se está trabajando y cuántos no tienen maestro asignado. Aprieta cualquier número para ver quiénes son y cómo van."],
-    supervisor: ["Resumen de la estaca", ["Mira cómo van los cinco barrios juntos. Aprieta un número para ver quiénes son.", "En <b>Vista por barrio</b>, entra a un barrio. Verás el mismo panel que sus maestros: Graduación y Tareas de 2027.", "Arriba puedes cambiar a otro barrio o volver al resumen de la estaca."], "Dentro de un barrio, lo que elijas o quites le cambia también a sus maestros. Lo que revises queda con tu nombre.",
-      "Son los cinco barrios juntos. Aprieta un número para ver quiénes son. En “Vista por barrio” entras a uno y ves el mismo panel que sus maestros. Aquí se mira: las tareas las revisan los maestros y los supervisores de Seminario."],
+    supervisor: ["Resumen de la estaca", ["Mira cómo van los cinco barrios juntos. Aprieta un número para ver quiénes son.", "En <b>Todos los jóvenes y sus fichas</b> ves qué le falta a cada uno, y puedes abrir su ficha.", "En <b>Vista por barrio</b>, entra a un barrio. Verás el mismo panel que sus maestros: Graduación y Tareas de 2027.", "Arriba a la izquierda está la lista para cambiar de barrio o volver a la estaca."], "Dentro de un barrio, lo que elijas o quites le cambia también a sus maestros. Lo que revises queda con tu nombre.",
+      "Son los cinco barrios juntos. Aprieta un número para ver quiénes son. En “Todos los jóvenes y sus fichas” ves qué le falta a cada uno. En “Vista por barrio” entras a uno y ves el mismo panel que sus maestros. Aquí se mira: las tareas las revisan los maestros y los supervisores de Seminario."],
     tareas: ["Tareas pendientes de revisar", ["Aprieta <b>Revisar</b> al lado del joven.", "Lee sus respuestas. Si subió una foto o un audio, ábrelo ahí mismo.", "Si está bien, aprieta <b>Marcar como revisado</b>.", "Si le falta algo, aprieta <b>Le falta completar</b> y avísale tú qué le falta."], "Cuando ya revisaste todo lo de un joven, desaparece de esta lista."],
     vistaJoven: ["Ver la página como la ve el joven", ["Abre su portal, sus libros y sus tareas, con sus datos reales.", "Es solo para mirar: no se puede escribir, marcar ni enviar nada.", "Para salir, aprieta <b>Volver al panel</b>, arriba."], "Solo lo ven los supervisores de Seminario. No necesitas la clave del joven."],
     claveJoven: ["Corregir su clave", ["Úsalo solo si el joven no puede entrar a la página.", "Pregúntale cuál es su clave correcta y aprieta <b>Corregir su clave</b>.", "Escribe los 8 números y aprieta <b>Guardar clave</b>."], "La clave que tenía antes deja de servir."],
@@ -477,19 +477,20 @@
   // Los supervisores y los líderes de estaca ven ese mismo panel al entrar a un barrio
   function entradaMaestro() {
     const s = datos.supervisor, suyos = datos.jovenes.filter((j) => datos.elige ? j.mio : (j.con || []).length), barrios = [...new Set([...datos.jovenes, ...(datos.quitados || [])].map((j) => j.barrio))];
-    pintar(`${partes()}${tira()}<div class="pm-comun pm-comun--maestro"><header class="pm-comun__saludo">${s ? `<h1>Barrio ${esc(s.barrio)}</h1>${datos.nombre ? `<p>${esc(enOrden(datos.nombre))}</p>` : ""}` : `<h1>Hola, ${esc(enOrden(datos.nombre))}</h1><p>Barrio ${esc(barrios.join(", "))}</p>`}</header>${miPanel(suyos)}</div>`);
+    pintar(`${partes()}<div class="pm-comun pm-comun--maestro"><header class="pm-comun__saludo">${s ? `<h1>Barrio ${esc(s.barrio)}</h1>${datos.nombre ? `<p>${esc(enOrden(datos.nombre))}</p>` : ""}` : `<h1>Hola, ${esc(enOrden(datos.nombre))}</h1><p>Barrio ${esc(barrios.join(", "))}</p>`}</header>${miPanel(suyos)}</div>`);
     escucharPanel(suyos);
   }
   // La entrada de supervisores y líderes de estaca: el resumen de los cinco barrios, y por dónde se entra a cada uno (Agu, 28 dic, 23:31)
   function entradaEstaca() {
     const s = datos.supervisor, js = datos.jovenes.filter((j) => !j.otro), de = (g, xs = js) => xs.filter(GRUPOS[g][2]).length;
     pintar(`${partes()}<div class="pm-comun pm-comun--maestro"><header class="pm-comun__saludo">${s.nombre ? `<h1>Hola, ${esc(s.nombre.split(" ")[0])}</h1><p>Estaca Ñuñoa</p>` : "<h1>Estaca Ñuñoa</h1><p>Panel de Seminario</p>"}</header>
-      <div class="pm-dos"><section class="pm-tarjeta pm-accesos"><h2>Accesos</h2><ul><li><button class="pm-link" data-ver="" aria-current="page">Resumen de la estaca</button></li></ul>
+      <div class="pm-dos"><section class="pm-tarjeta pm-accesos"><h2>Accesos</h2><ul><li><button class="pm-link" data-vista="jovenes">Todos los jóvenes y sus fichas</button></li></ul>
       <h3>Vista por barrio</h3><ul>${s.barrios.map((b) => `<li><button class="pm-link" data-ver="${esc(b)}">Barrio ${esc(b)}</button></li>`).join("")}</ul>
       <h3>Ayuda</h3><ul><li><button class="pm-link" data-videos>Videos: cómo funciona la página</button></li></ul>
       <p class="pm-suave">Última actualización: ${datos.hora}<br><button class="pm-link" data-actualizar>Actualizar</button></p></section>
       <div class="pm-estacas"><section class="pm-tarjeta"><h2>Resumen de la estaca${ayuda("supervisor")}</h2><h3>Graduación y recuperar años</h3><p class="pm-suave">${DE_QUIENES} Aprieta un número para ver quiénes son.</p>
       <ul class="pm-cifras">${["todos", "cumple", "recupera", "sin"].map((g) => `<li><button data-grupo="${g}"><b>${de(g)}</b><span>${GRUPOS[g][0]}</span><small>${g === "todos" ? `Es el total de los ${s.barrios.length} barrios.` : GRUPOS[g][1]}</small></button></li>`).join("")}</ul>
+      <p><button class="pm-link" data-vista="jovenes">Ver todos los jóvenes, qué les falta y su ficha</button></p>
       ${porBarrios(js, s.barrios)}${deOtrosAnios()}</section>
       <section class="pm-tarjeta"><h2>Tareas de 2027</h2><p class="pm-suave">Jóvenes que faltan a una clase durante 2027 y la recuperan.</p><div data-resumen27 role="status"></div></section></div></div>
       <div class="pm-parte"><h2>Más sobre graduación</h2></div>${masGraduacion(js)}</div>`);
@@ -497,30 +498,31 @@
     $("[data-actualizar]").addEventListener("click", cargar);
     $("[data-videos]").addEventListener("click", ladoVideos);
     $$("[data-grupo]").forEach((b) => b.addEventListener("click", () => ladoJovenes(b.dataset.grupo, b.dataset.barrio || "")));
+    $$("[data-vista]").forEach((b) => b.addEventListener("click", () => irA(b.dataset.vista)));
     window.PANEL27.resumen($("[data-resumen27]"));
   }
   const comun = () => enEstaca() ? entradaEstaca() : entradaMaestro();
-  // Arriba, dentro de un barrio: volver al resumen de la estaca o cambiar de barrio. Queda en la misma parte
-  function tira() {
+  // Arriba a la izquierda, donde a los maestros les dice "Seminario": la lista para cambiar de barrio sin salir de la parte donde están (Agu, 28 dic, 23:48)
+  function cambiaBarrio() {
     const s = datos.supervisor;
-    return s && s.barrio ? `<nav class="pm-super" aria-label="Cambiar de barrio"><button data-ver="">‹ Resumen de la estaca</button><b>Vista por barrio</b>${s.barrios.map((b) => `<button data-ver="${esc(b)}"${b === verBarrio ? ` aria-current="true"` : ""}>${esc(b)}</button>`).join("")}</nav>` : "";
+    return s ? `<span class="pm-cual__fila"><select class="pm-cual" style="width:calc(${(verBarrio ? "Barrio " + verBarrio : "Estaca Ñuñoa").length * .58}em + 34px)" data-cual aria-label="Qué quieres ver"><option value=""${verBarrio ? "" : " selected"}>Estaca Ñuñoa</option>${s.barrios.map((b) => `<option value="${esc(b)}"${b === verBarrio ? " selected" : ""}>Barrio ${esc(b)}</option>`).join("")}</select></span>` : "<b>Seminario</b>";
   }
-  raiz.addEventListener("click", async (ev) => {
-    const b = ev.target.closest("[data-ver]"); if (!b || !datos?.supervisor) return;
-    const v = b.dataset.ver;
+  async function irABarrio(v) {
     if (v === verBarrio) return window.scrollTo({ top: 0, behavior: "smooth" });
     regreso = null; barrio = ""; filtro = { ...SIN_FILTRO }; guardaBarrio(v);
     if (v && en27 && !enInicio) { viejo = true; window.PANEL27.olvidar(); window.PANEL27.dibujar(); }
     else { if (!v) { vista = ""; enInicio = true; en27 = false; guardaParte(); } viejo = false; sinHash(); await cargar(); }
     window.scrollTo({ top: 0, behavior: "instant" });
-  });
+  }
+  raiz.addEventListener("click", (ev) => { const b = ev.target.closest("[data-ver]"); if (b && datos?.supervisor) irABarrio(b.dataset.ver); });
+  raiz.addEventListener("change", (ev) => { if (ev.target.matches("[data-cual]")) irABarrio(ev.target.value); });
   // Los de otros años van en el mismo inicio, aparte del total de 2027 (Agu, 28 dic)
   const deOtrosAnios = () => `<h3 class="pm-otros">De otros años</h3><ul class="pm-cifras pm-cifras--dos">${["s5", "otros"].map((g) => { const n = datos.jovenes.filter(GRUPOS[g][2]).length; return `<li><button data-grupo="${g}"${n ? "" : " disabled"}><b>${n}</b><span>${GRUPOS[g][0]}</span><small>${g === "otros" && !n ? "Todavía ningún maestro ha agregado a alguien que solo quiera ponerse al día." : GRUPOS[g][1]}</small></button></li>`; }).join("")}</ul>`;
   function menu(activa) {
-    const tabs = enEstaca() ? [] : [...(datos.elige && !datos.supervisor ? [] : [["resumen", datos.elige ? "Mi panel" : "Resumen"]]), ...(datos.elige ? [["elegir", `1. Elegir jóvenes<span class="pm-largo"> para trabajar</span>`]] : []), ["jovenes", (datos.elige ? "2. " : "") + hoja()]];
+    const tabs = enEstaca() ? [] : [...(datos.elige ? [] : [["resumen", "Resumen"]]), ...(datos.elige ? [["elegir", `1. Elegir jóvenes<span class="pm-largo"> para trabajar</span>`]] : []), ["jovenes", (datos.elige ? "2. " : "") + hoja()]];
     // El barrio va siempre junto al título, para no perderse al moverse por el panel (Agu, 28 dic)
     const s = datos.supervisor, suBarrio = s ? s.barrio : datos.elige ? [...new Set(datos.jovenes.map((j) => j.barrio))].join(", ") : "";
-    return `${partes()}${tira()}<nav class="pm-menu" aria-label="Panel de graduación"><b>${s ? "Panel de Seminario" : datos.elige ? "Panel de graduación para maestros" : "Panel de graduación · Estaca Ñuñoa"}${suBarrio ? `<span>Barrio ${esc(suBarrio)}</span>` : s ? `<span>Estaca Ñuñoa</span>` : ""}</b><div>${tabs.map(([v, t]) => `<button data-vista="${v}"${v === activa ? ` aria-current="page"` : ""}>${t}</button>`).join("")}<button data-salir>Salir</button></div></nav>`;
+    return `${partes()}<nav class="pm-menu" aria-label="Panel de graduación"><b>${s ? "Panel de Seminario" : datos.elige ? "Panel de graduación para maestros" : "Panel de graduación · Estaca Ñuñoa"}${suBarrio ? `<span>Barrio ${esc(suBarrio)}</span>` : s ? `<span>Estaca Ñuñoa</span>` : ""}</b><div>${tabs.map(([v, t]) => `<button data-vista="${v}"${v === activa ? ` aria-current="page"` : ""}>${t}</button>`).join("")}<button data-salir>Salir</button></div></nav>`;
   }
   function irA(v, cambios = {}) {
     if (enInicio) { enInicio = en27 = false; guardaParte(); }
@@ -538,11 +540,11 @@
   }
   function lista() {
     actual = null;
-    if (enEstaca()) { enInicio = true; en27 = false; guardaParte(); return entradaEstaca(); }
+    if (enEstaca() && vista !== "jovenes") { enInicio = true; en27 = false; guardaParte(); return entradaEstaca(); }
     const barrios = [...new Set([...datos.jovenes, ...(datos.quitados || [])].map((j) => j.barrio))];
     if (!barrios.includes(barrio)) barrio = "";
     // Los maestros tienen su panel en Inicio; en esta parte quedan Elegir y Seguimiento
-    if ((!vista || vista === "resumen") && datos.elige && !datos.supervisor) vista = datos.jovenes.some((j) => j.mio) ? "jovenes" : "elegir";
+    if ((!vista || vista === "resumen") && datos.elige) vista = datos.jovenes.some((j) => j.mio) ? "jovenes" : "elegir";
     if (!vista) vista = "resumen";
     if (!datos.elige) return listaEstaca(barrios);
     const suyos = datos.jovenes.filter((j) => j.mio); // una maestra ve en su inicio solo a los que eligió (Agu, 27 dic)
@@ -806,7 +808,7 @@
     if (foco) { const x = $(`[data-avance="${foco}"]`, caja); x.closest("li").scrollIntoView({ block: "start", behavior: "instant" }); x.focus({ preventScroll: true }); }
   }
   function conFicha() {
-    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261229f"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
+    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261229h"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
   }
   async function ladoFicha(j, volver = null) {
     const nombre = alDerecho(j.nombre), aqui = location.hash === `#joven-${datos.jovenes.indexOf(j)}`;
@@ -904,8 +906,8 @@
     const columnasEstaca = [["tiene", "Créditos", creditos, (j) => `<td class="pm-ancha">${esc(j.s4?.tiene ?? "–")} de 4</td>`, "pm-ancha"], ...comoVan,
       ["ficha", "Ficha", null, (j) => `<td><button class="pm-verficha" data-ficha="${datos.jovenes.indexOf(j)}" aria-label="Ver ficha de ${esc(alDerecho(j.nombre))}">Ver ficha</button></td>`]];
     // Cada columna: clave, título, valor para ordenar, celda y clase
-    const cols = [["estado", "Estado", (j) => ESTS.indexOf(est(j)), (j) => `<td class="pm-ancha">${est(j)}</td>`, "pm-ancha"],
-      ...(conBarrio ? [["barrio", "Barrio", (j) => j.barrio, (j) => `<td class="pm-ancha">${esc(j.barrio)}</td>`, "pm-ancha"]] : []),
+    const cols = [["estado", "Estado", (j) => ESTS.indexOf(est(j)), (j) => `<td class="pm-ancha pm-junto">${est(j)}</td>`, "pm-ancha pm-junto"],
+      ...(conBarrio ? [["barrio", "Barrio", (j) => j.barrio, (j) => `<td class="pm-ancha pm-junto">${esc(j.barrio)}</td>`, "pm-ancha pm-junto"]] : []),
       ...(datos.elige ? comoVan : columnasEstaca),
       ...(!datos.elige ? [] : [["revisar", "Tareas por revisar", pendientes, (j) => `<td>${pendientes(j) ? `<button class="pm-ver" data-joven="${datos.jovenes.indexOf(j)}" data-abre="" data-tareas aria-label="Revisar ${cuantos(pendientes(j), "tarea", "tareas")} de ${esc(alDerecho(j.nombre))}">Revisar <b>${pendientes(j)}</b></button>` : codigos(j).some((x) => j.libros[x].pasajes) ? `<span class="pm-suave">Todo revisado</span>` : `<span class="pm-suave">Aún no envía</span>`}</td>`]])];
     if (!datos.elige && filtro.orden === "revisar") { filtro.orden = "estado"; filtro.baja = false; }
@@ -918,7 +920,7 @@
       return `<tr><th scope="row"><button class="pm-link" data-joven="${datos.jovenes.indexOf(j)}" data-abre="${filtro.libro}">${esc(alDerecho(j.nombre))}</button><small class="pm-angosta">${chico}</small></th>${medio}</tr>`;
     };
     $("#pm-tabla").innerHTML = `<p class="pm-total"><span>${js.length === base.length ? cuantos(js.length, "joven", "jóvenes") : `${js.length} de ${cuantos(base.length, "joven", "jóvenes")}`}</span></p>
-      ${js.length ? `<table class="pm-req pm-hoja"><thead><tr>${cab("nombre", "Nombre", true)}${cols.map(([k, t, v, , cl]) => cab(k, t, v, cl)).join("")}</tr></thead><tbody>${js.map(fila).join("")}</tbody></table>` : `<p>No hay jóvenes con ese filtro.</p>`}
+      ${js.length ? `<table class="pm-req pm-hoja${datos.elige ? "" : " pm-hoja--est"}"><thead><tr>${cab("nombre", "Nombre", true)}${cols.map(([k, t, v, , cl]) => cab(k, t, v, cl)).join("")}</tr></thead><tbody>${js.map(fila).join("")}</tbody></table>` : `<p>No hay jóvenes con ese filtro.</p>`}
       <p class="pm-suave">El progreso cuenta las clases a las que fue y las que ha recuperado. Aprieta el nombre para ver el detalle.</p>`;
     $$("[data-orden]").forEach((b) => b.addEventListener("click", () => {
       const k = b.dataset.orden; filtro.baja = filtro.orden === k ? !filtro.baja : k === "revisar"; filtro.orden = k;
@@ -942,7 +944,7 @@
     if (j) ladoFicha(j); else alLado({ titulo: "No se encontró esa ficha", cuerpo: `<p>Con tu clave no puedes ver a este joven. Si es de otro barrio, entra con la clave de ese barrio o la de la estaca.</p>` });
   }
   // Las dos partes del panel, siempre arriba: graduación por un lado y las tareas de este año por otro
-  const partes = () => `<nav class="pm-super pm-partes" aria-label="Partes del panel"><b>Seminario</b><button data-p27="inicio"${enInicio ? ` aria-current="true"` : ""}>Inicio</button>${enEstaca() ? "" : `<button data-p27=""${en27 || enInicio ? "" : ` aria-current="true"`}>Graduación y recuperar años</button><button data-p27="1"${en27 && !enInicio ? ` aria-current="true"` : ""}>Tareas de 2027</button>`}${enInicio ? `<button data-salir>Salir</button>` : ""}</nav>`;
+  const partes = () => `<nav class="pm-super pm-partes" aria-label="Partes del panel">${cambiaBarrio()}<button data-p27="inicio"${enInicio ? ` aria-current="true"` : ""}>Inicio</button>${enEstaca() ? `<button data-vista="jovenes"${enInicio || en27 ? "" : ` aria-current="true"`}>${hoja()}</button>` : `<button data-p27=""${en27 || enInicio ? "" : ` aria-current="true"`}>Graduación y recuperar años</button><button data-p27="1"${en27 && !enInicio ? ` aria-current="true"` : ""}>Tareas de 2027</button>`}${enInicio ? `<button data-salir>Salir</button>` : ""}</nav>`;
   raiz.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-p27]"); if (!b || !datos) return;
     window.PANEL27.afuera(); enInicio = b.dataset.p27 === "inicio"; if (!enInicio) en27 = b.dataset.p27 === "1"; guardaParte(); regreso = null; vista = ""; sinHash();
@@ -953,7 +955,7 @@
     if (!datos) return;
     if (location.hash && enInicio) { enInicio = false; guardaParte(); }
     // En la estaca completa solo está el resumen, y la página de un joven si se llega desde una ventana
-    if (enEstaca() && !location.hash && !(en27 && window.PANEL27.quien())) { enInicio = true; en27 = false; guardaParte(); }
+    if (enEstaca() && !location.hash && !(en27 && window.PANEL27.quien()) && (enInicio || en27 || vista !== "jovenes")) { enInicio = true; en27 = false; guardaParte(); }
     if (enInicio) return comun();
     if (en27) return window.PANEL27.dibujar();
     pedido++;
@@ -1475,9 +1477,9 @@
     if (r) reabrir(r);
   });
   window.PANEL27.iniciar({ raiz, esc, cuantos, llano, alDerecho, alLado, pintar, partes, espera, reintentar, api, abrirDoc, SIN_RED, entrar: () => { en27 = true; enInicio = false; mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); }, activa: () => en27 && !enInicio && !!datos, cerrada: () => cerrar(MENSAJES.sesion), salir,
-    barrio: () => [...new Set(datos.jovenes.map((j) => j.barrio))].join(", "), verBarrio: () => verBarrio, tira, casa: () => { mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); } });
+    barrio: () => [...new Set(datos.jovenes.map((j) => j.barrio))].join(", "), verBarrio: () => verBarrio, casa: () => { mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); } });
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261229f"; s.onload = cargar;
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261229h"; s.onload = cargar;
     document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();

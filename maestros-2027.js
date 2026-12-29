@@ -132,7 +132,7 @@ window.PANEL27 = (() => {
   /* ---------- Pantallas ---------- */
   function menu() {
     const s = datos.supervisor, b = s ? s.barrio : datos.elige ? u.barrio() : "";
-    return `${u.tira()}<nav class="pm-menu" aria-label="Tareas de 2027"><b>${s ? "Panel de Seminario" : datos.elige ? "Panel para maestros" : "Panel de estaca"}<span>${b ? `Barrio ${u.esc(b)}` : "Estaca Ñuñoa"}</span></b><div><button data-inicio${abierto ? "" : ` aria-current="page"`}>${datos.elige ? "Mi panel" : "Resumen"}</button><button data-salir>Salir</button></div></nav>`;
+    return `<nav class="pm-menu" aria-label="Tareas de 2027"><b>${s ? "Panel de Seminario" : datos.elige ? "Panel para maestros" : "Panel de estaca"}<span>${b ? `Barrio ${u.esc(b)}` : "Estaca Ñuñoa"}</span></b><div><button data-inicio${abierto ? "" : ` aria-current="page"`}>${datos.elige ? "Mi panel" : "Resumen"}</button><button data-salir>Salir</button></div></nav>`;
   }
   const lista = (js) => `<ul class="pm-p27">${js.map((j) => { const h = con(j, "revisar", "completar", "recuperada").length; const c = cuenta(j), d = debe(j);
     return `<li><button data-abre="${datos.jovenes.indexOf(j)}"><span class="pm-p27__quien"><b>${u.esc(j.nombre)}</b><small>${d ? `Debe ${u.cuantos(d, "tarea", "tareas")}${c.para75 && c.para75 !== d ? " en total" : ""}` : "No debe tareas"}${h ? `. Ya envió ${h}` : ""}</small></span>

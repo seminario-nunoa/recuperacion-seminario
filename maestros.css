@@ -430,3 +430,11 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 /* Resumen de la estaca */
 .pm-accesos [aria-current] { color: #212225; font-weight: 700; } .pm-accesos h3 { margin: 26px 0 4px; font-size: 16px; }
 .pm-cifras li > div { border: 1px solid #cfd5d7; border-radius: 4px; height: 100%; box-sizing: border-box; padding: 14px 16px; } .pm-cifras li > div > * { display: block; }
+/* Lista para cambiar de barrio, arriba a la izquierda */
+.pm-cual__fila { margin-right: auto; } .pm .pm-cual { margin: 0 0 0 -4px; max-width: 100%; min-height: 44px; padding: 0 28px 0 4px; border: 0; border-radius: 4px; appearance: none; font: 700 15.5px "Open Sans", sans-serif; color: #212225; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23157493' stroke-width='2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") right 8px center no-repeat; }
+.pm .pm-cual:hover { background-color: #f4f6f7; } .pm .pm-cual:focus-visible { outline: 2px solid var(--pfj-azul); }
+@media (max-width: 760px) { .pm-cual__fila { flex: 0 0 100%; border-bottom: 1px solid #e3e6e7; } }
+/* Lista de toda la estaca: estado y barrio van bajo el nombre, para que las palabras quepan enteras */
+.pm-hoja--est .pm-junto { display: none; } .pm-hoja.pm-hoja--est .pm-angosta { display: block; }
+.pm-hoja--est td .pm-link { overflow-wrap: normal; font-size: 14px; }
+@media (max-width: 480px) { .pm-hoja--est td .pm-link, .pm-hoja--est td .pm-suave { font-size: 10px; letter-spacing: -.3px; } .pm-hoja.pm-hoja--est td { padding: 9px 1px; } .pm-hoja.pm-hoja--est th:first-child { width: 26%; } }
