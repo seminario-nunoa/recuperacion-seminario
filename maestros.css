@@ -326,7 +326,28 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 .pm-listo:focus { outline: 0; }
 
 /* Quitar y volver a agregar (28 dic) */
-.pm-elegir .pm-debe { margin-top: 2px; } .pm-elegir .pm-debe b { font-weight: 600; } .pm-elegir .pm-debe { line-height: 1.45; } .pm .pm-debe--ya { color: #0a6130; } .pm-lleva .pm-debe { display: block; font-size: 16px; line-height: 1.5; margin: 0 0 8px; }
+/* Elegir jóvenes: un joven por fila y un año por columna (Agu, 28 dic: "mucho texto y muy desordenado") */
+.pm .pm-si { color: #0a6130; font-weight: 600; } .pm .pm-no { color: #6b7477; }
+.pm-el tbody tr.pm-elegir__fila { display: table-row; }
+.pm-el { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 15px; margin: 6px 0 34px; } .pm-el:not(:has(tbody tr)) { display: none; }
+.pm-el th, .pm-el td { padding: 14px 10px; text-align: left; vertical-align: middle; font-weight: 400; border: 0; border-bottom: 1px solid #dfe4e5; }
+.pm-el thead th { padding: 8px 10px; font-weight: 700; vertical-align: top; border-bottom: 2px solid #b9c2c5; } .pm-el thead td { border-bottom: 2px solid #b9c2c5; } .pm-el thead small { font-size: 13px; font-weight: 400; }
+.pm-el th:first-child, .pm-el td:first-child { width: 88px; } .pm-el th:nth-child(2) { width: 30%; } .pm-el tr > :last-child { width: 78px; text-align: right; }
+.pm-el--4 th:nth-child(2) { width: 27%; } .pm-el--4 .pm-anio { padding-right: 0; } .pm-el tr > :last-child { width: 66px; padding-left: 0; }
+.pm-el tbody .pm-link { font-size: 15px; text-align: left; } .pm-el tbody th .pm-link { font-size: 16px; font-weight: 600; } .pm-el tbody tr:has(:checked) { background: #eef5f9; }
+.pm-elegir .pm-el label { display: inline-flex; min-height: 44px; padding: 0 11px; border: 0; background: none; }
+.pm-anios { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 4px; font-size: 14px; } .pm-anios .pm-anio::before { content: attr(data-anio) ": "; color: #5a6366; font-weight: 400; }
+.pm-lleva { width: 100%; border-collapse: collapse; margin: 0 0 28px; font-size: 16px; } .pm-lleva th, .pm-lleva td { padding: 12px 12px 12px 0; text-align: left; vertical-align: top; font-weight: 400; border: 0; border-bottom: 1px solid #dfe4e5; }
+.pm-lleva thead th { font-weight: 700; border-bottom: 2px solid #b9c2c5; } .pm-lleva tbody th { width: 30%; font-weight: 600; } .pm-lleva th span { font-weight: 400; color: #5a6366; }
+@media (max-width: 760px) {
+  .pm-el, .pm-el tbody { display: block; } .pm-el thead { display: none; }
+  .pm-el tbody tr.pm-elegir__fila { display: grid; grid-template-columns: 44px repeat(3, 1fr); gap: 2px 8px; padding: 12px 0; border-bottom: 1px solid #dfe4e5; } .pm-el--4 tbody tr.pm-elegir__fila { grid-template-columns: 44px repeat(4, 1fr); }
+  .pm-el tbody tr > * { width: auto !important; padding: 0; border: 0; } .pm-el tbody th { grid-column: 2 / -2; align-self: center; } .pm-el tbody .pm-el__marca { grid-row: 1; } .pm-el tbody .pm-el__quitar { grid-row: 1; grid-column: -2; align-self: center; }
+  .pm-el .pm-el__marca label { padding: 0 11px 0 4px; } .pm-el .pm-anio { font-size: 14px; line-height: 1.35; align-self: start; } .pm-el .pm-anio:nth-child(3) { grid-column: 2; }
+  .pm-el .pm-anio::before { content: attr(data-anio); display: block; font-size: 13px; font-weight: 400; color: #5a6366; }
+  .pm-lleva thead { display: none; } .pm-lleva, .pm-lleva tbody, .pm-lleva tr, .pm-lleva td, .pm-lleva tbody th { display: block; width: auto; border: 0; padding: 0; } .pm-lleva tr { padding: 10px 0; border-bottom: 1px solid #dfe4e5; }
+  .pm-lleva td:nth-child(2)::before { content: "Ya tiene: "; color: #5a6366; font-weight: 400; } .pm-lleva td:nth-child(3)::before { content: "Le falta: "; color: #5a6366; }
+}
 .pm-elegir__pie { flex: none; display: flex; flex-direction: column; align-items: flex-start; } .pm-link--quitar { color: #5a6366; }
 .pm-hecho:empty { display: none; } .pm-hecho { position: sticky; top: 8px; z-index: 2; margin: 0 0 16px; padding: 12px 14px; border-left: 4px solid var(--pfj-azul); background: #eef5f9; }
 .pm-agregar h3 { margin: 22px 0 4px; font-size: 16px; }
