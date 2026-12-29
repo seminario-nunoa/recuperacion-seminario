@@ -94,7 +94,7 @@ window.PANEL27 = (() => {
     if (!datos) caja.textContent = "Buscando a los inscritos de 2027…";
     try { if (!await pedir()) return; } catch (e) { if (caja.isConnected) caja.textContent = "No se pudo cargar cómo van hoy. Al entrar se intenta de nuevo."; return; }
     const js = datos.jovenes, deben = js.filter(debe).length, porVer = js.reduce((n, j) => n + con(j, "revisar").length, 0);
-    if (!datos.supervisor?.barrio || !ultima) ultima = !js.length ? "Parte en marzo. Las clases empiezan el lunes 8 y los inscritos van a aparecer solos, desde WISE."
+    if (!datos.supervisor?.barrio || !ultima) ultima = !js.length ? "Todavía no hay inscritos, porque WISE aún no tiene la lista de 2027. Las clases empiezan el lunes 8 de marzo."
       : `${u.cuantos(js.length, "inscrito", "inscritos")}, y ${deben} ${deben === 1 ? "debe" : "deben"} tareas.${datos.elige && porVer ? ` Hay ${u.cuantos(porVer, "tarea", "tareas")} por revisar.` : ""}`;
     if (caja.isConnected) caja.textContent = ultima;
   }
@@ -105,9 +105,10 @@ window.PANEL27 = (() => {
     if (!caja.isConnected) return;
     const js = datos.jovenes, i = (j) => js.indexOf(j), porVer = js.flatMap((j) => con(j, "revisar").map((n) => [j, n])), faltaron = js.filter((j) => sinElegir(j).length);
     if (porVer.length) cuantas.textContent = ` (${porVer.length})`;
-    caja.innerHTML = !js.length ? "<p>Parten en marzo, cuando empiecen las clases.</p>" : !porVer.length ? "<p>No hay tareas por revisar.</p>"
+    caja.innerHTML = !js.length ? `<p>${VACIO.revisar}</p>` : !porVer.length ? "<p>No hay tareas por revisar.</p>"
       : `<ul class="pm-porver">${porVer.map(([j, n]) => `<li><span><b>${u.esc(j.nombre)}</b><small>${u.esc(nombre(n))}</small></span><button class="boton-rojo" data-ver-tarea="${i(j)}|${n}" aria-label="Revisar ${u.esc(nombre(n))} de ${u.esc(j.nombre)}">Revisar</button></li>`).join("")}</ul>`;
-    cajaFaltas.hidden = !faltaron.length;
+    cajaFaltas.hidden = js.length && !faltaron.length;
+    if (!js.length) cajaFaltas.innerHTML = `<h2>Faltaron a clases en 2027</h2><p>${VACIO.faltas}</p>`;
     if (faltaron.length) cajaFaltas.innerHTML = `<h2>Faltaron a clases en 2027 (${faltaron.length})</h2><p class="pm-suave">Elige qué clases tiene que recuperar cada uno.</p><ul class="pm-porver">${faltaron.map((j) => `<li><span><b>${u.esc(j.nombre)}</b><small>${u.cuantos(sinElegir(j).length, "falta", "faltas")} sin elegir</small></span><button class="boton-borde" data-ver-joven="${i(j)}" aria-label="Elegir clases a ${u.esc(j.nombre)}">Elegir clases</button></li>`).join("")}</ul>`;
     caja.querySelectorAll("[data-ver-tarea]").forEach((b) => b.addEventListener("click", () => { const [k, n] = b.dataset.verTarea.split("|"); abierto = null; u.entrar(); revisar(datos.jovenes[+k], n); }));
     cajaFaltas.querySelectorAll("[data-ver-joven]").forEach((b) => b.addEventListener("click", () => { abierto = datos.jovenes[+b.dataset.verJoven]; u.entrar(); }));
@@ -137,13 +138,11 @@ window.PANEL27 = (() => {
       <span class="pm-p27__dato"><i>Clases</i><span>${c.total ? `${barra(j)}<small>${c.va} %${leFaltan(c)}</small>` : "<small>Sin asistencia todavía</small>"}</span></span><span class="pm-p27__dato"><i>Lectura</i><small>${lectura(j)}</small></span><span class="pm-p27__dato"><i>Evaluación</i><small>${evaluacion(j)}</small></span></button></li>`; }).join("")}</ul>`;
   function inicio() {
     const js = datos.jovenes, i = (j) => js.indexOf(j), titulo = `<h1>Tareas de 2027${que(datos.elige ? "inicio" : "estaca")}</h1>`;
-    // Antes de marzo WISE no tiene a nadie de 2027: se dice eso, sin inventar nada
-    if (!js.length) return u.pintar(`${u.partes()}${menu()}${titulo}
-      <section class="pm-tarjeta"><h2>Parte en marzo</h2><p>Las clases empiezan el lunes 8 de marzo. Cuando WISE tenga la lista de 2027 y la primera asistencia, aquí van a aparecer solos los jóvenes ${datos.elige ? "de tu barrio" : datos.supervisor?.barrio ? "de este barrio" : "de cada barrio"}.</p>
-      ${datos.elige ? `<p>Cada semana vas a poder:</p><ol class="pm-pasos">${AYUDA.inicio[1].map((x) => `<li>${x}</li>`).join("")}</ol>` : ""}<p><a class="pm-link" href="?ejemplo=2027${datos.elige ? "" : "e"}" target="_blank" rel="noopener">Ver cómo va a ser, con jóvenes inventados ↗</a></p></section>`);
+    // Antes de marzo los bloques son los mismos, y cada uno dice por qué está vacío (Agu, 28 dic)
+    const demo = js.length ? "" : `<p><a class="pm-link" href="?ejemplo=2027${datos.elige ? "" : "e"}" target="_blank" rel="noopener">Ver cómo se ve con jóvenes inventados ↗</a></p>`;
     const hasta = `${datos.hasta ? ` Asistencia de WISE hasta el ${dia(datos.hasta)}.` : ""} <button class="pm-link" data-actualiza27>Actualizar</button>`;
     const meta = "La meta es el 100 % de las clases del semestre. La barra muestra cuánto lleva cada uno, contando lo que asistió y lo que ha recuperado, y se pone verde cuando llega al 75 %. Debajo dice cuántas clases le faltan: primero para el 75 % y, cuando ya lo tiene, para el 100 %. La lectura y la evaluación son las de WISE.";
-    if (!datos.elige) return u.pintar(`${u.partes()}${menu()}${titulo}<p class="pm-suave">Los inscritos de este año, por barrio. ${meta}${hasta}</p>${js.some(debe) ? `<p><button class="pm-link" data-deben>Ver quiénes deben tareas (${js.filter(debe).length})</button></p>` : ""}${porBarrio(js).map(([b, xs]) => `<h2>Barrio ${u.esc(b)}</h2>${lista(xs)}`).join("")}`);
+    if (!datos.elige) return u.pintar(`${u.partes()}${menu()}${titulo}<p class="pm-suave">Los inscritos de este año, por barrio. ${js.length ? meta : ""}${hasta}</p>${js.length ? "" : `<section class="pm-tarjeta"><h2>Deben tareas</h2><p class="pm-suave">${VACIO.faltas}</p></section><section class="pm-tarjeta"><h2>Jóvenes inscritos</h2><p class="pm-suave">${VACIO.lista}</p></section>${demo}`}${js.some(debe) ? `<p><button class="pm-link" data-deben>Ver quiénes deben tareas (${js.filter(debe).length})</button></p>` : ""}${porBarrio(js).map(([b, xs]) => `<h2>Barrio ${u.esc(b)}</h2>${lista(xs)}`).join("")}`);
     const faltaron = js.filter((j) => sinElegir(j).length), porVer = js.flatMap((j) => con(j, "revisar").map((n) => [j, n]));
     const hace = datos.hasta ? enFecha(datos.hasta) : new Date(); hace.setDate(hace.getDate() - 6);
     u.pintar(`${u.partes()}${menu()}${titulo}
@@ -151,10 +150,15 @@ window.PANEL27 = (() => {
       <section class="pm-tarjeta"><h2>1. Elegir clases a los que faltaron${faltaron.length ? ` (${faltaron.length})` : ""}</h2>${faltaron.length ? `<ul class="pm-porver">${faltaron.map((j) => {
         const xs = sinElegir(j), n = sinElegir(j, texto(hace)).length;
         return `<li><span><b>${u.esc(j.nombre)}</b><small>${u.cuantos(xs.length, "falta", "faltas")} sin elegir${n ? `, ${n === xs.length ? (n === 1 ? "de la última semana" : "todas de la última semana") : `${n} de la última semana`}` : ""}</small></span><button class="boton-borde" data-abre="${i(j)}" aria-label="Elegir clases a ${u.esc(j.nombre)}">Elegir clases</button></li>`;
-      }).join("")}</ul>` : `<p class="pm-suave">No hay faltas nuevas.</p>`}</section>
-      <section class="pm-tarjeta"><h2>2. Tareas por revisar${porVer.length ? ` (${porVer.length})` : ""}</h2>${porVer.length ? `<ul class="pm-porver">${porVer.map(([j, n]) => `<li><span><b>${u.esc(j.nombre)}</b><small>${u.esc(nombre(n))}</small></span><button class="boton-rojo" data-rev="${i(j)}|${n}" aria-label="Revisar ${u.esc(nombre(n))} de ${u.esc(j.nombre)}">Revisar</button></li>`).join("")}</ul>` : `<p class="pm-suave">No tienes tareas por revisar.</p>`}</section>
-      <h2>Todos los jóvenes</h2><p class="pm-suave">Son los inscritos de 2027 en ${datos.supervisor ? "este" : "tu"} barrio. ${meta}</p>${lista(js)}`);
+      }).join("")}</ul>` : `<p class="pm-suave">${js.length ? "No hay faltas nuevas." : VACIO.faltas}</p>`}</section>
+      <section class="pm-tarjeta"><h2>2. Tareas por revisar${porVer.length ? ` (${porVer.length})` : ""}</h2>${porVer.length ? `<ul class="pm-porver">${porVer.map(([j, n]) => `<li><span><b>${u.esc(j.nombre)}</b><small>${u.esc(nombre(n))}</small></span><button class="boton-rojo" data-rev="${i(j)}|${n}" aria-label="Revisar ${u.esc(nombre(n))} de ${u.esc(j.nombre)}">Revisar</button></li>`).join("")}</ul>` : `<p class="pm-suave">${js.length ? "No tienes tareas por revisar." : VACIO.revisar}</p>`}</section>
+      ${js.length ? "" : `<section class="pm-tarjeta"><h2>3. Todos los jóvenes</h2><p class="pm-suave">${VACIO.lista}</p></section>${demo}`}${!js.length ? "" : `<h2>Todos los jóvenes</h2><p class="pm-suave">Son los inscritos de 2027 en ${datos.supervisor ? "este" : "tu"} barrio. ${meta}</p>${lista(js)}`}`);
   }
+  const VACIO = {
+    faltas: "Todavía no hay faltas, porque las clases empiezan el lunes 8 de marzo. Después de la primera semana, aquí sale quién faltó.",
+    revisar: "Todavía no hay tareas, porque nadie ha faltado a clases. Cuando un joven envíe una tarea, aparece aquí.",
+    lista: "Todavía no hay jóvenes, porque WISE aún no tiene la lista de inscritos de 2027. Cuando la tenga, aparecen solos."
+  };
   const DICE = { pedida: ["Pendiente. Ya le sale en su página", ""], revisar: ["La envió y falta que la revises", "falta"], completar: ["Le falta completar", "mal"], recuperada: ["Recuperada", "lista"] };
   function fila(j, f, n) {
     const p = j.pedidas[n], hecha = p && p.estado !== "pedida", id = `${f || ""}|${n}`, falto = f ? `Faltó el ${dia(f)}` : "La agregó su maestro";
