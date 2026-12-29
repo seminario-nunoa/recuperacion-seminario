@@ -64,9 +64,9 @@ def parejas():
     js = (RAIZ / "portal.js").read_text()
     for lista in ("PARES", "PARES_FR", "PARES_EN"):
         yield from re.findall(r'"([^"]+)": "([^"]+)"', re.search(r"const %s = \{(.*?)\};" % lista, js, re.S)[1])
-    if "tareas-2027/pt/" in js:
+    for i in re.findall(r'"(\w+)"', re.search(r"const CARPETA27 = \[(.*?)\]", js)[1]):
         for f in sorted((RAIZ / "tareas-2027").glob("*.html")):
-            yield f"tareas-2027/{f.name}", f"tareas-2027/pt/{f.name}"
+            yield f"tareas-2027/{f.name}", f"tareas-2027/{i}/{f.name}"
 
 
 def main():

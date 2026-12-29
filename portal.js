@@ -22,10 +22,11 @@
   const PARES_EN = {};
   const VERSIONES = { pt: PARES, fr: PARES_FR, en: PARES_EN }, NOMBRE_ID = { es: "Español", pt: "Português", fr: "Français", en: "English" };
   const K_ID = "seminario-idioma", K_SITIO = "seminario-idioma-sitio", PAGINA = location.href.split(/[?#]/)[0].slice(RAIZ.length) || "index.html";
-  // Las tareas de 2027 tienen el mismo nombre en la carpeta pt/
-  const enEs = (p) => Object.values(VERSIONES).flatMap(Object.entries).find((x) => x[1] === p)?.[0] || p.replace("tareas-2027/pt/", "tareas-2027/");
+  // Las tareas de 2027 tienen el mismo nombre en la carpeta de cada idioma. Aquí van los idiomas que ya la tienen
+  const CARPETA27 = ["pt", "fr"];
+  const enEs = (p) => Object.values(VERSIONES).flatMap(Object.entries).find((x) => x[1] === p)?.[0] || p.replace(/^tareas-2027\/(pt|fr|en)\//, "tareas-2027/");
   // La misma página en otro idioma ("" si todavía no existe)
-  const enOtro = (id, p) => { const e = enEs(p); return id === "es" ? e : VERSIONES[id]?.[e] || (id === "pt" && /^tareas-2027\/./.test(p) ? e.replace("tareas-2027/", "tareas-2027/pt/") : ""); };
+  const enOtro = (id, p) => { const e = enEs(p); return id === "es" ? e : VERSIONES[id]?.[e] || (CARPETA27.includes(id) && /^tareas-2027\/./.test(p) ? e.replace("tareas-2027/", `tareas-2027/${id}/`) : ""); };
   const PAG_ID = document.body.dataset.idioma || "es";
   // Manda lo que eligió en el selector; si no ha elegido, el idioma que tiene en la planilla
   const elegido = () => ALMACEN.getItem(K_ID) || (ses && ses.portal ? (VERSIONES[ses.portal.idioma] ? ses.portal.idioma : "es") : "");
@@ -156,7 +157,7 @@
     if (s) s.addEventListener("click", (ev) => { ev.preventDefault(); salir(s); }, { once: true });
     if (esInicio && RECORRE) { // las clases de 2027 siguen en "Próximamente" para los jóvenes; el maestro ya las puede ver
       const x = document.querySelector(".ficha--ancha .img-nt")?.closest("article")?.querySelector("p");
-      if (x) x.insertAdjacentHTML("afterend", `<p><a href="${RAIZ}tareas-2027/${ID === "pt" ? "pt/" : ""}index.html">${T("Ver las clases de 2027", "Ver as aulas de 2027", "Voir les cours de 2027")}</a></p>`);
+      if (x) x.insertAdjacentHTML("afterend", `<p><a href="${RAIZ}tareas-2027/${CARPETA27.includes(ID) ? ID + "/" : ""}index.html">${T("Ver las clases de 2027", "Ver as aulas de 2027", "Voir les cours de 2027")}</a></p>`);
     }
     if (esInicio && ses && !RECORRE) {
       const p = document.createElement("p"); p.className = "po-hola";
@@ -171,7 +172,7 @@
   /* ---------- portal.html: la entrada, y adentro "Mi portal" ---------- */
   const caja = document.getElementById("portal"), q = new URLSearchParams(location.search);
   // Solo páginas de este sitio: "libro-de-mormon.html" o "tareas-2027/clase-007.html"
-  const ir = /^(tareas-2027\/(pt\/)?)?[a-z0-9-]+\.html$/.test(q.get("ir") || "") ? q.get("ir") : "";
+  const ir = /^(tareas-2027\/((pt|fr|en)\/)?)?[a-z0-9-]+\.html$/.test(q.get("ir") || "") ? q.get("ir") : "";
   const FOTO = { LDM: [T("Libro de Mormón", "O Livro de Mórmon", "Le Livre de Mormon"), 2024, "img-1", enOtro(ID, "libro-de-mormon.html") || "libro-de-mormon.html"], DYC: [T("Doctrina y Convenios", "Doutrina e Convênios", "Doctrine et Alliances"), 2025, "img-2", enOtro(ID, "doctrina-y-convenios.html") || "doctrina-y-convenios.html"],
     AT: [T("Antiguo Testamento", "Velho Testamento", "Ancien Testament"), 2026, "img-3", enOtro(ID, "antiguo-testamento.html") || "antiguo-testamento.html"], NT: [T("Nuevo Testamento", "Novo Testamento", "Nouveau Testament"), 2023, "img-nt23", enOtro(ID, "nuevo-testamento.html") || "nuevo-testamento.html"] };
   const SIN_RED = T("No se pudo conectar. Revisa tu internet e inténtalo de nuevo.", "Não foi possível conectar. Verifique sua internet e tente de novo.", "Connexion impossible. Vérifie ta connexion Internet et réessaie.");
