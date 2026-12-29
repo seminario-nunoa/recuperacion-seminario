@@ -437,7 +437,7 @@ function marcarOpcionales() {
   $$(".m-leccion").forEach((b) => {
     // (Agu, 12 dic) El día 4 se responde completo; en los pasajes solo cuentan los 2 primeros cuadros
     if (b.closest('[id$="-repaso"]')) return;
-    $$("textarea[data-resp]", b).filter((t) => !t.closest(".rep-opcion") && !t.closest(".ev-oculto")).forEach((t, i) => {
+    $$("textarea[data-resp]", b).filter((t) => !t.closest(".rep-opcion") && !t.closest(".ev-oculto") && !t.dataset.agregada).forEach((t, i) => {
       if (i < 2) return; // sin etiqueta "Obligatoria": todos los que hay lo son (Agu, 29 dic)
       if (t.dataset.opcional) return;
       t.dataset.opcional = "1";
@@ -456,15 +456,18 @@ function opcionesFuera() {
     const grupos = {};
     $$(".ev-opcion", sec).forEach((o) => { const g = o.dataset.grupo || "_"; (grupos[g] = grupos[g] || []).push(o); });
     Object.values(grupos).forEach((ops) => {
-      if (ops.length < 2) return;
-      let best = ops[0], bv = -1;
-      ops.forEach((o) => { const ts = $$("textarea[data-resp]", o); const v = ts.filter((t) => t.value.trim()).length / Math.max(1, ts.length); if (v > bv) { bv = v; best = o; } });
-      ops.forEach((o) => { if (o !== best) $$("textarea[data-resp]", o).forEach((t) => fuera.add(t)); });
+      // data-elige: cuántas opciones pide el manual ("Elige dos o más"); si no dice, basta una
+      const pide = +ops[0].dataset.elige || 1;
+      if (ops.length <= pide) return;
+      const avance = (o) => { const ts = $$("textarea[data-resp]", o); return ts.filter((t) => t.value.trim()).length / Math.max(1, ts.length); };
+      ops.map((o) => [o, avance(o)]).sort((a, b) => b[1] - a[1]).slice(pide).forEach(([o]) => $$("textarea[data-resp]", o).forEach((t) => fuera.add(t)));
     });
   });
   return fuera;
 }
-function obligatorias(root) { const f = opcionesFuera(); return $$("textarea[data-resp]", root).filter((t) => !t.dataset.opcional && !f.has(t)); }
+// data-agregada: preguntas que se pusieron de vuelta el 29 dic. Se piden, salvo en un pasaje que el joven ya había terminado sin ellas
+function yaTerminado(t) { const s = t.closest("[data-seccion]"); return !!(s && estado.secciones[s.id]); }
+function obligatorias(root) { const f = opcionesFuera(); return $$("textarea[data-resp]", root).filter((t) => !t.dataset.opcional && !f.has(t) && !(t.dataset.agregada && yaTerminado(t))); }
 function bloqueHecho(b) {
   const sec = b.closest("[data-seccion]");
   if (!sec) return false;
