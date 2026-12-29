@@ -13,7 +13,6 @@
     "Ir al final ⇥": "Ir para o final ⇥",
     "⇤ Ir al inicio": "⇤ Ir para o início",
     "✓ Completado": "✓ Concluído",
-    "Obligatoria": "Obrigatória",
     "Opcional": "Opcional",
     "✓ Pasaje terminado": "✓ Passagem concluída",
     "¡Un pasaje más!": "Mais uma passagem!",

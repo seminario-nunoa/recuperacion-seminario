@@ -435,16 +435,10 @@ const META_CLASES = ({ LDM: 93, DYC: 113, AT: 95, NT: 94 })[document.body.datase
 const clasesTxt = (n) => Math.round(n);
 function marcarOpcionales() {
   $$(".m-leccion").forEach((b) => {
-    // (Agu, 12 dic) El día 4 se responde completo; en los pasajes, los 2 primeros cuadros dicen "Obligatoria"
+    // (Agu, 12 dic) El día 4 se responde completo; en los pasajes solo cuentan los 2 primeros cuadros
     if (b.closest('[id$="-repaso"]')) return;
     $$("textarea[data-resp]", b).filter((t) => !t.closest(".rep-opcion") && !t.closest(".ev-oculto")).forEach((t, i) => {
-      if (i < 2 && !t.dataset.opcional) {
-        if (!t.previousElementSibling || !t.previousElementSibling.classList.contains("etq-obl")) {
-          const e = document.createElement("span"); e.className = "etq-obl"; e.textContent = "Obligatoria";
-          t.parentNode.insertBefore(e, t);
-        }
-        return;
-      }
+      if (i < 2) return; // sin etiqueta "Obligatoria": todos los que hay lo son (Agu, 29 dic)
       if (t.dataset.opcional) return;
       t.dataset.opcional = "1";
       const c = t.parentNode;

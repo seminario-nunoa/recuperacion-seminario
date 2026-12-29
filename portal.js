@@ -55,13 +55,12 @@
   if (VISTA && !ses) guardarSesion(VISTA.sesion, VISTA.portal);
   function franjaVista() {
     const f = document.createElement("div"); f.className = "po-vista"; f.setAttribute("role", "status");
-    f.innerHTML = RECORRE ? `<p><b>${T("Esta es la página de los jóvenes.", "Esta é a página dos jovens.")}</b> ${T("Puedes abrir todo y probar las tareas: no se guarda ni se envía nada.", "Você pode abrir tudo e experimentar as tarefas: nada é salvo nem enviado.")}</p><button type="button">${T("Volver al panel", "Voltar ao painel")}</button>` : `<p><b>Así lo ve ${esc(ses.corto)}.</b> Solo es para mirar: no se guarda nada.${VISTA.abierto || !EN_PORTAL ? "" : " Ojo: su maestro todavía no lo elige, así que ve sus tareas cerradas."}</p><button type="button">Volver al panel</button>`;
+    f.innerHTML = `<p><b>Así lo ve ${esc(ses.corto)}.</b> Solo es para mirar: no se guarda nada.${VISTA.abierto || !EN_PORTAL ? "" : " Ojo: su maestro todavía no lo elige, así que ve sus tareas cerradas."}</p><button type="button">Volver al panel</button>`;
     f.querySelector("button").addEventListener("click", volverAlPanel);
     document.body.prepend(f);
     // Lo que ya quedaba fijo arriba baja para no quedar tapado
     const alto = () => document.documentElement.style.setProperty("--vista", f.offsetHeight + "px");
     document.body.classList.add("con-vista"); alto(); addEventListener("resize", alto);
-    if (RECORRE) return;
     // No se puede escribir, marcar, subir ni enviar
     const no = (ev) => { ev.preventDefault(); ev.stopImmediatePropagation(); f.classList.remove("po-vista--ojo"); void f.offsetWidth; f.classList.add("po-vista--ojo"); };
     document.addEventListener("beforeinput", no, true);
@@ -142,9 +141,10 @@
     const esInicio = /(^|\/)(index(-pt)?\.html)?$/.test(location.pathname) && !location.pathname.includes("/tareas-2027/");
     const ini = esInicio ? "" : `<a href="${inicio()}">${T("Inicio", "Início")}</a>`;
     nav.innerHTML = selector() + (ses
-      ? `${ini}${RECORRE ? "" : `<b>${esc(ses.corto)}</b>`}${ses.estaca ? "" : `<a href="${RAIZ}portal.html"${EN_PORTAL ? ' aria-current="page"' : ""}>${T("Mi portal", "Meu portal")}</a>`}${VISTA ? "" : `<a href="#" data-salir>${T("Salir", "Sair")}</a>`}`
+      ? `${ini}${RECORRE ? `<b>${esc(VISTA.quien || T("Líderes de estaca", "Líderes da estaca"))}</b><a href="#" data-panel>${T("Volver al panel", "Voltar ao painel")}</a>` : `<b>${esc(ses.corto)}</b>`}${ses.estaca ? "" : `<a href="${RAIZ}portal.html"${EN_PORTAL ? ' aria-current="page"' : ""}>${T("Mi portal", "Meu portal")}</a>`}${VISTA ? "" : `<a href="#" data-salir>${T("Salir", "Sair")}</a>`}`
       : EN_PORTAL ? ini : `<a href="${RAIZ}maestros.html">${T("Panel de maestros", "Painel de professores")}</a><a href="${RAIZ}portal.html${PT ? "?ir=index-pt.html" : ""}">${T("Portal estudiantes", "Portal dos alunos")}</a>`);
     nav.querySelectorAll("[data-idioma-ir]").forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); cambiarIdioma(a.dataset.idiomaIr); }));
+    nav.querySelector("[data-panel]")?.addEventListener("click", (ev) => { ev.preventDefault(); volverAlPanel(); });
     const s = nav.querySelector("[data-salir]");
     if (s) s.addEventListener("click", (ev) => { ev.preventDefault(); salir(s); }, { once: true });
     if (esInicio && RECORRE) { // las clases de 2027 siguen en "Próximamente" para los jóvenes; el maestro ya las puede ver
@@ -158,7 +158,7 @@
     }
   }
   botones();
-  if (VISTA) franjaVista();
+  if (VISTA && !RECORRE) franjaVista();
   if (!EN_PORTAL) return;
 
   /* ---------- portal.html: la entrada, y adentro "Mi portal" ---------- */
