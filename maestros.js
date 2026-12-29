@@ -553,7 +553,11 @@
   // En la estaca, también al lado de "Página de los jóvenes": se despliegan los barrios (Agu, 29 dic)
   const porBarrio = () => enEstaca() ? `<span class="pm-por"><button data-por aria-expanded="false" aria-controls="pm-por">Vista por barrio</button><ul id="pm-por" hidden>${datos.supervisor.barrios.map((b) => `<li><button data-ver="${esc(b)}">Barrio ${esc(b)}</button></li>`).join("")}</ul></span>` : "";
   const abrePor = (si) => { const b = $("[data-por]"); if (!b) return; b.setAttribute("aria-expanded", si); $("#pm-por").hidden = !si; };
-  document.addEventListener("click", (ev) => abrePor(!!ev.target.closest?.("[data-por]") && $("#pm-por").hidden));
+  // con mouse se abre al pasar por encima (y el clic no la cierra); al toque o con teclado, al apretar
+  document.addEventListener("click", (ev) => abrePor(!!ev.target.closest?.("[data-por]") && ($("#pm-por").hidden || (ev.pointerType === "mouse" && ev.detail > 0))));
+  let cierraPor;
+  document.addEventListener("pointerover", (ev) => { if (ev.pointerType === "mouse" && ev.target.closest?.(".pm-por")) { clearTimeout(cierraPor); abrePor(true); } });
+  document.addEventListener("pointerout", (ev) => { const p = ev.pointerType === "mouse" && ev.target.closest?.(".pm-por"); if (p && !p.contains(ev.relatedTarget)) cierraPor = setTimeout(() => abrePor(false), 250); });
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && $("[data-por][aria-expanded=true]")) { abrePor(false); $("[data-por]").focus(); } });
   async function irABarrio(v) {
     if (v === verBarrio) return window.scrollTo({ top: 0, behavior: "smooth" });
