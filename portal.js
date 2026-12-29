@@ -23,7 +23,7 @@
   const VERSIONES = { pt: PARES, fr: PARES_FR, en: PARES_EN }, NOMBRE_ID = { es: "Español", pt: "Português", fr: "Français", en: "English" };
   const K_ID = "seminario-idioma", K_SITIO = "seminario-idioma-sitio", PAGINA = location.href.split(/[?#]/)[0].slice(RAIZ.length) || "index.html";
   // Las tareas de 2027 tienen el mismo nombre en la carpeta de cada idioma. Aquí van los idiomas que ya la tienen
-  const CARPETA27 = ["pt", "fr"];
+  const CARPETA27 = ["pt", "fr", "en"];
   const enEs = (p) => Object.values(VERSIONES).flatMap(Object.entries).find((x) => x[1] === p)?.[0] || p.replace(/^tareas-2027\/(pt|fr|en)\//, "tareas-2027/");
   // La misma página en otro idioma ("" si todavía no existe)
   const enOtro = (id, p) => { const e = enEs(p); return id === "es" ? e : VERSIONES[id]?.[e] || (CARPETA27.includes(id) && /^tareas-2027\/./.test(p) ? e.replace("tareas-2027/", `tareas-2027/${id}/`) : ""); };
