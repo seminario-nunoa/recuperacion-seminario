@@ -418,3 +418,7 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 .pm-partes { box-shadow: 0 3px 4px -3px rgba(0,0,0,.18); } .pm-partes > b { margin-right: auto; }
 @media (max-width: 760px) { .pm-super { gap: 0 20px; } .pm-partes > b { display: none; } }
 .pm-tarea .pm-pregunta { margin: 12px 0; padding: 4px 0 4px 14px; border-left: 3px solid var(--pfj-azul); font-weight: 600; color: #333; }
+/* Entrada de los maestros: su panel, con el saludo sobre la foto */
+.pm-comun--maestro .pm-comun__saludo { height: 230px; margin: 0 0 26px; padding-bottom: 22px; background-position: 50% 14%; } .pm-comun--maestro h2 { font: 700 21px/1.35 "Roboto Slab", serif !important; letter-spacing: 0 !important; text-transform: none !important; }
+.pm-dos h3 { margin: 18px 0 2px; font-size: 16px; } .pm-dos h3 ~ h3 { margin-top: 26px; } .pm-accesos > p { margin: 18px 0 0; font-size: 14px; }
+@media (max-width: 760px) { .pm-comun--maestro .pm-comun__saludo { height: auto; padding: 0; margin: 0 0 20px; } .pm-comun--maestro .pm-comun__saludo::before { height: 130px; } }

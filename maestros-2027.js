@@ -98,6 +98,20 @@ window.PANEL27 = (() => {
       : `${u.cuantos(js.length, "inscrito", "inscritos")}, y ${deben} ${deben === 1 ? "debe" : "deben"} tareas.${datos.elige && porVer ? ` Hay ${u.cuantos(porVer, "tarea", "tareas")} por revisar.` : ""}`;
     if (caja.isConnected) caja.textContent = ultima;
   }
+  // Lo pendiente de 2027 para la entrada de los maestros: lo que hay que revisar y a quiénes falta elegirles clases (Agu, 28 dic)
+  async function pendientes(caja, cajaFaltas, cuantas) {
+    if (!datos) caja.innerHTML = `<p class="pm-suave">Buscando las tareas de 2027…</p>`;
+    try { if (!await pedir()) return; } catch (e) { if (caja.isConnected) { caja.innerHTML = `<p class="pm-error">${u.SIN_RED}</p><button class="boton-borde">Intentar de nuevo</button>`; caja.querySelector("button").addEventListener("click", () => pendientes(caja, cajaFaltas, cuantas)); } return; }
+    if (!caja.isConnected) return;
+    const js = datos.jovenes, i = (j) => js.indexOf(j), porVer = js.flatMap((j) => con(j, "revisar").map((n) => [j, n])), faltaron = js.filter((j) => sinElegir(j).length);
+    if (porVer.length) cuantas.textContent = ` (${porVer.length})`;
+    caja.innerHTML = !js.length ? "<p>Parten en marzo, cuando empiecen las clases.</p>" : !porVer.length ? "<p>No hay tareas por revisar.</p>"
+      : `<ul class="pm-porver">${porVer.map(([j, n]) => `<li><span><b>${u.esc(j.nombre)}</b><small>${u.esc(nombre(n))}</small></span><button class="boton-rojo" data-ver-tarea="${i(j)}|${n}" aria-label="Revisar ${u.esc(nombre(n))} de ${u.esc(j.nombre)}">Revisar</button></li>`).join("")}</ul>`;
+    cajaFaltas.hidden = !faltaron.length;
+    if (faltaron.length) cajaFaltas.innerHTML = `<h2>Faltaron a clases en 2027 (${faltaron.length})</h2><p class="pm-suave">Elige qué clases tiene que recuperar cada uno.</p><ul class="pm-porver">${faltaron.map((j) => `<li><span><b>${u.esc(j.nombre)}</b><small>${u.cuantos(sinElegir(j).length, "falta", "faltas")} sin elegir</small></span><button class="boton-borde" data-ver-joven="${i(j)}" aria-label="Elegir clases a ${u.esc(j.nombre)}">Elegir clases</button></li>`).join("")}</ul>`;
+    caja.querySelectorAll("[data-ver-tarea]").forEach((b) => b.addEventListener("click", () => { const [k, n] = b.dataset.verTarea.split("|"); abierto = null; u.entrar(); revisar(datos.jovenes[+k], n); }));
+    cajaFaltas.querySelectorAll("[data-ver-joven]").forEach((b) => b.addEventListener("click", () => { abierto = datos.jovenes[+b.dataset.verJoven]; u.entrar(); }));
+  }
   function ladoDeben(js) {
     const bs = porBarrio(js), filas = (xs) => `<ul class="pm-porver">${xs.map((j) => `<li><span><b>${u.esc(j.nombre)}</b><small>Debe ${u.cuantos(debe(j), "tarea", "tareas")}</small></span><button class="boton-borde" data-i="${datos.jovenes.indexOf(j)}" aria-label="Ver las tareas de ${u.esc(j.nombre)}">Ver</button></li>`).join("")}</ul>`;
     const caja = u.alLado({ titulo: `Deben tareas de 2027 (${js.length})`, dice: "Faltaron a clases este año y todavía no las recuperan.", cuerpo: !js.length ? "<p>Nadie debe tareas.</p>" : bs.length === 1 ? filas(js) : bs.map(([b, xs]) => `<h3>Barrio ${u.esc(b)}</h3>${filas(xs)}`).join("") });
@@ -278,5 +292,5 @@ window.PANEL27 = (() => {
     addEventListener("beforeunload", (ev) => { if (guardando) ev.preventDefault(); });
   }
   function olvidar(todo) { datos = abierto = viene = null; if (todo) ultima = ""; } // al salir, al actualizar o al cambiar de barrio
-  return { iniciar(x) { u = x; escuchar(); }, dibujar, linea, olvidar, afuera() { abierto = null; }, quien: () => abierto ? [abierto.barrio, abierto.guardado] : null, poner(q) { abierto = (q && datos && datos.jovenes.find((j) => j.barrio === q[0] && j.guardado === q[1])) || null; }, clave: () => sub + (abierto ? abierto.nombre : "") };
+  return { pendientes, iniciar(x) { u = x; escuchar(); }, dibujar, linea, olvidar, afuera() { abierto = null; }, quien: () => abierto ? [abierto.barrio, abierto.guardado] : null, poner(q) { abierto = (q && datos && datos.jovenes.find((j) => j.barrio === q[0] && j.guardado === q[1])) || null; }, clave: () => sub + (abierto ? abierto.nombre : "") };
 })();
