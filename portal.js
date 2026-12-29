@@ -181,7 +181,7 @@
       <label>${T("Nombre y apellido", "Nome e sobrenome")}<input name="nombre" autocomplete="username" autocapitalize="words" spellcheck="false"></label>
       <label for="clave">${T("Clave", "Senha")}</label>
       <span class="po-clave"><input id="clave" name="clave" type="password" inputmode="numeric" autocomplete="current-password" aria-describedby="clave-ayuda"><button type="button" aria-label="${T("Ver la clave que escribí", "Ver a senha que escrevi")}">Ver</button></span>
-      <small id="clave-ayuda" class="po-ayuda">${T("Tu clave es tu fecha de nacimiento: día, mes y año, 8 números juntos. Ejemplo: si fuera el 5 de marzo de 1985, escribe 05031985.", "Sua senha é sua data de nascimento: dia, mês e ano, 8 números juntos. Exemplo: se fosse 5 de março de 1985, escreva 05031985.")}</small>
+      <small id="clave-ayuda" class="po-ayuda">${T("Tu clave es tu fecha de nacimiento: día, mes y año, 8 números juntos. Ejemplo: si fuera el 25 de marzo de 2012, escribe 25032012.", "Sua senha é sua data de nascimento: dia, mês e ano, 8 números juntos. Exemplo: se fosse 25 de março de 2012, escreva 25032012.")}</small>
       <button class="boton-rojo">Entrar</button>
       <p class="po-error" role="alert">${esc(aviso)}</p>
       <p>${T("¿No puedes entrar? Habla con tu maestro.", "Não consegue entrar? Fale com seu professor.")}</p>
