@@ -88,29 +88,30 @@ window.PANEL27 = (() => {
   const evaluacion = (j) => +j.evaluacion > 0 ? `Nota: ${Math.round(j.evaluacion)} %` : "Sin nota todavía";
   const porBarrio = (js) => [...new Set(js.map((j) => j.barrio))].sort((a, b) => a.localeCompare(b, "es")).map((b) => [b, js.filter((j) => j.barrio === b)]);
 
-  /* ---------- Una línea para el inicio común: cuántos hay y cuántos deben tareas (Agu, 28 dic) ---------- */
-  let ultima = ""; // un supervisor que vuelve desde un barrio sigue viendo la de todos
-  async function linea(caja) {
-    if (!datos) caja.textContent = "Buscando a los inscritos de 2027…";
-    try { if (!await pedir()) return; } catch (e) { if (caja.isConnected) caja.textContent = "No se pudo cargar cómo van hoy. Al entrar se intenta de nuevo."; return; }
-    const js = datos.jovenes, deben = js.filter(debe).length, porVer = js.reduce((n, j) => n + con(j, "revisar").length, 0);
-    if (!datos.supervisor?.barrio || !ultima) ultima = !js.length ? "Todavía no hay inscritos, porque WISE aún no tiene la lista de 2027. Las clases empiezan el lunes 8 de marzo."
-      : `${u.cuantos(js.length, "inscrito", "inscritos")}, y ${deben} ${deben === 1 ? "debe" : "deben"} tareas.${datos.elige && porVer ? ` Hay ${u.cuantos(porVer, "tarea", "tareas")} por revisar.` : ""}`;
-    if (caja.isConnected) caja.textContent = ultima;
+  /* ---------- El resumen de la estaca: cuántos inscritos hay y cuántos deben tareas (Agu, 28 dic) ---------- */
+  async function resumen(caja) {
+    if (!datos) caja.innerHTML = `<p class="pm-suave">Buscando a los inscritos de 2027…</p>`;
+    try { if (!await pedir()) return; } catch (e) { if (caja.isConnected) reintenta(caja, () => resumen(caja)); return; }
+    if (!caja.isConnected) return;
+    const js = datos.jovenes, deben = js.filter(debe), porVer = js.reduce((n, j) => n + con(j, "revisar").length, 0);
+    caja.innerHTML = !js.length ? `<p>${VACIO.lista}</p><p>Las clases empiezan el lunes 8 de marzo.</p>`
+      : `<ul class="pm-cifras pm-cifras--dos"><li><div><b>${js.length}</b><span>${js.length === 1 ? "Joven inscrito" : "Jóvenes inscritos"}</span><small>En los cinco barrios.</small></div></li><li><button data-deben${deben.length ? "" : " disabled"}><b>${deben.length}</b><span>${deben.length === 1 ? "Debe tareas" : "Deben tareas"}</span><small>Faltaron a clases este año y todavía no las recuperan.</small></button></li></ul>${porVer ? `<p>Hay ${u.cuantos(porVer, "tarea enviada", "tareas enviadas")} que sus maestros tienen que revisar.</p>` : ""}`;
+    caja.querySelector("[data-deben]")?.addEventListener("click", () => ladoDeben(deben));
   }
+  const reintenta = (caja, otra) => { caja.innerHTML = `<p class="pm-error">${u.SIN_RED}</p><button class="boton-borde">Intentar de nuevo</button>`; caja.querySelector("button").addEventListener("click", otra); };
   // Lo pendiente de 2027 para la entrada de los maestros: lo que hay que revisar y a quiénes falta elegirles clases (Agu, 28 dic)
   async function pendientes(caja, cajaFaltas, cuantas) {
     if (!datos) caja.innerHTML = `<p class="pm-suave">Buscando las tareas de 2027…</p>`;
-    try { if (!await pedir()) return; } catch (e) { if (caja.isConnected) { caja.innerHTML = `<p class="pm-error">${u.SIN_RED}</p><button class="boton-borde">Intentar de nuevo</button>`; caja.querySelector("button").addEventListener("click", () => pendientes(caja, cajaFaltas, cuantas)); } return; }
+    try { if (!await pedir()) return; } catch (e) { if (caja.isConnected) reintenta(caja, () => pendientes(caja, cajaFaltas, cuantas)); return; }
     if (!caja.isConnected) return;
     const js = datos.jovenes, i = (j) => js.indexOf(j), porVer = js.flatMap((j) => con(j, "revisar").map((n) => [j, n])), faltaron = js.filter((j) => sinElegir(j).length);
-    if (porVer.length) cuantas.textContent = ` (${porVer.length})`;
+    const elige = datos.elige; if (porVer.length) cuantas.textContent = ` (${porVer.length})`;
     caja.innerHTML = !js.length ? `<p>${VACIO.revisar}</p>` : !porVer.length ? "<p>No hay tareas por revisar.</p>"
-      : `<ul class="pm-porver">${porVer.map(([j, n]) => `<li><span><b>${u.esc(j.nombre)}</b><small>${u.esc(nombre(n))}</small></span><button class="boton-rojo" data-ver-tarea="${i(j)}|${n}" aria-label="Revisar ${u.esc(nombre(n))} de ${u.esc(j.nombre)}">Revisar</button></li>`).join("")}</ul>`;
+      : `<ul class="pm-porver">${porVer.map(([j, n]) => `<li><span><b>${u.esc(j.nombre)}</b><small>${u.esc(nombre(n))}</small></span><button class="${elige ? "boton-rojo" : "boton-borde"}" data-ver-tarea="${i(j)}|${n}" aria-label="${elige ? "Revisar" : "Ver"} ${u.esc(nombre(n))} de ${u.esc(j.nombre)}">${elige ? "Revisar" : "Ver"}</button></li>`).join("")}</ul>`;
     cajaFaltas.hidden = js.length && !faltaron.length;
     if (!js.length) cajaFaltas.innerHTML = `<h2>Faltaron a clases en 2027</h2><p>${VACIO.faltas}</p>`;
-    if (faltaron.length) cajaFaltas.innerHTML = `<h2>Faltaron a clases en 2027 (${faltaron.length})</h2><p class="pm-suave">Elige qué clases tiene que recuperar cada uno.</p><ul class="pm-porver">${faltaron.map((j) => `<li><span><b>${u.esc(j.nombre)}</b><small>${u.cuantos(sinElegir(j).length, "falta", "faltas")} sin elegir</small></span><button class="boton-borde" data-ver-joven="${i(j)}" aria-label="Elegir clases a ${u.esc(j.nombre)}">Elegir clases</button></li>`).join("")}</ul>`;
-    caja.querySelectorAll("[data-ver-tarea]").forEach((b) => b.addEventListener("click", () => { const [k, n] = b.dataset.verTarea.split("|"); abierto = null; u.entrar(); revisar(datos.jovenes[+k], n); }));
+    if (faltaron.length) cajaFaltas.innerHTML = `<h2>Faltaron a clases en 2027 (${faltaron.length})</h2><p class="pm-suave">${elige ? "Elige qué clases tiene que recuperar cada uno." : "Sus maestros todavía no les eligen qué clases recuperar."}</p><ul class="pm-porver">${faltaron.map((j) => `<li><span><b>${u.esc(j.nombre)}</b><small>${u.cuantos(sinElegir(j).length, "falta", "faltas")} sin elegir</small></span><button class="boton-borde" data-ver-joven="${i(j)}" aria-label="${elige ? "Elegir clases a" : "Ver a"} ${u.esc(j.nombre)}">${elige ? "Elegir clases" : "Ver"}</button></li>`).join("")}</ul>`;
+    caja.querySelectorAll("[data-ver-tarea]").forEach((b) => b.addEventListener("click", () => { const [k, n] = b.dataset.verTarea.split("|"); if (!elige) { abierto = datos.jovenes[+k]; return u.entrar(); } abierto = null; u.entrar(); revisar(datos.jovenes[+k], n); }));
     cajaFaltas.querySelectorAll("[data-ver-joven]").forEach((b) => b.addEventListener("click", () => { abierto = datos.jovenes[+b.dataset.verJoven]; u.entrar(); }));
   }
   function ladoDeben(js) {
@@ -131,7 +132,7 @@ window.PANEL27 = (() => {
   /* ---------- Pantallas ---------- */
   function menu() {
     const s = datos.supervisor, b = s ? s.barrio : datos.elige ? u.barrio() : "";
-    return `${s ? `<nav class="pm-super" aria-label="Cambiar de barrio"><b>Cambiar de barrio</b>${s.barrios.map((x) => `<button data-ver27="${u.esc(x)}"${x === s.barrio ? ` aria-current="true"` : ""}>${u.esc(x)}</button>`).join("")}<button data-ver27="estaca"${s.barrio ? "" : ` aria-current="true"`}>Estaca Ñuñoa</button></nav>` : ""}<nav class="pm-menu" aria-label="Tareas de 2027"><b>${s ? "Panel de Seminario" : datos.elige ? "Panel para maestros" : "Panel de estaca"}<span>${b ? `Barrio ${u.esc(b)}` : "Estaca Ñuñoa"}</span></b><div><button data-inicio${abierto ? "" : ` aria-current="page"`}>${datos.elige ? "Mi panel" : "Resumen"}</button><button data-salir>Salir</button></div></nav>`;
+    return `${u.tira()}<nav class="pm-menu" aria-label="Tareas de 2027"><b>${s ? "Panel de Seminario" : datos.elige ? "Panel para maestros" : "Panel de estaca"}<span>${b ? `Barrio ${u.esc(b)}` : "Estaca Ñuñoa"}</span></b><div><button data-inicio${abierto ? "" : ` aria-current="page"`}>${datos.elige ? "Mi panel" : "Resumen"}</button><button data-salir>Salir</button></div></nav>`;
   }
   const lista = (js) => `<ul class="pm-p27">${js.map((j) => { const h = con(j, "revisar", "completar", "recuperada").length; const c = cuenta(j), d = debe(j);
     return `<li><button data-abre="${datos.jovenes.indexOf(j)}"><span class="pm-p27__quien"><b>${u.esc(j.nombre)}</b><small>${d ? `Debe ${u.cuantos(d, "tarea", "tareas")}${c.para75 && c.para75 !== d ? " en total" : ""}` : "No debe tareas"}${h ? `. Ya envió ${h}` : ""}</small></span>
@@ -275,10 +276,9 @@ window.PANEL27 = (() => {
       const b = ev.target.closest("button"); if (!b) return;
       if (b.matches("[data-deben]") && u.activa()) return ladoDeben(datos.jovenes.filter(debe));
       const d = b.dataset, arriba = () => { dibujar(); window.scrollTo({ top: 0, behavior: "instant" }); };
-      if ("inicio" in d) { abierto = null; arriba(); }
+      if ("inicio" in d) { abierto = null; if (datos.supervisor && !datos.supervisor.barrio) return u.casa(); arriba(); }
       else if ("salir" in d) cola.then(() => u.salir());
       else if ("actualiza27" in d) { olvidar(); traer(); }
-      else if (d.ver27) { u.cambiarBarrio(d.ver27); olvidar(); traer(); }
       else if (d.abre) { abierto = datos.jovenes[+d.abre]; arriba(); }
       else if (d.rev) { const [i, n] = d.rev.split("|"); revisar(datos.jovenes[+i], n); }
       else if (d.cambia) cambiar(d.cambia);
@@ -294,6 +294,6 @@ window.PANEL27 = (() => {
     });
     addEventListener("beforeunload", (ev) => { if (guardando) ev.preventDefault(); });
   }
-  function olvidar(todo) { datos = abierto = viene = null; if (todo) ultima = ""; } // al salir, al actualizar o al cambiar de barrio
-  return { pendientes, iniciar(x) { u = x; escuchar(); }, dibujar, linea, olvidar, afuera() { abierto = null; }, quien: () => abierto ? [abierto.barrio, abierto.guardado] : null, poner(q) { abierto = (q && datos && datos.jovenes.find((j) => j.barrio === q[0] && j.guardado === q[1])) || null; }, clave: () => sub + (abierto ? abierto.nombre : "") };
+  function olvidar() { datos = abierto = viene = null; } // al salir, al actualizar o al cambiar de barrio
+  return { pendientes, resumen, iniciar(x) { u = x; escuchar(); }, dibujar, olvidar, afuera() { abierto = null; }, quien: () => abierto ? [abierto.barrio, abierto.guardado] : null, poner(q) { abierto = (q && datos && datos.jovenes.find((j) => j.barrio === q[0] && j.guardado === q[1])) || null; }, clave: () => sub + (abierto ? abierto.nombre : "") };
 })();
