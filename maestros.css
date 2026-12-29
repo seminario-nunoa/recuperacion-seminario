@@ -438,3 +438,5 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 .pm-hoja--est .pm-junto { display: none; } .pm-hoja.pm-hoja--est .pm-angosta { display: block; }
 .pm-hoja--est td .pm-link { overflow-wrap: normal; font-size: 14px; }
 @media (max-width: 480px) { .pm-hoja--est td .pm-link, .pm-hoja--est td .pm-suave { font-size: 10px; letter-spacing: -.3px; } .pm-hoja.pm-hoja--est td { padding: 9px 1px; } .pm-hoja.pm-hoja--est th:first-child { width: 26%; } }
+.pm-hoja .pm-link--va { display: block; width: 100%; min-height: 44px; text-align: center; text-decoration: none; font-size: inherit; }
+@media (max-width: 480px) { .pm-hoja td.pm-anio, .pm-hoja td.pm-anio .pm-link { overflow-wrap: normal; font-size: 10px; letter-spacing: -.3px; } .pm-hoja td.pm-anio { padding: 9px 1px; } }

@@ -592,6 +592,8 @@
   const leFalta = (j, c) => debe(j, c) && estadoJoven(j, c) !== "Terminó";
   // Los S4 pasaron por los libros de 2024 a 2026. Los demás, solo por los de los años en que les tocaba Seminario
   const ANIO = { NT: "2023", LDM: "2024", DYC: "2025", AT: "2026" };
+  // Quien sigue en Seminario y no debe nada de 2023: el Nuevo Testamento es su libro de 2027. "No le toca" no se entendía (Agu, 29 dic). No dice que esté inscrito, porque WISE aún no tiene 2027
+  const esSu2027 = (j) => !leToca(j, "NT") && (!j.otro || /^S\d en 2027/.test(j.situacion || ""));
   const leToca = (j, c) => debe(j, c) || (j.otro ? j.cursos.some((x) => x.startsWith(ANIO[c])) : c !== "NT");
   const susFaltas = (j) => Object.keys(LIBROS).filter((c) => leFalta(j, c));
   // Evaluaciones respondidas que esperan a la maestra
@@ -717,12 +719,16 @@
     const caja = alLado({ titulo, dice: `${LIBROS[c]} · Es la misma tarea que ve el joven. Aquí solo se lee.`, medio: true, volver, cuerpo: `<div class="pm-tarea">${html || `<p>No se encontró esta tarea en la página del libro.</p>`}</div>` });
     caja.scrollTop = 0;
   }
+  function ladoVa(j) { // cuánto lleva en cada libro
+    const caja = alLado({ titulo: esc(alDerecho(j.nombre)), dice: "Cómo va en cada libro.", medio: true, cuerpo: `${comoVa(j)}<p class="pm-plan__pie"><button class="boton-rojo" data-detalle>Ver detalle</button></p>` });
+    $("[data-detalle]", caja).addEventListener("click", () => { regreso = { vista, y: scrollY, lado: () => ladoVa(j) }; abre = ""; location.hash = "joven-" + datos.jovenes.indexOf(j); });
+  }
   function ladoPlan(j, c = "", volver = null, baja = 0) {
     const quien = esc(alDerecho(j.nombre)), cs = c ? [c] : POR_ANIO.filter((x) => leToca(j, x)), faltan = cs.filter((x) => leFalta(j, x));
     const suya = location.hash === "#joven-" + datos.jovenes.indexOf(j); // ya está en su página
     const lleva = (x) => leFalta(j, x) ? `<p>${loHecho(j, x) === "no lo cursó" ? "No lo cursó." : `<span>Ya tiene:</span> ${loHecho(j, x)}.`}</p><p><span>Le falta:</span> ${loQueFalta(j, x)}.</p>` : `<p class="pm-si">Completo</p>`;
     const caja = alLado({ titulo: c ? `${ANIO[c]} · ${LIBROS[c]}` : quien, dice: c ? quien : "Lo que le toca recuperar, año por año.", medio: true, volver,
-      cuerpo: `<div class="pm-plan">${cs.map((x) => `<section>${c ? "" : `<h3>${ANIO[x]} · ${LIBROS[x]}</h3>`}${lleva(x)}${leFalta(j, x) ? `<div data-plan="${x}"></div>` : ""}</section>`).join("")}${faltan.length && !j.mio && !(j.con || []).length ? `<p class="pm-suave">Sus tareas se abren cuando lo marques para trabajar.</p>` : ""}</div><p class="pm-plan__pie"><button class="boton-rojo" data-detalle>${suya ? "Cerrar" : "Ver detalle"}</button></p>` });
+      cuerpo: `<div class="pm-plan">${cs.map((x) => `<section>${c ? "" : `<h3>${ANIO[x]} · ${LIBROS[x]}</h3>`}${lleva(x)}${leFalta(j, x) ? `<div data-plan="${x}"></div>` : ""}</section>`).join("")}${faltan.length && !j.mio && !(j.con || []).length ? `<p class="pm-suave">Sus tareas se abren cuando ${edita() ? "lo marques" : "su maestro lo marque"} para trabajar.</p>` : ""}</div><p class="pm-plan__pie"><button class="boton-rojo" data-detalle>${suya ? "Cerrar" : "Ver detalle"}</button></p>` });
     $("[data-detalle]", caja).addEventListener("click", () => { if (suya) return document.querySelector(".pm-lado").close(); regreso = { vista, y: scrollY, lado: () => ladoPlan(j, c, volver) }; abre = c; location.hash = "joven-" + datos.jovenes.indexOf(j); });
     const trae = async (d) => {
       const x = d.dataset.plan;
@@ -801,7 +807,7 @@
     if (foco) { const x = $(`[data-avance="${foco}"]`, caja); x.closest("li").scrollIntoView({ block: "start", behavior: "instant" }); x.focus({ preventScroll: true }); }
   }
   function conFicha() {
-    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261229j"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
+    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261229k"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
   }
   async function ladoFicha(j, volver = null) {
     const nombre = alDerecho(j.nombre), aqui = location.hash === `#joven-${datos.jovenes.indexOf(j)}`;
@@ -894,8 +900,8 @@
     if (!datos.elige) $("#pm-conteo").innerHTML = ESTS.map((e) => [e, base.filter((j) => est(j) === e).length]).map(([e, n]) => `<span>${VARIOS[e] || e} <b>${n}</b></span>`).join("");
     const js = base.filter((j) => (!filtro.texto.trim() || llano(alDerecho(j.nombre)).includes(llano(filtro.texto.trim()))) && (!filtro.revisar || pendientes(j)) && (!filtro.estado || est(j) === filtro.estado));
     // Van los cuatro libros aunque ya los tenga completos. El Nuevo Testamento es solo lo que debe de 2023: lo de 2027 va en su propia parte (Agu, 28 dic)
-    const comoVan = [...Object.keys(LIBROS).map((x) => [x, `<abbr title="${LIBROS[x]}">${CORTO[x]}</abbr>`, (j) => leFalta(j, x) ? algoTiene(j, x) ? 1 : 0 : 2, (j) => suAnio(j, x, "td")]),
-      ["avance", "Progreso", progreso, (j) => { const n = progreso(j); return `<td class="pm-ancha">${n} %${barra75(situacion(j) === "Ya cumple" ? { tenia: 1, recupero: 0, necesita: 1 } : camino(j))}</td>`; }, "pm-ancha"]];
+    const comoVan = [...Object.keys(LIBROS).map((x) => [x, `<abbr title="${LIBROS[x]}">${CORTO[x]}</abbr>`, (j) => leFalta(j, x) ? algoTiene(j, x) ? 1 : 0 : 2, (j) => x === "NT" && esSu2027(j) ? `<td class="pm-anio pm-no" data-anio="2027">Le toca en 2027</td>` : suAnio(j, x, "td")]),
+      ["avance", "Progreso", progreso, (j) => { const n = progreso(j); return `<td class="pm-ancha"><button type="button" class="pm-link pm-link--va" data-va aria-label="Progreso de ${esc(alDerecho(j.nombre))}: ${n} %. Ver cómo va en cada libro">${n} %${barra75(situacion(j) === "Ya cumple" ? { tenia: 1, recupero: 0, necesita: 1 } : camino(j))}</button></td>`; }, "pm-ancha"]];
     const columnasEstaca = [["tiene", "Créditos", creditos, (j) => `<td class="pm-ancha">${esc(j.s4?.tiene ?? "–")} de 4</td>`, "pm-ancha"], ...comoVan,
       ["ficha", "Ficha", null, (j) => `<td><button class="pm-verficha" data-ficha="${datos.jovenes.indexOf(j)}" aria-label="Ver ficha de ${esc(alDerecho(j.nombre))}">Ver ficha</button></td>`]];
     // Cada columna: clave, título, valor para ordenar, celda y clase
@@ -914,11 +920,15 @@
     };
     $("#pm-tabla").innerHTML = `<p class="pm-total"><span>${js.length === base.length ? cuantos(js.length, "joven", "jóvenes") : `${js.length} de ${cuantos(base.length, "joven", "jóvenes")}`}</span></p>
       ${js.length ? `<table class="pm-req pm-hoja${datos.elige ? "" : " pm-hoja--est"}"><thead><tr>${cab("nombre", "Nombre", true)}${cols.map(([k, t, v, , cl]) => cab(k, t, v, cl)).join("")}</tr></thead><tbody>${js.map(fila).join("")}</tbody></table>` : `<p>No hay jóvenes con ese filtro.</p>`}
-      <p class="pm-suave">El progreso cuenta las clases a las que fue y las que ha recuperado. Aprieta el nombre para ver el detalle.</p>`;
+      <p class="pm-suave">El progreso cuenta las clases a las que fue y las que ha recuperado. Aprieta un cuadro para ver cómo lo recupera, o el nombre para ver todo su detalle.</p>`;
     $$("[data-orden]").forEach((b) => b.addEventListener("click", () => {
       const k = b.dataset.orden; filtro.baja = filtro.orden === k ? !filtro.baja : k === "revisar"; filtro.orden = k;
       tablaJovenes(todosJs, barrios); $(`[data-orden="${k}"]`).focus();
     }));
+    // Cada cuadro abre su ventana al lado, igual que en "Elegir jóvenes" (Agu, 29 dic)
+    const deFila = (b) => datos.jovenes[+$("[data-joven]", b.closest("tr")).dataset.joven];
+    $$("#pm-tabla [data-ano]").forEach((b) => b.addEventListener("click", () => ladoPlan(deFila(b), b.dataset.ano)));
+    $$("#pm-tabla [data-va]").forEach((b) => b.addEventListener("click", () => ladoVa(deFila(b))));
     $$("#pm-tabla [data-ficha]").forEach((b) => b.addEventListener("click", () => ladoFicha(datos.jovenes[+b.dataset.ficha])));
     $$("#pm-tabla [data-joven]").forEach((b) => b.addEventListener("click", () => { abre = b.dataset.abre; aTareas = "tareas" in b.dataset; location.hash = "joven-" + b.dataset.joven; }));
   }
@@ -1465,7 +1475,7 @@
   window.PANEL27.iniciar({ raiz, esc, cuantos, llano, alDerecho, alLado, pintar, partes, espera, reintentar, api, abrirDoc, SIN_RED, entrar: () => { en27 = true; enInicio = false; mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); }, activa: () => en27 && !enInicio && !!datos, cerrada: () => cerrar(MENSAJES.sesion), salir,
     barrio: () => [...new Set(datos.jovenes.map((j) => j.barrio))].join(", "), verBarrio: () => verBarrio, casa: () => { mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); } });
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261229j"; s.onload = cargar;
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261229k"; s.onload = cargar;
     document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();
