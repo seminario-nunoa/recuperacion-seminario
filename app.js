@@ -416,12 +416,13 @@ function iniciarDesarrollo() {
     cb.checked = !!estado.diario[id]; pintar();
     cb.addEventListener("change", () => { estado.diario[id] = cb.checked; guardar(); pintar(); });
   });
+  pintarAntes();
 }
 function respuestasDesarrollo() {
   return $$("[data-seccion]").filter((sec) => $("textarea[data-resp]", sec)).map((sec) => ({
     pasaje: tituloEs($("h2", sec)) || sec.id,
     diario: !!(estado.diario || {})[sec.id],
-    respuestas: $$("textarea[data-resp]", sec).map((ta) => ({ pregunta: ta.dataset.pregunta, respuesta: (estado.desarrollo || {})[ta.dataset.resp] || "" })),
+    respuestas: $$("textarea[data-resp]", sec).filter((ta) => !ta.dataset.retirada || (estado.desarrollo || {})[ta.dataset.resp]).map((ta) => ({ pregunta: ta.dataset.pregunta, respuesta: (estado.desarrollo || {})[ta.dataset.resp] || "" })),
   }));
 }
 
@@ -437,7 +438,7 @@ function marcarOpcionales() {
   $$(".m-leccion").forEach((b) => {
     // (Agu, 12 dic) El día 4 se responde completo; en los pasajes solo cuentan los 2 primeros cuadros
     if (b.closest('[id$="-repaso"]')) return;
-    $$("textarea[data-resp]", b).filter((t) => !t.closest(".rep-opcion") && !t.closest(".ev-oculto") && !t.dataset.agregada).forEach((t, i) => {
+    $$("textarea[data-resp]", b).filter((t) => !t.closest(".rep-opcion") && !t.closest(".ev-oculto") && !t.dataset.agregada && !t.dataset.retirada).forEach((t, i) => {
       if (i < 2) return; // sin etiqueta "Obligatoria": todos los que hay lo son (Agu, 29 dic)
       if (t.dataset.opcional) return;
       t.dataset.opcional = "1";
@@ -465,14 +466,25 @@ function opcionesFuera() {
   });
   return fuera;
 }
+// data-retirada: preguntas que se cambiaron el 29 dic (Agu: 4 por día, mejores). No se piden; si el joven ya las había
+// respondido, su respuesta sigue guardada y se ve al final de la lección. data-era: lo que se pedía antes del cambio
+function pintarAntes() {
+  $$(".m-antes").forEach((b) => {
+    $$(".m-antes-una", b).forEach((x) => { x.hidden = !$("textarea", x).value.trim(); });
+    b.hidden = $$(".m-antes-una", b).every((x) => x.hidden);
+  });
+}
+// Respondió todo lo que esta lección pedía antes del cambio: la lección sigue terminada
+function respondidaAntes(b) { const era = b && $(".m-antes", b) ? $$("textarea[data-era]", b) : []; return era.length > 0 && era.every((t) => t.value.trim()); }
 // data-agregada: preguntas que se pusieron de vuelta el 29 dic. Se piden, salvo en un pasaje que el joven ya había terminado sin ellas
 function yaTerminado(t) { const s = t.closest("[data-seccion]"); return !!(s && estado.secciones[s.id]); }
-function obligatorias(root) { const f = opcionesFuera(); return $$("textarea[data-resp]", root).filter((t) => !t.dataset.opcional && !f.has(t) && !(t.dataset.agregada && yaTerminado(t))); }
+function obligatorias(root) { const f = opcionesFuera(); return $$("textarea[data-resp]", root).filter((t) => !t.dataset.retirada && !t.dataset.opcional && !f.has(t) && !(t.dataset.agregada && (yaTerminado(t) || respondidaAntes(t.closest(".m-leccion"))))); }
 function bloqueHecho(b) {
   const sec = b.closest("[data-seccion]");
   if (!sec) return false;
   if (sec.classList.contains("no-necesita")) return true;
   if (sec.classList.contains("diario-si")) return true;
+  if (respondidaAntes(b)) return true;
   const tas = obligatorias(b);
   return tas.length ? tas.every((t) => t.value.trim()) : !!estado.secciones[sec.id];
 }
@@ -1045,7 +1057,7 @@ setTimeout(prepClips, 1600);
 const MAX_RESP = 500;
 function prepRespuestas() {
   document.querySelectorAll("textarea[data-resp]").forEach((t) => {
-    if (t.dataset.lim) return;
+    if (t.dataset.lim || t.dataset.retirada) return;
     t.dataset.lim = "1"; t.maxLength = MAX_RESP;
     t.placeholder = "Escribe aquí una respuesta breve";
     const c = document.createElement("div"); c.className = "resp-cont";

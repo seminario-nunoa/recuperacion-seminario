@@ -1289,6 +1289,7 @@
   function soloLeer(sec) {
     if (!sec) return "";
     const q = sec.cloneNode(true);
+    $$(".m-antes", q).forEach((x) => x.remove()); // preguntas que ya no se piden
     $$(".ev-blank", q).forEach((x) => x.replaceWith("________"));
     $$("textarea[data-resp]", q).forEach((x) => { const p = x.previousElementSibling; if (p && !x.closest(".m-preg, .ev-oculto")) p.classList.add("pm-pregunta"); }); // las preguntas sueltas se marcan igual que las de lista
     $$("h2, .meta, .video, .m-aviso, .diario, .subir, .completar, .ev-oculto, .m-head, textarea, input, button, script", q).forEach((x) => x.remove());

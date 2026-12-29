@@ -383,6 +383,12 @@ select, input { background-color: #fff; color: var(--texto); }
 .m-vid figcaption { font-size: 13px; color: var(--gris-medio); margin-top: 4px; }
 .m-preg { padding-left: 20px; }
 .m-preg li p { margin: 0; font-weight: 600; }
+/* Respuestas a preguntas que se cambiaron: se ven, no se piden (Agu, 29 dic) */
+.m-antes { margin-top: 22px; padding: 12px 14px; background: #f5f6f7; border-radius: 6px; }
+.m-antes[hidden], .m-antes-una[hidden] { display: none; }
+.m-antes h4 { margin: 0 0 8px; }
+.m-antes p { margin: 10px 0 4px; font-size: .95em; }
+.m-antes textarea { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; font: inherit; background: #fff; color: var(--texto); resize: vertical; }
 .m-leccion table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 14px; }
 .m-leccion td, .m-leccion th { border: 1px solid #d5d9dd; padding: 6px 8px; vertical-align: top; }
 
