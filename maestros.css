@@ -326,7 +326,7 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 .pm-listo:focus { outline: 0; }
 
 /* Quitar y volver a agregar (28 dic) */
-.pm-elegir .pm-debe { margin-top: 2px; } .pm-elegir .pm-debe b { font-weight: 600; }
+.pm-elegir .pm-debe { margin-top: 2px; } .pm-elegir .pm-debe b { font-weight: 600; } .pm-elegir .pm-debe { line-height: 1.45; } .pm .pm-debe--ya { color: #0a6130; } .pm-lleva .pm-debe { display: block; font-size: 16px; line-height: 1.5; margin: 0 0 8px; }
 .pm-elegir__pie { flex: none; display: flex; flex-direction: column; align-items: flex-start; } .pm-link--quitar { color: #5a6366; }
 .pm-hecho:empty { display: none; } .pm-hecho { position: sticky; top: 8px; z-index: 2; margin: 0 0 16px; padding: 12px 14px; border-left: 4px solid var(--pfj-azul); background: #eef5f9; }
 .pm-agregar h3 { margin: 22px 0 4px; font-size: 16px; }
