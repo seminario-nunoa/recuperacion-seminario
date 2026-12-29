@@ -483,7 +483,7 @@
   // La entrada de supervisores y líderes de estaca: el resumen de los cinco barrios, y por dónde se entra a cada uno (Agu, 28 dic, 23:31)
   function entradaEstaca() {
     const s = datos.supervisor, js = datos.jovenes.filter((j) => !j.otro), de = (g, xs = js) => xs.filter(GRUPOS[g][2]).length;
-    pintar(`${partes()}<div class="pm-comun pm-comun--maestro"><header class="pm-comun__saludo"><h1>Hola${s.nombre ? ", " + esc(s.nombre.split(" ")[0]) : ""}</h1><p>Estaca Ñuñoa</p></header>
+    pintar(`${partes()}<div class="pm-comun pm-comun--maestro"><header class="pm-comun__saludo">${s.nombre ? `<h1>Hola, ${esc(s.nombre.split(" ")[0])}</h1><p>Estaca Ñuñoa</p>` : "<h1>Estaca Ñuñoa</h1><p>Panel de Seminario</p>"}</header>
       <div class="pm-dos"><section class="pm-tarjeta pm-accesos"><h2>Accesos</h2><ul><li><button class="pm-link" data-ver="" aria-current="page">Resumen de la estaca</button></li></ul>
       <h3>Vista por barrio</h3><ul>${s.barrios.map((b) => `<li><button class="pm-link" data-ver="${esc(b)}">Barrio ${esc(b)}</button></li>`).join("")}</ul>
       <h3>Ayuda</h3><ul><li><button class="pm-link" data-videos>Videos: cómo funciona la página</button></li></ul>
@@ -806,7 +806,7 @@
     if (foco) { const x = $(`[data-avance="${foco}"]`, caja); x.closest("li").scrollIntoView({ block: "start", behavior: "instant" }); x.focus({ preventScroll: true }); }
   }
   function conFicha() {
-    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261229e"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
+    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261229f"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
   }
   async function ladoFicha(j, volver = null) {
     const nombre = alDerecho(j.nombre), aqui = location.hash === `#joven-${datos.jovenes.indexOf(j)}`;
@@ -1477,7 +1477,7 @@
   window.PANEL27.iniciar({ raiz, esc, cuantos, llano, alDerecho, alLado, pintar, partes, espera, reintentar, api, abrirDoc, SIN_RED, entrar: () => { en27 = true; enInicio = false; mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); }, activa: () => en27 && !enInicio && !!datos, cerrada: () => cerrar(MENSAJES.sesion), salir,
     barrio: () => [...new Set(datos.jovenes.map((j) => j.barrio))].join(", "), verBarrio: () => verBarrio, tira, casa: () => { mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); } });
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261229e"; s.onload = cargar;
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261229f"; s.onload = cargar;
     document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();
