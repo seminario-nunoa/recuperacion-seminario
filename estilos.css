@@ -264,6 +264,7 @@ blockquote { margin: 0 0 18px; padding: 0 0 0 18px; border-left: 3px solid var(-
 .video--pendiente .reproducir { display: none; }
 .video--pendiente .poster:not(.poster--hero) { background: var(--gris-suave); }
 .video--pendiente .poster::after { content: "Video próximamente"; position: absolute; left: 12px; bottom: 10px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--gris-medio); }
+:lang(fr) .video--pendiente .poster::after { content: "Vidéo bientôt disponible"; }
 .poster--hero.poster::after, .video--pendiente .poster--hero::after { color: #fff; }
 
 /* ---------- Staff con fotos ---------- */
@@ -405,6 +406,7 @@ select, input { background-color: #fff; color: var(--texto); }
 .modulo__clases { margin: 6px 0 0; font-size: 14px; font-weight: 600; opacity: .9; }
 .m-leccion.m-hecho { border-left-color: #2e9d62; }
 .m-leccion.m-hecho .m-fuente::after { content: " ✓ Clase recuperada"; color: #1b7a4b; font-weight: 700; text-transform: none; }
+:lang(fr) .m-leccion.m-hecho .m-fuente::after { content: " ✓ Cours rattrapé"; }
 #avance-toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 140%); background: #1b7a4b; color: #fff; padding: 12px 20px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.25); z-index: 60; text-align: center; transition: transform .35s ease; font-size: 15px; }
 #avance-toast.ver { transform: translate(-50%, 0); }
 

@@ -18,7 +18,7 @@
   // (Agu, 28 y 29 dic) La misma página en varios idiomas: arriba dice "Idioma" y todos quedan a la vista.
   // Aquí se anota qué páginas ya están publicadas en cada idioma: el selector solo muestra los que existen para esa página.
   const PARES = { "index.html": "index-pt.html", "nuevo-testamento.html": "novo-testamento.html", "libro-de-mormon.html": "livro-de-mormon.html", "antiguo-testamento.html": "velho-testamento.html", "doctrina-y-convenios.html": "doutrina-e-convenios.html" };
-  const PARES_FR = { "index.html": "index-fr.html", "antiguo-testamento.html": "ancien-testament.html" };
+  const PARES_FR = { "index.html": "index-fr.html", "antiguo-testamento.html": "ancien-testament.html", "libro-de-mormon.html": "livre-de-mormon.html", "nuevo-testamento.html": "nouveau-testament.html" };
   const PARES_EN = {};
   const VERSIONES = { pt: PARES, fr: PARES_FR, en: PARES_EN }, NOMBRE_ID = { es: "Español", pt: "Português", fr: "Français", en: "English" };
   const K_ID = "seminario-idioma", K_SITIO = "seminario-idioma-sitio", PAGINA = location.href.split(/[?#]/)[0].slice(RAIZ.length) || "index.html";
