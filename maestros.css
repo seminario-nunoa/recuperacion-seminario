@@ -405,3 +405,16 @@ html:has(.pm-lado[open]) { overflow: hidden; padding-right: var(--barra, 0); }
 .pm-plan section { padding: 0 0 18px; margin: 0 0 18px; border-bottom: 1px solid #dfe4e5; } .pm-plan h3 { margin: 0 0 8px; font-size: 17px; } .pm-plan [data-plan] > h3 { margin-top: 22px; } .pm-plan p { margin: 4px 0; } .pm-plan p > span { color: #5a6366; }
 .pm-semanas { list-style: none; margin: 0; padding: 0; } .pm-semanas li { padding: 12px 0; border-top: 1px solid #dfe4e5; } .pm-semanas h4 { margin: 0 0 4px; font-size: 16px; }
 .pm-lado__cuerpo:has(> .pm-plan) { padding-bottom: 0; } .pm-plan__pie { position: sticky; bottom: 0; margin: 0; padding: 14px 0 18px; background: #fff; border-top: 1px solid #dfe4e5; } .pm-plan > :last-child { border-bottom: 0; }
+/* La tarea del joven, solo para leer */
+.pm-semanas .pm-link, .pm-pruebas .pm-link { font-size: inherit; min-height: 0; padding: 2px 0; }
+.pm-tarea { font-size: 16px; line-height: 1.6; } .pm-tarea h3 { margin: 22px 0 6px; font-size: 18px; } .pm-tarea h4, .pm-tarea h5 { margin: 20px 0 6px; font-size: 16px; } .pm-tarea p { margin: 8px 0; } .pm-tarea > :first-child { margin-top: 0; }
+.pm-tarea .m-preg { margin: 12px 0; padding: 4px 0 4px 34px; border-left: 3px solid var(--pfj-azul); } .pm-tarea .m-preg li { margin: 8px 0; font-weight: 600; color: #333; } .pm-tarea .m-preg li p { margin: 0; }
+.pm-tarea blockquote { margin: 12px 0; padding: 0 0 0 16px; border-left: 3px solid #dfe4e5; } .pm-tarea img, .pm-tarea video { display: block; width: auto; max-width: 100%; height: auto; max-height: 320px; margin: 12px 0; } .pm-tarea figure { margin: 12px 0; } .pm-tarea table { width: 100%; border-collapse: collapse; } .pm-tarea td, .pm-tarea th { padding: 8px; border: 1px solid #dfe4e5; text-align: left; vertical-align: top; }
+.pm-tarea .m-tip { margin: 12px 0; padding: 0; border: 0; background: none; }
+/* Menús de arriba como los de la página de la Iglesia: blancos, letra chica y oscura, y una línea fina abajo (Agu, 28 dic) */
+.pm-super { padding: 0; gap: 0 28px; background: none; border-radius: 0; border-bottom: 1px solid #d5d9da; } .pm-super > b { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: #333; }
+.pm-super button, .pm-partes button { padding: 12px 0; border: 0; min-height: 48px; font-size: 14.5px; font-weight: 400; color: #212225; } .pm-super button:hover { text-decoration: underline; }
+.pm-super button[aria-current] { border: 0; color: #212225; font-weight: 700; }
+.pm-partes { box-shadow: 0 3px 4px -3px rgba(0,0,0,.18); } .pm-partes > b { margin-right: auto; }
+@media (max-width: 760px) { .pm-super { gap: 0 20px; } .pm-partes > b { display: none; } }
+.pm-tarea .pm-pregunta { margin: 12px 0; padding: 4px 0 4px 14px; border-left: 3px solid var(--pfj-azul); font-weight: 600; color: #333; }

@@ -51,7 +51,40 @@
   };
   const SIN_RED = "No se pudo conectar. Revisa tu internet e inténtalo de nuevo.";
   const aviso = EJEMPLO ? `<p class="pm-ejemplo"><b>Demo.</b> Los jóvenes, los maestros y las respuestas son inventados. Lo que marques aquí no se guarda. Ver como: <a href="?ejemplo">maestros de Grecia</a> · <a href="?ejemplo=nuevo">maestros que recién entran</a> · <a href="?ejemplo=supervisor">supervisores</a> · <a href="?ejemplo=2027">tareas de 2027</a> · <a href="?ejemplo=estaca">líderes de estaca</a></p>`.replace(/href="([^"]+)"/g, (x, u) => /[?&]pc\b/.test(location.search) ? `href="${u}&pc"` : x) : "";
+  /* ---------- La flecha de atrás del navegador vuelve a la pantalla anterior del panel (Agu, 28 dic) ----------
+     Cada pantalla nueva deja una entrada en el historial con lo necesario para volver a dibujarla. */
+  const alturas = new Map();
+  let huellaDe = "", volviendo = false;
+  const sinHash = () => { if (location.hash) history.pushState(null, "", location.pathname + location.search); };
+  const quienEntro = () => datos.supervisor ? "s " + (datos.supervisor.nombre || "") : datos.nombre;
+  const foto = () => ({ de: quienEntro(), enInicio, en27, vista, barrio, ver: verBarrio, quien: en27 && !enInicio ? window.PANEL27.quien() : null, hash: location.hash });
+  function anotarPantalla(altura) {
+    const f = foto(), k = JSON.stringify(f);
+    if (huellaDe && huellaDe !== k && !volviendo) alturas.set(huellaDe, altura);
+    if (k === huellaDe || volviendo || !history.state) history.replaceState(f, ""); else history.pushState(f, "");
+    huellaDe = k; volviendo = false;
+  }
+  window.addEventListener("popstate", async (ev) => {
+    const f = ev.state, d = document.querySelector(".pm-lado");
+    if (!f || !datos) return; // sin datos guardados es un cambio de #, que se atiende más abajo
+    if (d?.open) { // con una ventana abierta, la flecha cierra la ventana (o vuelve a la anterior) y no cambia de pantalla
+      const antes = JSON.parse(huellaDe), atras = d.querySelector("[data-atras]");
+      history.pushState(antes, "", location.pathname + location.search + antes.hash);
+      return atras ? atras.click() : d.close();
+    }
+    if (f.de !== quienEntro()) return history.replaceState(foto(), "", location.pathname + location.search);
+    alturas.set(huellaDe, scrollY);
+    const r = /^#joven-/.test(f.hash) ? null : regreso, y = alturas.get(JSON.stringify(f)) || 0, otro = !f.enInicio && f.ver !== verBarrio;
+    if (r) regreso = null;
+    ({ enInicio, en27, vista, barrio } = f); guardaParte();
+    volviendo = true;
+    if (otro) { guardaBarrio(f.ver); viejo = false; await cargar(); }
+    else { window.PANEL27.poner(f.quien); mostrar(); }
+    window.scrollTo({ top: y, behavior: "instant" });
+    if (r) reabrir(r);
+  });
   function pintar(html) {
+    const altura = scrollY;
     urls.forEach((u) => URL.revokeObjectURL(u)); urls = [];
     document.querySelector(".pm-lado")?.close();
     raiz.innerHTML = aviso + html;
@@ -59,6 +92,7 @@
     const p = !datos ? "entrada" : enInicio ? "comun" : en27 ? "27" + window.PANEL27.clave() : vista + location.hash;
     if (p !== pantalla && !matchMedia("(prefers-reduced-motion: reduce)").matches) raiz.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: "ease-out" });
     pantalla = p;
+    if (datos && !html.includes('class="pm-espera"')) anotarPantalla(altura);
   }
   let pantalla = "";
   function cerrar(mensaje) { sesion = vista = barrio = ""; enBarrios = false; guardaBarrio(""); filtro = { ...SIN_FILTRO }; datos = actual = null; en27 = DEMO27; enInicio = !DEMO27; totales = ""; viejo = false; window.PANEL27.olvidar(true); sessionStorage.removeItem(KSES); guardaParte(); entrada(mensaje); }
@@ -472,7 +506,7 @@
     $$("[data-directo]").forEach((b) => b.addEventListener("click", async () => {
       const que = b.dataset.directo;
       enInicio = en27 = false; guardaParte(); regreso = null; barrio = ""; filtro = { ...SIN_FILTRO }; vista = que === "vista" ? b.dataset.a : que === "agregar" ? "elegir" : "";
-      history.replaceState(null, "", location.pathname + location.search);
+      sinHash();
       if (que === "barrio") guardaBarrio(b.dataset.a);
       if (que === "barrio" || viejo) { viejo = false; enBarrios = false; await cargar(); } else { mostrar(); if (que !== "agregar") avisarPrimero(); }
       window.scrollTo({ top: 0, behavior: "instant" });
@@ -500,14 +534,14 @@
       if (b.dataset.ver === verBarrio && !enBarrios) return;
       if (enBarrios || b.dataset.ver === "estaca" || verBarrio === "estaca") vista = "";
       guardaBarrio(b.dataset.ver); regreso = null; barrio = ""; filtro = { ...SIN_FILTRO };
-      history.replaceState(null, "", location.pathname + location.search);
+      sinHash();
       await cargar();
       window.scrollTo({ top: 0, behavior: "instant" });
     }));
     $("[data-salir]").addEventListener("click", salir);
   }
   function salir() {
-    if (EJEMPLO) { vista = barrio = verBarrio = ""; en27 = DEMO27; enInicio = !DEMO27; totales = ""; viejo = false; datos = null; window.PANEL27.olvidar(true); history.replaceState(null, "", location.pathname + location.search); return entrada(); }
+    if (EJEMPLO) { vista = barrio = verBarrio = ""; en27 = DEMO27; enInicio = !DEMO27; totales = ""; viejo = false; datos = null; window.PANEL27.olvidar(true); sinHash(); return entrada(); }
     Promise.resolve(guardando).then(() => { if (sesion) { api("maestroSalir").catch(() => {}); cerrar(); } });
   }
   function lista() {
@@ -668,8 +702,12 @@
   const planes = new Map();
   const suPlan = (j, c) => { const k = JSON.stringify([j.barrio, j.nombre, c, j.libros[c]]); if (!planes.has(k)) planes.set(k, planLibro(j, c).then((x) => x.plan).catch((e) => { planes.delete(k); throw e; })); return planes.get(k); };
   // "Isaías 5:20, Isaías 29:13" → "Isaías 5:20, 29:13"
-  const seguidos = (xs) => xs.map((x, i) => { const de = (t) => (t || "").replace(/ \d[^ ]*$/, ""); return i && de(x) === de(xs[i - 1]) ? x.slice(de(x).length + 1) : x; }).join(", ");
-  function ladoPlan(j, c = "", volver = null) {
+  const seguidos = (xs) => xs.map((x, i) => { const de = (t) => (t || "").replace(/ \d[^ ]*$/, ""); return `<button type="button" class="pm-link" data-tarea="${esc(x)}">${esc(i && de(x) === de(xs[i - 1]) ? x.slice(de(x).length + 1) : x)}</button>`; }).join(", ");
+  function ladoTarea(j, c, html, titulo, volver) {
+    const caja = alLado({ titulo, dice: `${LIBROS[c]} · Es la misma tarea que ve el joven. Aquí solo se lee.`, medio: true, volver, cuerpo: `<div class="pm-tarea">${html || `<p>No se encontró esta tarea en la página del libro.</p>`}</div>` });
+    caja.scrollTop = 0;
+  }
+  function ladoPlan(j, c = "", volver = null, baja = 0) {
     const quien = esc(alDerecho(j.nombre)), cs = c ? [c] : POR_ANIO.filter((x) => leToca(j, x)), faltan = cs.filter((x) => leFalta(j, x));
     const lleva = (x) => leFalta(j, x) ? `<p>${loHecho(j, x) === "no lo cursó" ? "No lo cursó." : `<span>Ya tiene:</span> ${loHecho(j, x)}.`}</p><p><span>Le falta:</span> ${loQueFalta(j, x)}.</p>` : `<p class="pm-si">Completo</p>`;
     const caja = alLado({ titulo: c ? `${ANIO[c]} · ${LIBROS[c]}` : quien, dice: c ? quien : "Lo que le toca recuperar, año por año.", medio: true, volver,
@@ -687,13 +725,18 @@
       }
       if (!d.isConnected) return;
       const ev = p.evs.filter((y) => !y.ok), n = p.semanas.reduce((t, y) => t + y.dias.reduce((u, z) => u + z.pasajes.length, 0), 0);
-      const pruebas = ev.length ? ev.length > 1 ? "las evaluaciones de los dos semestres" : `la evaluación del ${ev[0].n === 1 ? "primer" : "segundo"} semestre` : "";
       if (!c) {
         d.innerHTML = `${p.semanas.length && j.libros[x].debe > j.libros[x].clases ? `<p><span>Lo recupera con:</span> ${cuantos(p.semanas.length, "semana", "semanas")} de tareas, ${cuantos(n, "pasaje", "pasajes")} en total.</p>` : ""}<button class="pm-link" data-un="${x}">Ver cómo recupera ${ANIO[x]}</button>`;
         return $("[data-un]", d).addEventListener("click", () => ladoPlan(j, x, () => ladoPlan(j, "", volver)));
       }
       const lee = (y) => y && y.lista.length ? `<p><span>Lectura:</span> ${esc(y.caps)}${y.ok ? ` <b class="pm-si">Hecha</b>` : ""}</p>` : "";
-      d.innerHTML = `<h3>Cómo lo recupera</h3>${p.semanas.length ? `<ol class="pm-semanas">${p.semanas.map((y) => `<li><h4>Semana ${esc(y.n)}: ${esc(y.tema)}${y.dias.every((z) => z.ok) ? ` <b class="pm-si">Hecha</b>` : ""}</h4><p><span>Tareas:</span> ${esc(seguidos(y.dias.flatMap((z) => z.pasajes)))}</p>${lee(y.lectura)}</li>`).join("")}</ol>` : lee(p.lectura)}${pruebas ? `<p><span>Al final:</span> ${pruebas}.</p>` : ""}`;
+      d.innerHTML = `<h3>Cómo lo recupera</h3>${p.semanas.length ? `<ol class="pm-semanas">${p.semanas.map((y) => `<li><h4>Semana ${esc(y.n)}: ${esc(y.tema)}${y.dias.every((z) => z.ok) ? ` <b class="pm-si">Hecha</b>` : ""}</h4><p><span>Tareas:</span> ${seguidos(y.dias.flatMap((z) => z.pasajes))}</p>${lee(y.lectura)}</li>`).join("")}</ol>` : lee(p.lectura)}${ev.length ? `<p class="pm-pruebas"><span>Al final:</span> ${ev.map((y) => `<button type="button" class="pm-link" data-prueba="${y.n}">Evaluación ${y.n}</button>`).join(" y ")}</p>` : ""}`;
+      if (p.semanas.length) $("h3", d).insertAdjacentHTML("afterend", `<p class="pm-suave">Aprieta un pasaje para ver sus preguntas.</p>`);
+      const lib = await libroDe(x), otra = (id, titulo) => { const caja2 = document.querySelector(".pm-lado__cuerpo"), y = caja2.scrollTop; ladoTarea(j, x, lib.tarea(id), titulo, () => { ladoPlan(j, c, volver, y); }); };
+      if (!d.isConnected) return;
+      $$("[data-tarea]", d).forEach((b) => b.addEventListener("click", () => otra(lib.pasajes.find((y) => y.ref === b.dataset.tarea).id, b.dataset.tarea)));
+      $$("[data-prueba]", d).forEach((b) => b.addEventListener("click", () => otra("evaluacion-" + b.dataset.prueba, "Evaluación " + b.dataset.prueba)));
+      if (baja) { document.querySelector(".pm-lado__cuerpo").scrollTop = baja; baja = 0; }
     };
     $$("[data-plan]", caja).forEach(trae);
   }
@@ -711,7 +754,7 @@
     if (foco) { const x = $(`[data-avance="${foco}"]`, caja); x.closest("li").scrollIntoView({ block: "start", behavior: "instant" }); x.focus({ preventScroll: true }); }
   }
   function conFicha() {
-    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261228zz"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
+    return window.FICHA ? Promise.resolve() : new Promise((si, no) => { const s = document.createElement("script"); s.src = "ficha/ficha.js?v=20261229a"; s.onload = si; s.onerror = () => { s.remove(); no(new Error("ficha")); }; document.body.appendChild(s); });
   }
   async function ladoFicha(j, volver = null) {
     const nombre = alDerecho(j.nombre), aqui = location.hash === `#joven-${datos.jovenes.indexOf(j)}`;
@@ -841,16 +884,16 @@
     return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 12);
   }
   async function abrirEnlace(h) {
-    history.replaceState(null, "", location.pathname + location.search);
+    sinHash();
     lista();
     const hs = await Promise.all(datos.jovenes.map(huella)), j = datos.jovenes[hs.indexOf(h)];
     if (j) ladoFicha(j); else alLado({ titulo: "No se encontró esa ficha", cuerpo: `<p>Con tu clave no puedes ver a este joven. Si es de otro barrio, entra con la clave de ese barrio o la de la estaca.</p>` });
   }
   // Las dos partes del panel, siempre arriba: graduación por un lado y las tareas de este año por otro
-  const partes = () => `<nav class="pm-super pm-partes" aria-label="Partes del panel"><button data-p27="inicio">Inicio</button><button data-p27=""${en27 ? "" : ` aria-current="true"`}>Graduación y recuperar años</button><button data-p27="1"${en27 ? ` aria-current="true"` : ""}>Tareas de 2027</button></nav>`;
+  const partes = () => `<nav class="pm-super pm-partes" aria-label="Partes del panel"><b>Seminario</b><button data-p27="inicio">Inicio</button><button data-p27=""${en27 ? "" : ` aria-current="true"`}>Graduación y recuperar años</button><button data-p27="1"${en27 ? ` aria-current="true"` : ""}>Tareas de 2027</button></nav>`;
   raiz.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-p27]"); if (!b || !datos) return;
-    window.PANEL27.afuera(); enInicio = b.dataset.p27 === "inicio"; if (!enInicio) en27 = b.dataset.p27 === "1"; guardaParte(); regreso = null; vista = ""; history.replaceState(null, "", location.pathname + location.search);
+    window.PANEL27.afuera(); enInicio = b.dataset.p27 === "inicio"; if (!enInicio) en27 = b.dataset.p27 === "1"; guardaParte(); regreso = null; vista = ""; sinHash();
     if (!enInicio && !en27 && viejo) { viejo = false; enBarrios = false; cargar(); } else { mostrar(); if (!enInicio && !en27) avisarPrimero(); }
     window.scrollTo({ top: 0, behavior: "instant" });
   });
@@ -1084,6 +1127,17 @@
      Seminario registra cuántos leyó en clases, no cuáles: se dan por leídos los primeros, igual que en la página del joven. */
   const LIBRO = window.DATOS_LIBROS || {}, PAGINA = { LDM: "libro-de-mormon", DYC: "doctrina-y-convenios", AT: "antiguo-testamento", NT: "nuevo-testamento" };
   // Lo que está en la página de cada libro: las lecturas y, en orden, sus pasajes con la semana y el bloque del manual
+  // La misma tarea que ve el joven, sin nada para escribir, marcar ni subir (Agu, 28 dic)
+  function soloLeer(sec) {
+    if (!sec) return "";
+    const q = sec.cloneNode(true);
+    $$(".ev-blank", q).forEach((x) => x.replaceWith("________"));
+    $$("textarea[data-resp]", q).forEach((x) => { const p = x.previousElementSibling; if (p && !x.closest(".m-preg, .ev-oculto")) p.classList.add("pm-pregunta"); }); // las preguntas sueltas se marcan igual que las de lista
+    $$("h2, .meta, .video, .m-aviso, .diario, .subir, .completar, .ev-oculto, .m-head, textarea, input, button, script", q).forEach((x) => x.remove());
+    $$("a", q).forEach((x) => { x.target = "_blank"; x.rel = "noopener"; });
+    $$("[id]", q).forEach((x) => x.removeAttribute("id"));
+    return q.innerHTML;
+  }
   async function libroDe(c) {
     if (!PAGINA[c]) return { lecturas: [], proyectos: {}, pasajes: [] }; // todavía no tiene página
     if (!LIBRO[c]) {
@@ -1091,6 +1145,7 @@
       if (!r.ok) throw new Error("libro");
       const h = new DOMParser().parseFromString(await r.text(), "text/html");
       LIBRO[c] = {
+        tarea: (id) => soloLeer(h.getElementById(id)),
         lecturas: JSON.parse(h.querySelector("#lect-datos").textContent),
         proyectos: Object.fromEntries($$(".modulo[data-modulo]", h).map((m) => [m.dataset.modulo, ($$("h3", m).find((t) => /Proyecto de la semana/.test(t.textContent))?.nextElementSibling?.textContent || "").trim()]).filter((x) => x[1])),
         pasajes: $$('[data-seccion][id^="dd-"]', h).map((s) => { const m = s.closest(".modulo"); return { id: s.id, ref: $("h2", s).textContent.trim(), semana: m.dataset.modulo, tema: $(".modulo__cabecera h2", m).textContent.trim(), bloques: c === "DYC" ? [BLOQUE_DYC[(s.id.match(/^dd-doctrina-y-convenios-(\d+)-/) || [])[1]]].filter(Boolean) : $$(".m-fuente a", s).map((a) => (a.getAttribute("href").match(/\/(\d\d-[a-z0-9-]+)\/\d{3}-/) || [])[1]).filter(Boolean) }; })
@@ -1311,16 +1366,19 @@
     m.src = url; b.hidden = true; caja.appendChild(m);
   }
 
+  // Al volver desde un joven se abre otra vez la ventana desde la que se entró
+  const reabrir = (r) => { if (r.lado) { window.scrollTo({ top: r.y, behavior: "instant" }); r.lado(); } else ladoJovenes(r.g, r.b, r.foco); };
   window.addEventListener("hashchange", () => {
+    if (history.state || !datos) return; // ya lo atendió la flecha de atrás
     const r = location.hash ? null : regreso;
     if (r) { regreso = null; vista = r.vista; }
     mostrar();
-    if (r && datos && r.lado) { window.scrollTo({ top: r.y, behavior: "instant" }); r.lado(); } else if (r && datos) ladoJovenes(r.g, r.b, r.foco);
+    if (r) reabrir(r);
   });
   window.PANEL27.iniciar({ raiz, esc, cuantos, llano, alDerecho, alLado, pintar, partes, espera, reintentar, api, abrirDoc, SIN_RED, entrar: () => { en27 = true; enInicio = false; mostrar(); window.scrollTo({ top: 0, behavior: "instant" }); }, activa: () => en27 && !enInicio && !!datos, cerrada: () => cerrar(MENSAJES.sesion), salir,
     barrio: () => [...new Set(datos.jovenes.map((j) => j.barrio))].join(", "), verBarrio: () => verBarrio, cambiarBarrio: (b) => { guardaBarrio(b); viejo = true; } });
   if (EJEMPLO) {
-    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261228zz"; s.onload = cargar;
+    const s = document.createElement("script"); s.src = "maestros-ejemplo.js?v=20261229a"; s.onload = cargar;
     document.body.appendChild(s);
   } else if (sesion) cargar(); else entrada();
 })();

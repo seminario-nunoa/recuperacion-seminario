@@ -278,5 +278,5 @@ window.PANEL27 = (() => {
     addEventListener("beforeunload", (ev) => { if (guardando) ev.preventDefault(); });
   }
   function olvidar(todo) { datos = abierto = viene = null; if (todo) ultima = ""; } // al salir, al actualizar o al cambiar de barrio
-  return { iniciar(x) { u = x; escuchar(); }, dibujar, linea, olvidar, afuera() { abierto = null; }, clave: () => sub + (abierto ? abierto.nombre : "") };
+  return { iniciar(x) { u = x; escuchar(); }, dibujar, linea, olvidar, afuera() { abierto = null; }, quien: () => abierto ? [abierto.barrio, abierto.guardado] : null, poner(q) { abierto = (q && datos && datos.jovenes.find((j) => j.barrio === q[0] && j.guardado === q[1])) || null; }, clave: () => sub + (abierto ? abierto.nombre : "") };
 })();
