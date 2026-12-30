@@ -114,6 +114,8 @@
 .pm-filtros label { font-size: 14px; color: #4c5558; }
 .pm-filtros select { display: block; min-width: 190px; min-height: 44px; margin-top: 4px; padding: 8px 10px; font-size: 16px; border: 1px solid #7c8689; border-radius: 3px; background: #fff; color: var(--texto); }
 .pm-conteo { display: flex; flex-wrap: wrap; gap: 8px 18px; min-height: 44px; align-items: center; font-size: 15px; }
+.pm-conteo button { min-height: 36px; padding: 0 2px; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; color: inherit; cursor: pointer; }
+.pm-conteo button[aria-pressed="true"] { border-bottom-color: currentColor; font-weight: 700; }
 .pm-conteo b { display: inline-block; min-width: 28px; margin-left: 4px; padding: 1px 8px; border-radius: 3px; background: #4c5558; color: #fff; font-size: 13px; text-align: center; }
 .pm-buscar { display: block; width: 100%; min-height: 46px; padding: 9px 12px; font-size: 16px; border: 1px solid #7c8689; border-radius: 3px; background: #fff; color: var(--texto); }
 .pm-solo { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; cursor: pointer; }
