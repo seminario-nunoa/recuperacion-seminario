@@ -111,8 +111,8 @@
   const AYUDA = {
     panel: ["Qué tienes que hacer", ["<b>Elige a tus jóvenes.</b> En “Graduación” están los que se pueden graduar, y en “Recuperar un año”, los demás. En cada una, aprieta “Elegir jóvenes” y márcalos. Se guarda solo. Recién ahí se les abren las tareas.", "<b>Pídeles que entren a la página</b> de recuperación y hagan sus tareas.", "<b>Revisa lo que respondan.</b> Te aparece aquí, en “Tareas pendientes de revisar”.", "<b>Anota su proyecto</b> cuando terminen una semana y te lo muestren."], "Esto es para recuperar años anteriores. Quien falta a una clase de 2027 va en <b>Tareas de 2027</b>. En cada parte hay un signo <b>?</b> que te dice qué hacer ahí.",
       "Es el resumen: cuántos jóvenes están en edad de graduación, cuántos ya cumplen, con cuántos se está trabajando y cuántos no tienen maestro asignado. Aprieta cualquier número para ver quiénes son y cómo van."],
-    supervisor: ["Resumen de la estaca", ["Mira cómo van los cinco barrios juntos. Aprieta un número para ver quiénes son.", "En <b>Requisitos para graduarse y fichas</b> ves qué le falta a cada uno, y puedes abrir su ficha.", "En <b>Recuperar un año</b> ves a los que no se gradúan ahora y sus maestros eligieron para recuperar un año anterior.", "En <b>Tareas de 2027</b> ves a quiénes les eligieron tareas sus maestros, y cómo van.", "En <b>Vista por barrio</b>, entra a un barrio. Verás el mismo panel que sus maestros: Graduación, Recuperar un año y Tareas de 2027.", "Arriba a la izquierda está la lista para cambiar de barrio o volver a la estaca."], "Dentro de un barrio, lo que elijas o quites le cambia también a sus maestros. Lo que revises queda con tu nombre.",
-      "Son los cinco barrios juntos. Aprieta un número para ver quiénes son. En “Requisitos para graduarse y fichas” ves qué le falta a cada uno. En “Recuperar un año”, a los que no se gradúan ahora y recuperan un año anterior. En “Tareas de 2027”, a quiénes les eligieron tareas sus maestros. En “Vista por barrio” entras a uno y ves el mismo panel que sus maestros. Aquí se mira: las tareas las revisan los maestros y los supervisores de Seminario."],
+    supervisor: ["Resumen de la estaca", ["Mira cómo van los cinco barrios juntos. Aprieta un número para ver quiénes son.", "En <b>Graduación</b> salen primero los que sus maestros eligieron. Ves qué le falta a cada uno, y puedes abrir su ficha.", "En <b>Recuperar un año</b> ves a los que no se gradúan ahora y sus maestros eligieron para recuperar un año anterior.", "En <b>Tareas de 2027</b> ves a quiénes les eligieron tareas sus maestros, y cómo van.", "En <b>Vista por barrio</b>, entra a un barrio. Verás el mismo panel que sus maestros: Graduación, Recuperar un año y Tareas de 2027.", "Arriba a la izquierda está la lista para cambiar de barrio o volver a la estaca."], "Dentro de un barrio, lo que elijas o quites le cambia también a sus maestros. Lo que revises queda con tu nombre.",
+      "Son los cinco barrios juntos. Aprieta un número para ver quiénes son. En “Graduación” salen primero los que sus maestros eligieron, y ves qué le falta a cada uno. En “Recuperar un año”, a los que no se gradúan ahora y recuperan un año anterior. En “Tareas de 2027”, a quiénes les eligieron tareas sus maestros. En “Vista por barrio” entras a uno y ves el mismo panel que sus maestros. Aquí se mira: las tareas las revisan los maestros y los supervisores de Seminario."],
     tareas: ["Tareas pendientes de revisar", ["Están en tres grupos: <b>Graduación</b>, <b>Recuperar un año</b> y <b>Tareas de 2027</b>.", "Aprieta <b>Revisar</b> al lado del joven.", "Lee sus respuestas. Si subió una foto o un audio, ábrelo ahí mismo.", "Si está bien, aprieta <b>Marcar como revisado</b>.", "Si le falta algo, aprieta <b>Le falta completar</b> y avísale tú qué le falta."], "Cuando ya revisaste todo lo de un joven, desaparece de esta lista."],
     vistaJoven: ["Ver la página como la ve el joven", ["Abre su portal, sus libros y sus tareas, con sus datos reales.", "Es solo para mirar: no se puede escribir, marcar ni enviar nada.", "Para salir, aprieta <b>Volver al panel</b>, arriba."], "Solo lo ven los supervisores de Seminario. No necesitas la clave del joven."],
     claveJoven: ["Corregir su clave", ["Úsalo solo si el joven no puede entrar a la página.", "Pregúntale cuál es su clave correcta y aprieta <b>Corregir su clave</b>.", "Escribe los 8 números y aprieta <b>Guardar clave</b>."], "La clave que tenía antes deja de servir."],
@@ -139,7 +139,7 @@
     agregar: ["Agregar a otro alumno", ["Escribe su nombre o apellido. Salen los inscritos de tu barrio desde 2023, también los que ya salieron de Seminario.", "Aprieta su nombre para ver, año por año, cómo va y qué le falta. Mirar no cambia nada.", "Aprieta <b>Agregar</b>. Queda marcado y se le abren las tareas.", "Si se puede graduar, queda en <b>Graduación</b> y una ventana te avisa."], "Si después lo desmarcas, sale de la lista, pero no pierde lo que hizo."],
     quitados: ["Los que quitaste", ["Aquí quedan los que se pueden graduar y quitaste de la lista, con el motivo que escribiste.", "Si te equivocaste, aprieta <b>Volver a agregar</b>."], "No pierden lo que hicieron."],
     lleva: ["Lo que ya tiene y lo que le falta", [], "", "Hay una fila por cada año de Seminario. “Ya tiene” es lo que completó en clases o recuperando, y “Le falta” es lo que necesita para tener el crédito. Aprieta un cuadro para ver el detalle."],
-    recuperar: ["Recuperar un año", [], "", "Requisitos para graduarse muestra a los que se pueden graduar: los que en 2027 están en su último año y, aparte, los que ya pasaron su 4.º año. Aquí salen los demás jóvenes que recuperan un año anterior, y solo si sus maestros los eligieron para trabajar. Recuperar un año es completar las clases, la lectura y las evaluaciones que faltaron de ese año. No es lo mismo que las Tareas de 2027, que son las clases a las que alguien falta este año."],
+    recuperar: ["Recuperar un año", [], "", "Graduación muestra a los que se pueden graduar: los que en 2027 están en su último año y, aparte, los que ya pasaron su 4.º año. Aquí salen los demás jóvenes que recuperan un año anterior, y solo si sus maestros los eligieron para trabajar. Recuperar un año es completar las clases, la lectura y las evaluaciones que faltaron de ese año. No es lo mismo que las Tareas de 2027, que son las clases a las que alguien falta este año."],
     creditos: ["Créditos que ya tienen", [], "", "Cada semestre completo da medio crédito, y para graduarse se necesitan 4. Los créditos los registra Seminario, así que no cambian solos con lo que avancen en la página."]
   };
   const ayuda = (k) => `&nbsp;<button type="button" class="pm-que" data-ayuda="${k}" aria-label="${edita() && AYUDA[k][1].length ? "Qué hacer en" : "De qué se trata"}: ${AYUDA[k][0]}">?</button>`;
@@ -537,7 +537,7 @@
   /* ---------- Orden del panel de administrador de PFJ (Agu, 27 dic): menú arriba, "Mi panel" con accesos y barrios,
      y "Jóvenes" con filtro, conteos, buscador y una sola tabla que se ordena por columna. El diseño es el de esta página. ---------- */
   // Los maestros hacen el seguimiento; los líderes de estaca ven estadísticas, quién cumple y las fichas (Agu, 27 dic)
-  const hoja = () => datos.elige ? "Seguimiento" : "Requisitos para graduarse";
+  const hoja = () => datos.elige ? "Seguimiento" : "Graduación";
   const DE_REC = () => rec ? "Son jóvenes que no se gradúan ahora y recuperan un año anterior. " : "";
   /* ---------- Inicio común: qué es cada una de las dos partes y por dónde se entra (Agu, 28 dic) ---------- */
   // La entrada de los maestros es su panel: lo que hay que hacer en las dos partes, en el orden que le gustó a Agu (28 dic, 22:54)
@@ -551,12 +551,12 @@
   function entradaEstaca() {
     const s = datos.supervisor, js = datos.jovenes.filter((j) => !j.otro), de = (g, xs = js) => xs.filter(GRUPOS[g][2]).length;
     pintar(`${partes()}<div class="pm-comun pm-comun--maestro"><header class="pm-comun__saludo">${s.nombre ? `<h1>Hola, ${esc(s.nombre.split(" ")[0])}</h1><p>Estaca Ñuñoa</p>` : "<h1>Estaca Ñuñoa</h1><p>Panel de Seminario</p>"}</header>
-      <div class="pm-dos"><section class="pm-tarjeta pm-accesos"><h2>Accesos</h2><ul><li><button class="pm-link" data-vista="jovenes">Requisitos para graduarse y fichas</button></li><li><button class="pm-link" data-vista="recuperar">${RECUPERAR}</button></li><li><button class="pm-link" data-p27="1">Tareas de 2027</button></li></ul>
+      <div class="pm-dos"><section class="pm-tarjeta pm-accesos"><h2>Accesos</h2><ul><li><button class="pm-link" data-vista="jovenes">Graduación y fichas</button></li><li><button class="pm-link" data-vista="recuperar">${RECUPERAR}</button></li><li><button class="pm-link" data-p27="1">Tareas de 2027</button></li></ul>
       <h3>Vista por barrio</h3><ul>${s.barrios.map((b) => `<li><button class="pm-link" data-ver="${esc(b)}">Barrio ${esc(b)}</button></li>`).join("")}</ul>
       <h3>Ayuda</h3><ul><li><button class="pm-link" data-videos>Videos: cómo funciona la página</button></li></ul>
       <p class="pm-suave">Última actualización: ${datos.hora}<br><button class="pm-link" data-actualizar>Actualizar</button></p></section>
       <div class="pm-estacas"><section class="pm-tarjeta"><h2>Resumen de la estaca${ayuda("supervisor")}</h2><h3>Graduación</h3><p class="pm-suave">Jóvenes que en 2027 están en su último año de Seminario. Aprieta un número para ver quiénes son.</p>
-      <ul class="pm-cifras">${["todos", "cumple", "recupera", "sin"].map((g) => `<li><button data-grupo="${g}"><b>${de(g)}</b><span>${GRUPOS[g][0]}</span><small>${g === "todos" ? `Es el total de los ${s.barrios.length} barrios.` : GRUPOS[g][1]}</small></button></li>`).join("")}</ul>
+      <ul class="pm-cifras">${["recupera", "cumple", "sin", "todos"].map((g) => `<li><button data-grupo="${g}"><b>${de(g)}</b><span>${GRUPOS[g][0]}</span><small>${g === "todos" ? `Es el total de los ${s.barrios.length} barrios.` : GRUPOS[g][1]}</small></button></li>`).join("")}</ul>
       ${cuadroDe("s5")}
       <p><button class="pm-link" data-vista="jovenes">Ver qué le falta a cada joven para graduarse, y su ficha</button></p>${de("nopuede") ? `<p><button class="pm-link" data-grupo="nopuede">Ver quiénes no alcanzan los 4 créditos (${de("nopuede")})</button></p>` : ""}
       <h3 class="pm-otros">${RECUPERAR}${ayuda("recuperar")}</h3><p class="pm-suave">Jóvenes que no se gradúan ahora y recuperan un año anterior.</p>${cuadroDe("otros")}<p><button class="pm-link" data-vista="recuperar">Ver a los que eligieron sus maestros y cómo van</button></p>
@@ -652,7 +652,7 @@
     return cs.every((x) => requisitos(j.libros[x]).every((r) => r.no || r.ok)) ? "Terminó" : cs.some((x) => empezo(j.libros[x])) ? "Recuperando" : "Aún no empieza";
   }
   // Para la estaca: cumple quien no debe nada de 2024 a 2026 o ya lo recuperó todo; en recuperación, los que sus maestros eligieron (Agu, 27 dic)
-  const EN_ESTACA = ["Ya cumple", "Recuperando", "Sin elegir por su maestro"];
+  const EN_ESTACA = ["Recuperando", "Ya cumple", "Sin elegir por su maestro"];
   const VARIOS = { "Ya cumple": "Ya cumplen", "Sin elegir por su maestro": "Sin elegir por sus maestros" }; // al contar a varios
   function situacion(j) {
     const e = estadoJoven(j);
@@ -720,7 +720,7 @@
   }
 
   /* ---------- Líderes de estaca: estadísticas, quién cumple y ficha de cada joven, como en el Excel S4 2027 (Agu, 27 dic) ---------- */
-  // Los que no están en su último año en 2027 y recuperan un año anterior van aparte de "Requisitos para graduarse", y solo los que eligieron sus maestros (Agu, 29 dic)
+  // Los que no están en su último año en 2027 y recuperan un año anterior van aparte de "Graduación", y solo los que eligieron sus maestros (Agu, 29 dic)
   const RECUPERAR = "Recuperar un año", conLista = () => vista === "jovenes" || vista === "recuperar", hojaDe = () => vista === "recuperar" ? RECUPERAR : hoja();
   const recuperan = () => datos.jovenes.filter((j) => deRecuperar(j) && !j.quitado && (j.con || []).length);
   const enQueVa = (j) => String(j.situacion || "").replace(/^S(\d) en 2027$/, (t, n) => `En 2027 va en ${{ 1: "1.er", 3: "3.er" }[n] || n + ".º"} año`);
@@ -733,7 +733,7 @@
   }
   function listaEstaca(barrios) {
     if (vista === "recuperar") return listaRecuperar(barrios);
-    pintar(partes() + `<h1>${hoja()} en 2027${ayuda("seguimiento")}</h1><p class="pm-suave">Son los jóvenes que en 2027 están en su último año de Seminario. Aquí ves qué libros ya completaron y cuáles les faltan. Aprieta un nombre para ver su detalle. Más abajo, aparte, están los que ya pasaron su 4.º año y todavía se pueden graduar. Los demás que recuperan están en <button class="pm-link pm-enlinea" data-vista="recuperar">${RECUPERAR}</button>.</p>${hojaJovenes(datos.jovenes.filter((j) => !deRecuperar(j)), barrios)}`);
+    pintar(partes() + `<h1>${hoja()} en 2027${ayuda("seguimiento")}</h1><p class="pm-suave">Primero salen los jóvenes que sus maestros eligieron, y más abajo los demás que se pueden graduar. Aprieta un nombre para ver su detalle. Los que recuperan y no se gradúan ahora están en <button class="pm-link pm-enlinea" data-vista="recuperar">${RECUPERAR}</button>.</p>${hojaJovenes(datos.jovenes.filter((j) => !deRecuperar(j)), barrios)}`);
     escucharMenu();
     $("[data-actualizar]")?.addEventListener("click", cargar);
     $$("[data-grupo]").forEach((b) => b.addEventListener("click", () => ladoJovenes(b.dataset.grupo, b.dataset.barrio || "")));
@@ -763,8 +763,8 @@
   const cuadrosMaestro = () => `<ul class="pm-cifras">${["mios", "miosCumplen", "miosVan", "miosParten"].map((g) => `<li><button data-grupo="${g}"><b>${datos.jovenes.filter(GRUPOS[g][2]).length}${g === "mios" ? "" : `<i> de ${datos.jovenes.filter((j) => j.mio && enParte(j)).length}</i>`}</b><span>${GRUPOS[g][0]}</span><small>${GRUPOS[g][1]}</small></button></li>`).join("")}</ul><p class="pm-suave">Aprieta un número para ver quiénes son y cómo van.</p>`;
   function porBarrios(js, barrios) {
     const num = (g, b) => { const n = js.filter((j) => j.barrio === b && GRUPOS[g][2](j)).length; return `<td>${n ? `<button class="pm-link" data-grupo="${g}" data-barrio="${esc(b)}" aria-label="${GRUPOS[g][0]} en ${esc(b)}: ${n}. Ver quiénes son">${n}</button>` : `<span class="pm-cero">0</span>`}</td>`; };
-    return `<h3>Por barrio${ayuda("barrios")}</h3><table class="pm-req pm-hoja pm-estaca"><thead><tr><th scope="col">Barrio</th><th scope="col">Jóvenes</th><th scope="col">Ya cumplen</th><th scope="col">Recupe­rando</th><th scope="col">Sin elegir por sus maestros</th></tr></thead>
-      <tbody>${barrios.map((b) => `<tr><th scope="row"><button class="pm-link" data-ver="${esc(b)}" aria-label="Entrar al barrio ${esc(b)}">${esc(b)}</button></th>${["todos", "cumple", "recupera", "sin"].map((g) => num(g, b)).join("")}</tr>`).join("")}</tbody></table>`;
+    return `<h3>Por barrio${ayuda("barrios")}</h3><table class="pm-req pm-hoja pm-estaca"><thead><tr><th scope="col">Barrio</th><th scope="col">Recupe­rando</th><th scope="col">Ya cumplen</th><th scope="col">Sin elegir por sus maestros</th><th scope="col">Jóvenes</th></tr></thead>
+      <tbody>${barrios.map((b) => `<tr><th scope="row"><button class="pm-link" data-ver="${esc(b)}" aria-label="Entrar al barrio ${esc(b)}">${esc(b)}</button></th>${["recupera", "cumple", "sin", "todos"].map((g) => num(g, b)).join("")}</tr>`).join("")}</tbody></table>`;
   }
   function masGraduacion(js) {
     const de = (g) => js.filter(GRUPOS[g][2]).length;
@@ -1016,6 +1016,7 @@
     const conBarrio = barrios.length > 1 && !barrio;
     const base = todosJs.filter((j) => (!barrio || j.barrio === barrio) && (!filtro.libro || leFalta(j, filtro.libro)));
     const est = comoEsta, ESTS = datos.elige ? EN_BARRIO : EN_ESTACA;
+    const porElegidos = !datos.elige && vista !== "recuperar", elegido = (j) => (j.con || []).length > 0;
     if (!datos.elige && vista !== "recuperar") $("#pm-conteo").innerHTML = ESTS.map((e) => [e, base.filter((j) => !j.s5 && est(j) === e).length]).map(([e, n]) => `<span>${VARIOS[e] || e} <b>${n}</b></span>`).join("");
     const js = base.filter((j) => (!filtro.texto.trim() || llano(alDerecho(j.nombre)).includes(llano(filtro.texto.trim()))) && (!filtro.revisar || pendientes(j)) && (!filtro.estado || est(j) === filtro.estado));
     // Van los cuatro libros aunque ya los tenga completos. El Nuevo Testamento es solo lo que debe de 2023: lo de 2027 va en su propia parte (Agu, 28 dic)
@@ -1033,7 +1034,7 @@
     js.sort((a, b) => { const x = col?.[2]?.(a), y = col?.[2]?.(b), d = !col ? 0 : typeof x === "string" ? x.localeCompare(y, "es") : x - y; return (col ? d || porNombre(a, b) * (filtro.baja ? -1 : 1) : porNombre(a, b)) * (filtro.baja ? -1 : 1); });
     const cab = (k, t, orden, clase = "") => `<th scope="col" class="${clase}"${k === filtro.orden ? ` aria-sort="${filtro.baja ? "descending" : "ascending"}"` : ""}>${orden ? `<button data-orden="${k}">${t}</button>` : t}</th>`;
     const fila = (j) => {
-      const chico = [vista === "recuperar" ? enQueVa(j) : "", est(j) === "Ya cumple" && vista === "recuperar" ? "Ya completó lo que debía" : est(j), conBarrio ? j.barrio : ""].filter(Boolean).map(esc).join(" · ");
+      const chico = [vista === "recuperar" ? enQueVa(j) : "", porElegidos && j.s5 && elegido(j) ? "Ya pasó su 4.º año" : "", est(j) === "Ya cumple" && vista === "recuperar" ? "Ya completó lo que debía" : est(j), conBarrio ? j.barrio : ""].filter(Boolean).map(esc).join(" · ");
       const medio = cols.map(([, , , celda]) => celda(j)).join("");
       return `<tr><th scope="row"><button class="pm-link" data-joven="${datos.jovenes.indexOf(j)}" data-abre="${filtro.libro}">${esc(alDerecho(j.nombre))}</button>${datos.elige && rec ? `<small>${esc(enQueVa(j))}</small>` : ""}<small class="pm-angosta">${chico}</small></th>${medio}</tr>`;
     };
@@ -1042,7 +1043,11 @@
       ${xs.length ? `<table class="pm-req pm-hoja${datos.elige ? "" : " pm-hoja--est"}"><thead><tr>${cab("nombre", "Nombre", true)}${cols.map(([k, t, v, , cl]) => cab(k, t, v, cl)).join("")}</tr></thead><tbody>${xs.map(fila).join("")}</tbody></table>` : `<p>No hay jóvenes con ese filtro.</p>`}`; };
     // Los que ya pasaron su 4.º año van en su propio grupo, sin sumar a los de último año (Agu, 29 dic)
     const hayS5 = todosJs.some((j) => j.s5), hayS4 = todosJs.some((j) => !j.s5);
-    $("#pm-tabla").innerHTML = `${hayS4 ? grupo(hayS5 ? "En su último año en 2027" : "", (j) => !j.s5) : ""}${hayS5 ? grupo("Ya pasaron su 4.º año y todavía se pueden graduar" + ayuda("s5"), (j) => j.s5) : ""}
+    // En la estaca van primero, juntos, los que sus maestros eligieron: así se ve con quién se está trabajando (Agu, 30 dic)
+    const hayElegidos = todosJs.some(elegido), resto = (j) => !porElegidos || !elegido(j);
+    const primero = !porElegidos ? "" : hayElegidos ? grupo("Elegidos por sus maestros", elegido) : `<h2 class="pm-grupo">Elegidos por sus maestros</h2><p>Todavía ningún maestro ha elegido a nadie.</p>`;
+    const demas = (es) => todosJs.some((j) => es(j) && resto(j));
+    $("#pm-tabla").innerHTML = `${primero}${hayS4 && demas((j) => !j.s5) ? grupo(porElegidos ? "Sin elegir: en su último año en 2027" : hayS5 ? "En su último año en 2027" : "", (j) => !j.s5 && resto(j)) : ""}${hayS5 && demas((j) => j.s5) ? grupo((porElegidos ? "Sin elegir: ya pasaron su 4.º año" : "Ya pasaron su 4.º año y todavía se pueden graduar") + ayuda("s5"), (j) => j.s5 && resto(j)) : ""}
       <p class="pm-suave">El progreso cuenta las clases a las que fue y las que ha recuperado. Aprieta un cuadro para ver cómo lo recupera, o el nombre para ver todo su detalle.</p>`;
     $$("[data-orden]").forEach((b) => b.addEventListener("click", () => {
       const k = b.dataset.orden; filtro.baja = filtro.orden === k ? !filtro.baja : k === "revisar"; filtro.orden = k;
