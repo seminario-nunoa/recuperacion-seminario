@@ -854,13 +854,13 @@
   }
   // Videos de cómo se usa la página (Agu, 28 dic). Se graban al final: agregarlos aquí como ["Título", "enlace", "de qué se trata"]
   const VIDEOS = [
-    ["1. Entrar y conocer el panel", "videos/1-entrar.mp4?v=3", "Maestros · 1:29"],
-    ["2. Elegir a tus jóvenes", "videos/2-elegir.mp4?v=3", "Maestros · 1:07"],
-    ["3. Revisar las tareas", "videos/3-revisar.mp4?v=3", "Maestros · 1:15"],
-    ["4. Cómo van tus jóvenes", "videos/4-como-van.mp4?v=3", "Maestros · 1:04"],
-    ["5. Anotar los proyectos", "videos/5-proyectos.mp4?v=3", "Maestros · 59 segundos"],
-    ["6. Las tareas de 2027", "videos/6-tareas-2027.mp4?v=3", "Maestros · 1:02"],
-    ["El panel de la estaca", "videos/lideres-estaca.mp4?v=3", "Para líderes de estaca · 1:13"]
+    ["1. Entrar y conocer el panel", "videos/1-entrar.mp4?v=4", "Maestros · 1:29"],
+    ["2. Elegir a tus jóvenes", "videos/2-elegir.mp4?v=4", "Maestros · 1:07"],
+    ["3. Revisar las tareas", "videos/3-revisar.mp4?v=4", "Maestros · 1:15"],
+    ["4. Cómo van tus jóvenes", "videos/4-como-van.mp4?v=4", "Maestros · 1:04"],
+    ["5. Anotar los proyectos", "videos/5-proyectos.mp4?v=4", "Maestros · 59 segundos"],
+    ["6. Las tareas de 2027", "videos/6-tareas-2027.mp4?v=4", "Maestros · 1:02"],
+    ["El panel de la estaca", "videos/lideres-estaca.mp4?v=4", "Para líderes de estaca · 1:15"]
   ];
   // Se ven aquí mismo, como los videos de las tareas: primero la portada, y el video carga recién al apretarla (Agu, 29 dic)
   function ladoVideos() {
